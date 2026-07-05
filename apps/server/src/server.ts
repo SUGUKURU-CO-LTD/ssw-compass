@@ -20,6 +20,7 @@ import {
   LIST_LAW_UPDATES_ANNOTATION,
   registerListLawUpdatesTool,
 } from "./tools/list-law-updates/index.js";
+import { registerListLawUpdatesUiResource } from "./tools/list-law-updates/ui.js";
 import {
   LIST_VISA_DOCUMENTS_ANNOTATION,
   registerListVisaDocumentsTool,
@@ -77,6 +78,7 @@ export function createMcpServer(options: CreateMcpServerOptions = {}): McpServer
   registerValidateZairyuCompatibilityUiResource(server);
 
   registerListLawUpdatesTool(server);
+  registerListLawUpdatesUiResource(server);
   if (options.includeProTools === true) {
     registerSubmitGyoseishoshiApprovalTool(server);
     registerPrepareDocumentPackageTool(server);

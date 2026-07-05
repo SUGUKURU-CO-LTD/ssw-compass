@@ -13,6 +13,7 @@ import type { AuthedRequest } from "./auth/resolve-auth.js";
 import { resolveAuth } from "./auth/resolve-auth.js";
 import { buildWwwAuthenticate, hasScope, requiredScopeForTool } from "./auth/scopes.js";
 import { buildScopeDenialBody } from "./auth/upgrade-notice.js";
+import { CACHE_TIERS, type CacheMetadata, lawUpdatesCacheGeneration } from "./cache.js";
 import { isLawUpdatesDatasetStale, lawUpdatesDatasetAgeDays } from "./law-updates/active-filter.js";
 import { logger } from "./logger.js";
 import { getRegisteredSdkShutdown, initOtelSdk } from "./otel-sdk.js";
@@ -56,6 +57,131 @@ function bodyToolLanguage(body: unknown): SupportedLanguage {
   return typeof lang === "string" && (SUPPORTED_LANGUAGES as readonly string[]).includes(lang)
     ? (lang as SupportedLanguage)
     : "ja";
+}
+
+function cacheableListReadMetadata(
+  method: string | undefined,
+  authCtx: AuthContextType,
+): CacheMetadata | null {
+  if (method === "tools/list") {
+    return canListProTools(authCtx)
+      ? { ...CACHE_TIERS.A_PUBLIC_DAY, cacheScope: "private" }
+      : CACHE_TIERS.A_PUBLIC_DAY;
+  }
+  if (method === "resources/list" || method === "prompts/list" || method === "resources/read") {
+    return {
+      ...CACHE_TIERS.A_PUBLIC_DAY,
+      cacheGeneration: lawUpdatesCacheGeneration(LAW_UPDATES_DATASET_REVIEWED_DATE),
+    };
+  }
+  return null;
+}
+
+function addResultCacheMeta(payload: unknown, metadata: CacheMetadata): unknown {
+  if (typeof payload !== "object" || payload === null) return payload;
+  const rpc = payload as Record<string, unknown>;
+  const result = rpc["result"];
+  if (typeof result !== "object" || result === null) return payload;
+  const resultRecord = result as Record<string, unknown>;
+  const existingMeta = resultRecord["_meta"];
+  return {
+    ...rpc,
+    result: {
+      ...resultRecord,
+      _meta: {
+        ...(typeof existingMeta === "object" && existingMeta !== null
+          ? (existingMeta as Record<string, unknown>)
+          : {}),
+        ttlMs: metadata.ttlMs,
+        cacheScope: metadata.cacheScope,
+        ...(metadata.cacheGeneration === undefined
+          ? {}
+          : { cacheGeneration: metadata.cacheGeneration }),
+      },
+    },
+  };
+}
+
+function addCacheMetaToResponseText(text: string, metadata: CacheMetadata): string {
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    return JSON.stringify(addResultCacheMeta(JSON.parse(trimmed), metadata));
+  }
+  return text
+    .split(/\r?\n/)
+    .map((line) => {
+      if (!line.startsWith("data:")) return line;
+      const payload = line.slice("data:".length).trim();
+      if (payload.length === 0 || payload === "[DONE]") return line;
+      return `data: ${JSON.stringify(addResultCacheMeta(JSON.parse(payload), metadata))}`;
+    })
+    .join("\n");
+}
+
+function chunkToBuffer(chunk: unknown, encoding: BufferEncoding): Buffer {
+  if (Buffer.isBuffer(chunk)) return chunk;
+  if (chunk instanceof Uint8Array) return Buffer.from(chunk);
+  if (typeof chunk === "string") return Buffer.from(chunk, encoding);
+  return Buffer.alloc(0);
+}
+
+function withoutContentLength(headers: unknown): unknown {
+  if (typeof headers !== "object" || headers === null || Array.isArray(headers)) {
+    return headers;
+  }
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(headers as Record<string, unknown>)) {
+    if (key.toLowerCase() === "content-length") continue;
+    next[key] = value;
+  }
+  return next;
+}
+
+function installCacheMetaResponseWrapper(res: Response, metadata: CacheMetadata): void {
+  const chunks: Buffer[] = [];
+  const originalSetHeader = res.setHeader.bind(res) as (
+    name: string,
+    value: number | string | readonly string[],
+  ) => Response;
+  const originalWriteHead = res.writeHead.bind(res) as (...args: unknown[]) => Response;
+  const originalEnd = res.end.bind(res) as (...args: unknown[]) => Response;
+
+  res.setHeader = ((name: string, value: number | string | readonly string[]) => {
+    if (name.toLowerCase() === "content-length") {
+      return res;
+    }
+    return originalSetHeader(name, value);
+  }) as typeof res.setHeader;
+
+  res.writeHead = ((statusCode: number, reasonOrHeaders?: unknown, headers?: unknown) => {
+    if (typeof reasonOrHeaders === "string") {
+      return originalWriteHead(statusCode, reasonOrHeaders, withoutContentLength(headers));
+    }
+    return originalWriteHead(statusCode, withoutContentLength(reasonOrHeaders));
+  }) as typeof res.writeHead;
+
+  res.write = ((chunk: unknown, encodingOrCb?: BufferEncoding | ((err?: Error) => void)) => {
+    const encoding = typeof encodingOrCb === "string" ? encodingOrCb : "utf8";
+    chunks.push(chunkToBuffer(chunk, encoding));
+    return true;
+  }) as typeof res.write;
+
+  res.end = ((chunk?: unknown, encodingOrCb?: BufferEncoding | (() => void), cb?: () => void) => {
+    const encoding = typeof encodingOrCb === "string" ? encodingOrCb : "utf8";
+    if (chunk !== undefined) {
+      chunks.push(chunkToBuffer(chunk, encoding));
+    }
+    if (chunks.length === 0) {
+      return originalEnd();
+    }
+    const raw = Buffer.concat(chunks).toString("utf8");
+    const transformed = addCacheMetaToResponseText(raw, metadata);
+    if (!res.headersSent) {
+      res.removeHeader("Content-Length");
+    }
+    const callback = typeof encodingOrCb === "function" ? encodingOrCb : cb;
+    return originalEnd(transformed, "utf8", callback);
+  }) as typeof res.end;
 }
 
 export function enforceScopes(req: Request, res: Response): boolean {
@@ -396,6 +522,10 @@ export function createApp(): Express {
       return;
     }
     const authCtx = (req as AuthedRequest).authContext ?? ANONYMOUS_AUTH_CONTEXT;
+    const cacheMetadata = cacheableListReadMetadata(bodyMethod(req.body), authCtx);
+    if (cacheMetadata !== null) {
+      installCacheMetaResponseWrapper(res, cacheMetadata);
+    }
     const server = createMcpServer({ includeProTools: canListProTools(authCtx) });
     // Stateless: the SDK requires sessionIdGenerator to be explicitly undefined.
     // Its type is `sessionIdGenerator?: () => string`, so exactOptionalPropertyTypes

@@ -1,6 +1,6 @@
 # 動作例プロンプト / Example Prompts / Contoh Prompt
 
-> 審査提出用の動作例。3 シナリオ × 3 言語（日本語 / English / Bahasa Indonesia）。
+> 審査提出用の動作例。4 シナリオ × 3 言語（日本語 / English / Bahasa Indonesia）。
 > すべて PII（氏名・在留番号・パスポート番号・マイナンバー・完全な生年月日）を含まない。
 > 本番エンドポイント / Production endpoint: `https://mcp.ssw-compass.jp/mcp`
 
@@ -54,6 +54,23 @@
 - 支援計画変更に関する届出期限（事由発生から14日以内）と関連様式を示す。
 - 定期届出期間、在留期間更新の目安、特定技能1号の通算5年上限を時系列で整理する。
 - 期限管理のための一般情報として回答し、提出代行や法律判断を行わない。
+
+---
+
+## シナリオ 4: 制度変動フィード / Scenario 4: Law updates feed / Skenario 4: Feed pembaruan peraturan
+
+期待ツール / Expected tool: `list_law_updates`
+
+- **日本語**: 「外食業と入管法に関係する最新の制度変更フィードを見せて。施行日、影響範囲、一次ソースも確認したいです。」
+- **English**: "Show me the latest law-update feed related to food service and immigration law. I want to check effective dates, affected roles, and primary sources."
+- **Bahasa Indonesia**: "Tampilkan feed pembaruan peraturan terbaru terkait layanan makanan dan hukum imigrasi. Saya ingin memeriksa tanggal berlaku, peran terdampak, dan sumber resmi."
+
+価値 / Value: 制度変動を施行日・影響範囲・一次ソース付きで確認し、担当者が追加確認すべき変更を早く把握する。
+
+期待出力 / Expected output:
+- 制度変動のタイトル、概要、施行日、公表日、影響度、対象ロールを表示する。
+- 一次ソースリンクを含める。
+- 制度変更の一般情報として回答し、法的助言ではない旨の免責事項を含める。
 
 ---
 

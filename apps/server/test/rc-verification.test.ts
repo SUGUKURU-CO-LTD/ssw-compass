@@ -298,6 +298,7 @@ describe("tools/list public and Pro visibility", () => {
       "validate_zairyu_compatibility",
       "list_law_updates",
     ]);
+    expect(body.result?._meta).toMatchObject({ ttlMs: 86_400_000, cacheScope: "public" });
   });
 
   it("lists read-only and Pro tools for authenticated Pro callers", async () => {
@@ -323,6 +324,44 @@ describe("tools/list public and Pro visibility", () => {
       "prepare_document_package",
       "get_package_status",
     ]);
+    expect(body.result?._meta).toMatchObject({ ttlMs: 86_400_000, cacheScope: "private" });
+  });
+});
+
+describe("inspector-style MCP contract", () => {
+  it("runs initialize → tools/list → representative tools/call over stateless HTTP", async () => {
+    const initialized = await postMcp(baseUrl, initializeRequest(STABLE_VERSION));
+    expect(initialized.status).toBe(200);
+    expect(initialized.body.result?.["protocolVersion"]).toBe(STABLE_VERSION);
+
+    const listed = await postMcp(baseUrl, {
+      jsonrpc: "2.0",
+      id: "inspector-list",
+      method: "tools/list",
+      params: {},
+    });
+    expect(listed.status).toBe(200);
+    expect(toolNames(listed.body)).toContain("list_law_updates");
+
+    const called = await postMcp(baseUrl, {
+      jsonrpc: "2.0",
+      id: "inspector-call",
+      method: "tools/call",
+      params: {
+        name: "list_law_updates",
+        arguments: {
+          language: "ja",
+          category: "all",
+          affecting_role: "all",
+          limit: 3,
+        },
+      },
+    });
+    expect(called.status).toBe(200);
+    expect(called.body.error).toBeUndefined();
+    expect(called.body.result?.["structuredContent"]).toMatchObject({
+      datasetReviewedDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
   });
 });
 

@@ -31,6 +31,7 @@ const COLLECTION = "default_collection";
 const BRANCH = "0";
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_INLINE_BYTES = 1_000_000;
+const MAX_IMPORT_DOCUMENTS_PER_REQUEST = 5;
 const USER_AGENT = "ssw-compass-ingest/1.0 (+https://github.com/sugukurukabe/ssw-compass)";
 
 const PLACEHOLDER = "__PLACEHOLDER__";
@@ -43,7 +44,7 @@ const SourceEntrySchema = z.object({
   id: z.string().min(1).max(100),
   title: z.string().min(1),
   url: z.string().url(),
-  ministry: z.enum(["moj", "mlit", "mhlw", "maff", "meti", "cao", "soumu", "ppc"]),
+  ministry: z.enum(["moj", "mlit", "mhlw", "maff", "jfa", "rinya", "meti", "cao", "soumu", "ppc"]),
   datastore: z.enum(DATA_STORES),
   trustLevel: z.literal("primary_source"),
   tags: z.array(z.string()),
@@ -331,30 +332,37 @@ async function importToDataStore(
     ds,
     BRANCH,
   );
-  const documents = items.map((p) => ({
-    id: p.entry.id,
-    schemaId: "default_schema",
-    structData: makeProtobufStruct(p.entry, p.sha256),
-    content: {
-      rawBytes: p.bodyBytes.toString("base64"),
-      mimeType: p.mimeType,
-    },
-  }));
-  const [operation] = await client.importDocuments({
-    parent,
-    inlineSource: { documents },
-    reconciliationMode: "INCREMENTAL",
-  });
-  const operationId = operation.name ?? "(unnamed)";
-  console.log(`  [${ds}] LRO started: ${operationId}`);
-  const [_response, metadata] = await operation.promise();
-  const meta = metadata as {
-    successCount?: string | number;
-    failureCount?: string | number;
-  } | null;
-  const successCount = Number(meta?.successCount ?? items.length);
-  const failureCount = Number(meta?.failureCount ?? 0);
-  return { success: successCount, failed: failureCount, operationId };
+  let successCount = 0;
+  let failureCount = 0;
+  const operationIds: string[] = [];
+  for (let start = 0; start < items.length; start += MAX_IMPORT_DOCUMENTS_PER_REQUEST) {
+    const batch = items.slice(start, start + MAX_IMPORT_DOCUMENTS_PER_REQUEST);
+    const documents = batch.map((p) => ({
+      id: p.entry.id,
+      schemaId: "default_schema",
+      structData: makeProtobufStruct(p.entry, p.sha256),
+      content: {
+        rawBytes: p.bodyBytes.toString("base64"),
+        mimeType: p.mimeType,
+      },
+    }));
+    const [operation] = await client.importDocuments({
+      parent,
+      inlineSource: { documents },
+      reconciliationMode: "INCREMENTAL",
+    });
+    const operationId = operation.name ?? "(unnamed)";
+    operationIds.push(operationId);
+    console.log(`  [${ds}] LRO started: ${operationId} (${batch.length} docs)`);
+    const [_response, metadata] = await operation.promise();
+    const meta = metadata as {
+      successCount?: string | number;
+      failureCount?: string | number;
+    } | null;
+    successCount += Number(meta?.successCount ?? batch.length);
+    failureCount += Number(meta?.failureCount ?? 0);
+  }
+  return { success: successCount, failed: failureCount, operationId: operationIds.join(", ") };
 }
 
 function serializeEntry(entry: SourceEntry): string {

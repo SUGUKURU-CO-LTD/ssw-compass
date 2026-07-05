@@ -55,6 +55,7 @@ vi.mock("@modelcontextprotocol/ext-apps/server", async (importOriginal) => {
 
 import { registerClassifyProcedureUiResource } from "../../src/tools/classify-procedure/ui.js";
 import { registerGetDeadlineTimelineUiResource } from "../../src/tools/get-deadline-timeline/ui.js";
+import { registerListLawUpdatesUiResource } from "../../src/tools/list-law-updates/ui.js";
 import { registerListVisaDocumentsUiResource } from "../../src/tools/list-visa-documents/ui.js";
 import { registerSearchVisaUiResource } from "../../src/tools/search-visa/ui.js";
 import { registerValidateZairyuCompatibilityUiResource } from "../../src/tools/validate-zairyu-compatibility/ui.js";
@@ -112,6 +113,7 @@ describe("UI resource registrations declare openai/widgetCSP (T12)", () => {
     registerGetDeadlineTimelineUiResource,
     registerListVisaDocumentsUiResource,
     registerValidateZairyuCompatibilityUiResource,
+    registerListLawUpdatesUiResource,
   ];
 
   it("every UI widget resource carries ui.csp + openai/widgetCSP with allowlisted domains", async () => {
@@ -121,7 +123,7 @@ describe("UI resource registrations declare openai/widgetCSP (T12)", () => {
       register(server);
     }
 
-    // 5 ツール × (canonical + legacy URI) = 10 リソース登録。
+    // 6 ツール × (canonical + legacy URI) = 12 リソース登録。
     expect(captured.length).toBe(registrars.length * 2);
 
     for (const resource of captured) {

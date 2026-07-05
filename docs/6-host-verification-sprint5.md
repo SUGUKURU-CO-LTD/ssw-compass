@@ -10,6 +10,7 @@
 
 prod は `allow_unauthenticated=true` + `SSW_AUTH_MODE=jwt` で公開済み。
 ツール接続 URL: **`https://mcp.ssw-compass.jp/mcp`** (認証不要 = Free tier)
+検索は Vertex AI Search real mode。各 host で `*.go.jp` または入管庁リンク確認済み委任先ソースが返ることを確認する。
 
 ---
 
@@ -40,6 +41,7 @@ prod は `allow_unauthenticated=true` + `SSW_AUTH_MODE=jwt` で公開済み。
 - [ ] 「特定技能1号 建設分野の更新手続を教えて」→ search_visa が実行され disclaimer が表示
 - [ ] UI Resource (skeleton → 実データ fade-in) が正常表示
 - [ ] 「外食業の制度変更フィードを教えて」→ list_law_updates が返る
+- [ ] list_law_updates のウィジェットで影響度・施行日・一次ソースリンクが表示される
 - [ ] disclaimer フッターが日本語で表示されている
 - [ ] PII (在留カード番号など) を含む質問でブロックされる
 
@@ -64,8 +66,8 @@ prod は `allow_unauthenticated=true` + `SSW_AUTH_MODE=jwt` で公開済み。
 - [ ] Connector が追加される
 - [ ] 新規チャットで SSW Compass を選択できる
 - [ ] search_visa で日本語 disclaimer 付き回答
-- [ ] list_law_updates (immigration_act フィルタ) で法改正情報が返る
-- [ ] `.well-known/mcp.json` の version が `4.0.0` であること確認
+- [ ] list_law_updates (immigration_act フィルタ) で法改正情報とウィジェットが返る
+- [ ] `.well-known/mcp.json` の version が `2.1.0` であること確認
 
 ### 確認 screenshot 保存先
 
@@ -129,9 +131,10 @@ default:
 
 ### チェックリスト
 
-- [ ] tools/list で 9 tools 取得
+- [ ] 匿名 tools/list で 6 tools 取得
 - [ ] tools/call search_visa で正常レスポンス
 - [ ] resources/read ui://ssw-search/mcp-app.html で HTML 取得
+- [ ] resources/read ui://ssw-law-updates/mcp-app.html で HTML 取得
 
 ---
 
@@ -144,6 +147,7 @@ URL: https://mcpjam.com
 - [ ] `https://mcp.ssw-compass.jp/mcp` で接続できる
 - [ ] tools が一覧に表示される
 - [ ] search_visa が実行できる
+- [ ] list_law_updates がウィジェット付きで実行できる
 
 ---
 
@@ -164,4 +168,5 @@ URL: https://mcpjam.com
 
 - 必須 2 host (Claude Desktop + Web) がすべて pass → **Sprint 5 G3 達成**
 - `assets/screenshots/` に各 host 最低 1 枚のスクリーンショット保存
+- Directory 提出用 carousel は `docs/screenshots/manifest.json` の 3-5 PNG を使用し、law-updates は差し替え候補として扱う
 - `docs/host-verification-report.md` に結果記録 (既存テンプレートを更新)

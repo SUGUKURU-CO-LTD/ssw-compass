@@ -110,7 +110,9 @@ SDK `^1.29` の `SUPPORTED_PROTOCOL_VERSIONS` は
 ## 5. キャッシュ metadata (`ttlMs` / `cacheScope`) の付与状況
 
 `apps/server/src/cache.ts` が `withCacheMeta` / `CACHE_TIERS` を提供し、ツール応答の `_meta` に
-`ttlMs` / `cacheScope` (必要に応じ `cacheGeneration`) を付与する。
+`ttlMs` / `cacheScope` (必要に応じ `cacheGeneration`) を付与する。SEP-2549 相当の list/read
+応答は `apps/server/src/index.ts` の Express 境界で SDK レスポンスに `_meta` を後付けし、
+SDK の tool/resource/prompt 列挙処理はそのまま維持する。
 
 | Tier | `ttlMs` | `cacheScope` | 用途 |
 | --- | --- | --- | --- |
@@ -131,6 +133,16 @@ SDK `^1.29` の `SUPPORTED_PROTOCOL_VERSIONS` は
 | `get_package_status` | あり | `C_PRIVATE_NO_STORE` |
 | `submit_gyoseishoshi_approval` | なし (書込・監査記録) | — |
 | `prepare_document_package` | なし (書込・署名 URL 生成) | — |
+
+list/read 系:
+
+| MCP method | 付与 | 代表 tier |
+| --- | --- | --- |
+| `tools/list` (anonymous) | あり | `A_PUBLIC_DAY` / `public` |
+| `tools/list` (Pro tools visible) | あり | `A_PUBLIC_DAY` / `private` |
+| `resources/list` | あり | `A_PUBLIC_DAY` (+ `cacheGeneration`) |
+| `resources/read` | あり | `A_PUBLIC_DAY` (+ `cacheGeneration`) |
+| `prompts/list` | あり | `A_PUBLIC_DAY` (+ `cacheGeneration`) |
 
 回帰テスト: 同ファイル「cache tier invariants」+ 既存 `apps/server/test/cache.test.ts`。
 
