@@ -91,6 +91,7 @@ export const getDeadlineTimelineHandler = instrumentTool(
         datastore: "visa_legal",
         confidenceThreshold: 0.7,
         sourceAllowlist: ["*.go.jp"],
+        dataStoreGroup: "visa_legal_core",
       });
     } catch (error) {
       // Vertex API 障害等を安全なエラー結果に変換 (未処理 rejection を防止)。

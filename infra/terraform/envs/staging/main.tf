@@ -5,6 +5,7 @@ locals {
     "iamcredentials.googleapis.com",
     "serviceusage.googleapis.com",
     "run.googleapis.com",
+    "cloudscheduler.googleapis.com",
     "artifactregistry.googleapis.com",
     "cloudbuild.googleapis.com",
     "secretmanager.googleapis.com",
@@ -103,6 +104,7 @@ module "cloud_run" {
     SSW_VERTEX_COLLECTION        = "default_collection"
     SSW_VERTEX_DATA_STORE_ID     = "visa_legal"
     SSW_VERTEX_SERVING_CONFIG_ID = "default_config"
+    SSW_VERTEX_DATASTORE_ROUTING = "v2"
     # ADR-011: DLP re-enabled with minLikelihood=LIKELY (4).
     # Sprint 3 false-positive (POSSIBLE flagging "特定技能1号 建設分野") is
     # resolved by raising the threshold. EMAIL_ADDRESS/PHONE_NUMBER/IBAN_CODE
@@ -130,6 +132,66 @@ module "cloud_run" {
   vpc_connector_id = module.vpc_egress.connector_id
 
   depends_on = [module.service_account, module.vpc_egress]
+}
+
+resource "google_cloud_run_v2_job" "ops_maintenance" {
+  name     = "ssw-ops-maintenance-staging"
+  location = var.region
+  project  = var.project_id
+
+  template {
+    template {
+      service_account = module.service_account.runtime_email
+      timeout         = "900s"
+      max_retries     = 1
+
+      containers {
+        image   = "gcr.io/cloudrun/hello"
+        command = ["/nodejs/bin/node"]
+        args    = ["dist/jobs/ops-maintenance.js"]
+
+        env {
+          name  = "SSW_ENV"
+          value = "staging"
+        }
+
+        resources {
+          limits = {
+            cpu    = "1"
+            memory = "512Mi"
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [google_project_service.enabled, module.service_account]
+}
+
+resource "google_project_iam_member" "ops_scheduler_run_invoker" {
+  project = var.project_id
+  role    = "roles/run.invoker"
+  member  = module.service_account.runtime_member
+}
+
+resource "google_cloud_scheduler_job" "ops_maintenance_monthly" {
+  name        = "ssw-ops-maintenance-monthly-staging"
+  description = "Monthly URL health and law-updates review candidate scan for SSW Compass staging."
+  schedule    = "0 8 1 * *"
+  time_zone   = "Asia/Tokyo"
+  region      = var.region
+  project     = var.project_id
+
+  http_target {
+    http_method = "POST"
+    uri         = "https://run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${var.project_id}/jobs/${google_cloud_run_v2_job.ops_maintenance.name}:run"
+
+    oauth_token {
+      service_account_email = module.service_account.runtime_email
+    }
+  }
+
+  depends_on = [google_project_iam_member.ops_scheduler_run_invoker]
 }
 
 module "logging" {

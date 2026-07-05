@@ -30,9 +30,10 @@ export function registerPrepareDocumentPackageTool(server: McpServer): void {
     {
       title: PREPARE_DOCUMENT_PACKAGE_ANNOTATION.title,
       description:
-        "申請書類パッケージを生成し、GCS の短期署名付き URL を返す。" +
-        "Returns a generated SSW document package stored in GCS. Use this when the user asks to prepare a document package for a case handle. Information only — does not constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "Pro の行政書士認証済みユーザー向けに、申請区分・分野別の入管参考様式リンク集と記入値 CSV を含む書類パッケージを生成し、短期署名 URL を返す。" +
+        "Use when a contracted Pro reviewer asks to prepare SSW document package values for a non-PII case_handle. " +
+        "Do not use for anonymous Free users, direct filing, or modified immigration PDFs. " +
+        "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: PrepareDocumentPackageInput,
       outputSchema: PrepareDocumentPackageOutput,
       annotations: {

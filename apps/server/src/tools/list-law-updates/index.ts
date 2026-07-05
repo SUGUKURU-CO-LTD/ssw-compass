@@ -29,7 +29,9 @@ export function registerListLawUpdatesTool(server: McpServer): void {
     {
       description:
         "制度変動フィードを返す。入管法改正・手数料改定・様式改正・運用要領変更などの公式情報を提供する。" +
-        "Return official-source updates such as immigration act changes, fee revisions, form revisions, and operational guidance. Information only — does not constitute legal advice. Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "Use when the user asks what changed recently, what is pending, or whether SSW fees, forms, reports, or immigration-law duties changed. " +
+        "Returns official-source updates such as immigration act changes, fee revisions, form revisions, and operational guidance. " +
+        "Do not use for case-specific legal advice. Does not accept personal identifiers.",
       title: LIST_LAW_UPDATES_ANNOTATION.title,
       inputSchema: ListLawUpdatesInput.shape,
       outputSchema: ListLawUpdatesOutput,

@@ -35,8 +35,8 @@ export function registerGetDeadlineTimelineTool(server: McpServer): void {
         "approximately 4 months) for Japanese SSW-class visas, grounded in 出入国在留管理庁 " +
         "official rules. " +
         "Use when the user asks when to file a notification, when to file a renewal, or how " +
-        "the overall visa timeline looks. Information only — does not constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "the overall SSW visa timeline looks. Do not use to calculate a named person's exact filing strategy. " +
+        "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: GetDeadlineTimelineInputV4.shape,
       outputSchema: GetDeadlineTimelineOutput,
       annotations: GET_DEADLINE_TIMELINE_ANNOTATION,

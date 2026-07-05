@@ -92,22 +92,47 @@ describe("lookupPackageStatus", () => {
     expect(result.signedUrl).toContain("storage.googleapis.com");
   });
 
-  it("returns queued when the record exists but the artifact is not yet written", async () => {
+  it("returns running when the record exists but the artifact is not yet written", async () => {
     const taskId = "task_BBBBBBBBBBBBBBBBBBBBBB";
     store.set(idempotencyObjectName(), {
       body: JSON.stringify({
         schema_version: "v1",
         task_id: taskId,
         request_fingerprint: FINGERPRINT,
-        created_at: new Date().toISOString(),
+        created_at: "2026-07-06T00:00:00.000Z",
       }),
       metadata: {},
     });
 
-    const result = await lookupPackageStatus({ authSubject: AUTH_SUBJECT, idempotencyKey: IDEM });
+    const result = await lookupPackageStatus({
+      authSubject: AUTH_SUBJECT,
+      idempotencyKey: IDEM,
+      now: new Date("2026-07-06T00:01:00.000Z"),
+    });
     expect(result.found).toBe(true);
-    expect(result.status).toBe("queued");
+    expect(result.status).toBe("running");
     expect(result.signedUrl).toBeUndefined();
+  });
+
+  it("returns failed when a missing artifact is older than the task timeout", async () => {
+    const taskId = "task_DDDDDDDDDDDDDDDDDDDDDD";
+    store.set(idempotencyObjectName(), {
+      body: JSON.stringify({
+        schema_version: "v1",
+        task_id: taskId,
+        request_fingerprint: FINGERPRINT,
+        created_at: "2026-07-06T00:00:00.000Z",
+      }),
+      metadata: {},
+    });
+
+    const result = await lookupPackageStatus({
+      authSubject: AUTH_SUBJECT,
+      idempotencyKey: IDEM,
+      now: new Date("2026-07-06T00:31:00.000Z"),
+    });
+    expect(result.found).toBe(true);
+    expect(result.status).toBe("failed");
   });
 
   it("scopes lookups per principal (other principal sees found:false)", async () => {

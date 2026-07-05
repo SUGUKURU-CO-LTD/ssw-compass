@@ -33,11 +33,11 @@ export function registerGetPackageStatusTool(server: McpServer): void {
       title: GET_PACKAGE_STATUS_ANNOTATION.title,
       description:
         "prepare_document_package で生成した書類パッケージの状態を idempotency_key で照会し、" +
-        "完了済みなら新しい短期署名付き URL を返す。" +
+        "queued/running/completed/failed を返し、完了済みなら新しい短期署名付き URL を返す。" +
         "Returns the status of a document package previously created with prepare_document_package, " +
-        "re-issuing a fresh signed URL when completed. Scoped to the calling principal. " +
-        "Information only — does not constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "re-issuing a fresh signed URL when completed. Use only with the same Pro principal and idempotency_key. " +
+        "Do not use to upload, mutate, or file documents. Information only — does not constitute legal advice. " +
+        "Does not accept personal identifiers.",
       inputSchema: GetPackageStatusInput,
       outputSchema: GetPackageStatusOutput,
       annotations: {

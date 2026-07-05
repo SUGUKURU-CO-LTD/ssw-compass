@@ -30,8 +30,8 @@ export function registerClassifyProcedureTool(server: McpServer): void {
         "status change / period renewal / specified-activity bridge) the user likely needs, " +
         "grounded in 出入国在留管理庁 official procedure rules. " +
         "Use when the user asks which procedure they need given a current status, target " +
-        "status, and location. Information only — does not constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "status, location, and optional SSW industry. Do not use to decide an individual case outcome. " +
+        "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: ClassifyProcedureInput.shape,
       outputSchema: ClassifyProcedureOutput,
       annotations: CLASSIFY_PROCEDURE_ANNOTATION,

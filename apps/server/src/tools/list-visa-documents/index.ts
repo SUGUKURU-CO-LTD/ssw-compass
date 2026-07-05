@@ -32,9 +32,9 @@ export function registerListVisaDocumentsTool(server: McpServer): void {
         "Returns the list of documents typically required to file a Japanese " +
         "SSW-class visa application, grounded in 出入国在留管理庁 and sector-ministry " +
         "guidance. Use when the user asks what documents they need for a specific " +
-        "visa category (and optionally industry). Information only — does not " +
-        "constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "visa category, procedure type, and optional industry. Prefer prepare_document_package only for " +
+        "verified Pro workflows that need CSV values. Information only — does not constitute legal advice. " +
+        "Does not accept personal identifiers.",
       inputSchema: ListVisaDocumentsInputV4.shape,
       outputSchema: ListVisaDocumentsOutput,
       annotations: LIST_VISA_DOCUMENTS_ANNOTATION,

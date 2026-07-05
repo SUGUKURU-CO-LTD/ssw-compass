@@ -23,6 +23,7 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.6.0",
     "@ssw/shared-types": "workspace:*"
   }
 }

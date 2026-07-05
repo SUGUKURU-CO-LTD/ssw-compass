@@ -72,6 +72,12 @@ jobs:
             --region=${{ env.REGION }} \
             --image=${{ env.AR_REPO_URL }}/${{ env.IMAGE_NAME }}:${TAG} \
             --quiet
+          gcloud run jobs deploy ssw-ops-maintenance-prod \
+            --region=${{ env.REGION }} \
+            --image=${{ env.AR_REPO_URL }}/${{ env.IMAGE_NAME }}:${TAG} \
+            --command=/nodejs/bin/node \
+            --args=dist/jobs/ops-maintenance.js \
+            --quiet
 
       - name: Describe deployed revision
         run: |

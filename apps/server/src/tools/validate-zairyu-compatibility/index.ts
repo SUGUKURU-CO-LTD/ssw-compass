@@ -29,8 +29,10 @@ export function registerValidateZairyuCompatibilityTool(server: McpServer): void
     {
       title: "Validate zairyu status compatibility",
       description:
-        "在留資格と想定就労の適合性を判定する (H06 不法就労判定アラート)。" +
-        "Validate compatibility between residence status and intended employment.",
+        "在留資格と想定就労の一般的な適合性を確認し、不法就労リスクがある組み合わせを警告する。" +
+        "Use when the user asks whether a residence status can work in a job type or SSW field. " +
+        "Do not use for named individuals or employer-specific legal advice. " +
+        "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: ValidateZairyuCompatibilityInput.shape,
       outputSchema: ValidateZairyuCompatibilityOutput,
       annotations: VALIDATE_ZAIRYU_COMPATIBILITY_ANNOTATION,

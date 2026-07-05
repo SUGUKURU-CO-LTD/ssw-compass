@@ -24,11 +24,9 @@ import type { CompassScope } from "./scopes.js";
 
 /**
  * 外部 Pro ランディング URL。
- * 要確認: 実ドメインは未確定。本番ドメイン確定後に確定値へ差し替えること。
  * 環境変数 COMPASS_PRO_UPGRADE_URL で上書き可能 (許可ドメインのみ)。
- * TODO(要確認): replace the placeholder domain once the production Pro URL is fixed.
  */
-export const DEFAULT_PRO_UPGRADE_URL = "https://compass.sugukuru.example/pro";
+export const DEFAULT_PRO_UPGRADE_URL = "https://ssw-compass.jp/pro";
 
 /**
  * 設定可能な外部 Pro URL を返す (env > 既定定数)。

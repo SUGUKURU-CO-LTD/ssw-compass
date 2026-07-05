@@ -31,8 +31,9 @@ export function registerSubmitGyoseishoshiApprovalTool(server: McpServer): void 
     {
       title: SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION.title,
       description:
-        "行政書士による書類承認を記録する。改正行政書士法§19 に基づき Pro tier かつ gyoseishoshi_verified=true のユーザーのみ利用可能 (L2)。" +
-        "Records gyoseishoshi approval. Requires Pro + gyoseishoshi_verified (L2). Information only — does not constitute legal advice. Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "行政書士による書類承認または MRTR 承認応答を記録し、監査証跡を保存する。改正行政書士法§19 に基づき Pro tier かつ gyoseishoshi_verified=true のユーザーのみ利用可能 (L2)。" +
+        "Use when a verified gyoseishoshi reviews a draft hash and explicitly approves, requests edits, or rejects. " +
+        "Do not use for anonymous users, legal advice, or filing with authorities. Does not accept personal identifiers.",
       inputSchema: SubmitGyoseishoshiApprovalInput,
       outputSchema: SubmitGyoseishoshiApprovalOutput,
       annotations: {

@@ -16,6 +16,7 @@ import { buildScopeDenialBody } from "./auth/upgrade-notice.js";
 import { CACHE_TIERS, type CacheMetadata, lawUpdatesCacheGeneration } from "./cache.js";
 import { isLawUpdatesDatasetStale, lawUpdatesDatasetAgeDays } from "./law-updates/active-filter.js";
 import { logger } from "./logger.js";
+import { installProRoutes } from "./marketing/pro-routes.js";
 import { getRegisteredSdkShutdown, initOtelSdk } from "./otel-sdk.js";
 import { PRIVACY_POLICY_TEXT } from "./privacy/policy.js";
 import { createMcpServer } from "./server.js";
@@ -284,82 +285,13 @@ export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: MAX_BODY_BYTES }));
+  app.use(express.urlencoded({ extended: false, limit: MAX_BODY_BYTES }));
 
   app.get("/health", (_req: Request, res: Response) => {
     res.status(200).json({ status: "ok", service: "ssw-mcp" });
   });
 
-  app.get("/", (_req: Request, res: Response) => {
-    res.redirect(302, "/pro");
-  });
-
-  app.get("/pro", (_req: Request, res: Response) => {
-    res
-      .status(200)
-      .set("Cache-Control", "public, max-age=300")
-      .set(
-        "Content-Security-Policy",
-        "default-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
-      )
-      .type("text/html; charset=utf-8")
-      .send(`<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSW Compass Pro | Information-only SSW support</title>
-</head>
-<body>
-  <header>
-    <h1>SSW Compass Pro</h1>
-    <p>特定技能手続きの確認を補助する、契約ユーザー向けの Pro 機能案内ページです。</p>
-    <p lang="en">This page explains the contracted Pro features for checking Japanese Specified Skilled Worker procedure information.</p>
-    <nav aria-label="ページ内ナビゲーション">
-      <ul>
-        <li><a href="#overview">概要 / Overview</a></li>
-        <li><a href="#requirements">利用条件 / Requirements</a></li>
-        <li><a href="#contact">連絡先 / Contact</a></li>
-      </ul>
-    </nav>
-  </header>
-  <main id="content" tabindex="-1">
-    <section id="overview">
-      <h2>概要 / Overview</h2>
-      <p>SSW Compass Pro は、行政書士・登録支援機関・派遣会社担当者が、特定技能手続きの確認作業を一次情報に基づいて進めるための MCP 機能です。</p>
-      <p lang="en">SSW Compass Pro helps certified professionals and business operators review SSW procedure information with official-source grounding.</p>
-      <ul>
-        <li>申請区分・分野に応じた書類パッケージ準備 / Prepare document package drafts by procedure and industry.</li>
-        <li>行政書士承認の記録と監査証跡の保存 / Record gyoseishoshi approval with audit evidence.</li>
-        <li>発行済みパッケージの状態確認 / Check package status for contracted Pro workflows.</li>
-      </ul>
-    </section>
-    <section id="legal-boundary">
-      <h2>重要な前提 / Important Limits</h2>
-      <p>SSW Compass は一般情報の提供専用です。法律相談、行政書士業務の代理、官公署への提出は行いません。</p>
-      <p lang="en">SSW Compass provides information only. It does not provide legal advice, represent users as a gyoseishoshi, or file documents with authorities.</p>
-      <p>個人名、在留カード番号、パスポート番号、マイナンバー、完全な生年月日は入力しないでください。</p>
-      <p lang="en">Do not enter names, residence card numbers, passport numbers, My Number, or full dates of birth.</p>
-    </section>
-    <section id="requirements">
-      <h2>利用条件 / Pro Requirements</h2>
-      <ul>
-        <li>スグクル株式会社との Pro 契約 / A Pro agreement with Sugukuru Inc.</li>
-        <li>行政書士資格確認または組織内承認経路 / Gyoseishoshi verification or an approved organizational review path.</li>
-        <li>個人情報を入力しない運用への同意 / Agreement to operate without submitting personal identifiers.</li>
-      </ul>
-    </section>
-    <section id="contact">
-      <h2>連絡先 / Contact</h2>
-      <p>導入相談・審査連絡: <a href="mailto:a_kabe@sugu-kuru.co.jp">a_kabe@sugu-kuru.co.jp</a></p>
-      <p>プライバシーポリシー / Privacy Policy: <a href="https://mcp.ssw-compass.jp/privacy">https://mcp.ssw-compass.jp/privacy</a></p>
-    </section>
-  </main>
-  <footer>
-    <p>© Sugukuru Inc. SSW Compass is an information-only MCP app.</p>
-  </footer>
-</body>
-</html>`);
-  });
+  installProRoutes(app);
 
   // OpenAI Apps SDK: ai-plugin.json manifest
   app.get("/.well-known/ai-plugin.json", (_req: Request, res: Response) => {

@@ -4,6 +4,7 @@ import {
   extractToolResultText,
   getElement,
   pickSupportedLanguage,
+  pickUiLanguage,
   renderLocalizedErrorNotice,
   setInnerHTML,
 } from "@ssw/ui-bridge";
@@ -13,21 +14,16 @@ import {
   buildCommitSummary,
   type ChecklistState,
   EMPTY_STATE,
+  fromPersistedChecklistState,
   setNotes,
   toggleDocId,
+  toPersistedChecklistState,
 } from "./state.js";
 
 type HostContextChangedParams = {
   theme?: Parameters<typeof applyDocumentTheme>[0];
   locale?: string;
 };
-
-function pickLanguage(locale: string | undefined): UILanguage {
-  if (locale === undefined) return "en";
-  if (locale.startsWith("ja")) return "ja";
-  if (locale.startsWith("id")) return "id";
-  return "en";
-}
 
 let currentLang: UILanguage = "ja";
 let currentErrorLang: SupportedLanguage = "ja";
@@ -43,6 +39,32 @@ setInnerHTML(root, renderSkeleton(currentLang));
 
 const app = new App({ name: "SSW", version: "1.0.0" }, {});
 
+type WidgetStateApi = {
+  getWidgetState?: () => unknown;
+  setWidgetState?: (state: unknown) => void;
+};
+
+function widgetStateApi(): WidgetStateApi {
+  return app as unknown as WidgetStateApi;
+}
+
+function persistWidgetState(): void {
+  widgetStateApi().setWidgetState?.(toPersistedChecklistState(current, committedOnce, currentLang));
+}
+
+function restoreWidgetState(): boolean {
+  const persisted = fromPersistedChecklistState(widgetStateApi().getWidgetState?.());
+  if (persisted === null) return false;
+  current = {
+    checkedDocIds: new Set(persisted.checkedDocIds),
+    notes: persisted.notes,
+  };
+  currentLang = persisted.lang;
+  langOverridden = true;
+  committedOnce = persisted.committedOnce;
+  return true;
+}
+
 function rerender(): void {
   if (currentDocs === null) return;
   render(
@@ -51,15 +73,18 @@ function rerender(): void {
     {
       onToggle: (id) => {
         current = toggleDocId(current, id);
+        persistWidgetState();
         rerender();
       },
       onNotesChange: (v) => {
         current = setNotes(current, v);
+        persistWidgetState();
         rerender();
       },
       onLangChange: (lang) => {
         langOverridden = true;
         currentLang = lang;
+        persistWidgetState();
         rerender();
       },
       onCommit: () => {
@@ -70,6 +95,7 @@ function rerender(): void {
         });
         lastCommitted = current;
         committedOnce = true;
+        persistWidgetState();
         rerender();
       },
     },
@@ -79,7 +105,7 @@ function rerender(): void {
 app.onhostcontextchanged = (params: HostContextChangedParams) => {
   if (params.theme !== undefined) applyDocumentTheme(params.theme);
   if (!langOverridden) {
-    currentLang = pickLanguage(params.locale);
+    currentLang = pickUiLanguage(params.locale);
   }
   currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
   if (currentDocs !== null) rerender();
@@ -106,9 +132,11 @@ app.ontoolresult = (params) => {
     return;
   }
   currentDocs = structured as ListVisaDocumentsOutput;
-  current = EMPTY_STATE;
-  lastCommitted = null;
-  committedOnce = false;
+  if (!restoreWidgetState()) {
+    current = EMPTY_STATE;
+    committedOnce = false;
+  }
+  lastCommitted = committedOnce ? current : null;
   rerender();
 };
 

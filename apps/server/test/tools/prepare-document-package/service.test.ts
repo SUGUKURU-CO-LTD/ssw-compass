@@ -74,6 +74,8 @@ describe("prepare_document_package service", () => {
     const parsed = JSON.parse(artifact.toString("utf8")) as Record<string, unknown>;
     expect(parsed["product"]).toBe("SSW Compass");
     expect(parsed["case_handle"]).toBe("SAMPLE-CASE-0001");
+    expect(JSON.stringify(parsed["csv"])).toContain("SAMPLE-CASE-0001-ssw-document-values.csv");
+    expect(JSON.stringify(parsed["csv"])).toContain("text/csv; charset=utf-8");
     expect(JSON.stringify(parsed)).not.toContain("passport");
     expect(JSON.stringify(parsed)).not.toContain("residence card");
   });

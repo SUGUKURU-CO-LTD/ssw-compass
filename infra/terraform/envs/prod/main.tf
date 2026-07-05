@@ -6,6 +6,13 @@ provider "google" {
   billing_project       = var.project_id
 }
 
+resource "google_project_service" "cloudscheduler" {
+  project                    = var.project_id
+  service                    = "cloudscheduler.googleapis.com"
+  disable_on_destroy         = false
+  disable_dependent_services = false
+}
+
 module "cloud_run" {
   source           = "../../modules/cloudrun"
   project_id       = var.project_id
@@ -34,6 +41,7 @@ module "cloud_run" {
     SSW_VERTEX_COLLECTION        = "default_collection"
     SSW_VERTEX_DATA_STORE_ID     = "visa_legal"
     SSW_VERTEX_SERVING_CONFIG_ID = "default_config"
+    SSW_VERTEX_DATASTORE_ROUTING = "v2"
     # DLP_ENABLED temporarily false on prod: fail-closed DLP API errors block all
     # search_visa queries (same issue as staging Sprint 3 Batch 6).
     # Diagnosis: ssw-runtime SA may lack roles/dlp.user in prod context, or
@@ -75,6 +83,66 @@ module "cloud_run" {
   vpc_connector_id = module.vpc_egress.connector_id
 
   depends_on = [module.vpc_egress]
+}
+
+resource "google_cloud_run_v2_job" "ops_maintenance" {
+  name     = "ssw-ops-maintenance-prod"
+  location = var.region
+  project  = var.project_id
+
+  template {
+    template {
+      service_account = var.runtime_sa_email
+      timeout         = "900s"
+      max_retries     = 1
+
+      containers {
+        image   = "gcr.io/cloudrun/hello"
+        command = ["/nodejs/bin/node"]
+        args    = ["dist/jobs/ops-maintenance.js"]
+
+        env {
+          name  = "SSW_ENV"
+          value = "prod"
+        }
+
+        resources {
+          limits = {
+            cpu    = "1"
+            memory = "512Mi"
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [google_project_service.cloudscheduler]
+}
+
+resource "google_project_iam_member" "ops_scheduler_run_invoker" {
+  project = var.project_id
+  role    = "roles/run.invoker"
+  member  = "serviceAccount:${var.runtime_sa_email}"
+}
+
+resource "google_cloud_scheduler_job" "ops_maintenance_monthly" {
+  name        = "ssw-ops-maintenance-monthly-prod"
+  description = "Monthly URL health and law-updates review candidate scan for SSW Compass prod."
+  schedule    = "0 8 1 * *"
+  time_zone   = "Asia/Tokyo"
+  region      = var.region
+  project     = var.project_id
+
+  http_target {
+    http_method = "POST"
+    uri         = "https://run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${var.project_id}/jobs/${google_cloud_run_v2_job.ops_maintenance.name}:run"
+
+    oauth_token {
+      service_account_email = var.runtime_sa_email
+    }
+  }
+
+  depends_on = [google_project_iam_member.ops_scheduler_run_invoker]
 }
 
 module "logging" {

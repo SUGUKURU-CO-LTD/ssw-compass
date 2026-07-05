@@ -4,6 +4,7 @@ import {
   extractToolResultText,
   getElement,
   pickSupportedLanguage,
+  pickUiLanguage,
   renderLocalizedErrorNotice,
   setInnerHTML,
 } from "@ssw/ui-bridge";
@@ -14,13 +15,6 @@ type HostContextChangedParams = {
   theme?: Parameters<typeof applyDocumentTheme>[0];
   locale?: string;
 };
-
-function pickLanguage(locale: string | undefined): UILanguage {
-  if (locale === undefined) return "en";
-  if (locale.startsWith("ja")) return "ja";
-  if (locale.startsWith("id")) return "id";
-  return "en";
-}
 
 let currentLang: UILanguage = "ja";
 let currentErrorLang: SupportedLanguage = "ja";
@@ -49,7 +43,7 @@ app.onhostcontextchanged = (params: HostContextChangedParams) => {
     applyDocumentTheme(params.theme);
   }
   if (!langOverridden) {
-    currentLang = pickLanguage(params.locale);
+    currentLang = pickUiLanguage(params.locale);
   }
   currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
   if (currentResult !== null) rerender();
