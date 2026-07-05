@@ -28,7 +28,13 @@ function resolveDistPath(uiName: string): string {
 }
 
 export async function loadUiHtml(
-  uiName: "ssw-search" | "ssw-classify" | "ssw-timeline" | "ssw-checklist" | "ssw-validate",
+  uiName:
+    | "ssw-search"
+    | "ssw-classify"
+    | "ssw-timeline"
+    | "ssw-checklist"
+    | "ssw-validate"
+    | "ssw-law-updates",
 ): Promise<string> {
   const cached = cache.get(uiName);
   if (cached !== undefined) {

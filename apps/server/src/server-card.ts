@@ -81,7 +81,12 @@ const SERVER_CARD: ServerCard = {
     tools: true,
     resources: true,
     apps: true,
-    tasks: true,
+    // MCP Tasks 拡張は広告しない。Pro の書類パッケージ処理は内部で
+    // Cloud Tasks を使う場合があるが、クライアントとの契約は tools のみ。
+    // MCP Tasks extension is not advertised. Pro document-package work may
+    // use Cloud Tasks internally, but clients interact through tools only.
+    // Ekstensi MCP Tasks tidak diiklankan; klien tetap memakai tools.
+    tasks: false,
     // T10 ②: prompts は実装済み (registerWorkflowPrompts で 3 prompt 登録)。
     // initialize / server/discover が `prompts:{}` を広告する実態に合わせ true に整合。
     // T10 ②: prompts are implemented (3 prompts via registerWorkflowPrompts); align

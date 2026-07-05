@@ -1,3 +1,4 @@
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   ListLawUpdatesInput,
@@ -6,6 +7,8 @@ import {
 } from "@ssw/shared-types";
 import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
 import { listLawUpdatesHandler } from "./handler.js";
+
+const UI_RESOURCE_URI = "ui://compass/law-updates/1.0.0.html";
 
 export const LIST_LAW_UPDATES_ANNOTATION: SswCompassToolAnnotation = {
   readOnlyHint: true,
@@ -20,22 +23,28 @@ export const LIST_LAW_UPDATES_ANNOTATION: SswCompassToolAnnotation = {
 };
 
 export function registerListLawUpdatesTool(server: McpServer): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "list_law_updates",
     {
       description:
         "制度変動フィードを返す。入管法改正・手数料改定・様式改正・運用要領変更などの公式情報を提供する。" +
         "Return official-source updates such as immigration act changes, fee revisions, form revisions, and operational guidance. Information only — does not constitute legal advice. Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
       title: LIST_LAW_UPDATES_ANNOTATION.title,
-      inputSchema: ListLawUpdatesInput,
+      inputSchema: ListLawUpdatesInput.shape,
       outputSchema: ListLawUpdatesOutput,
-      annotations: {
-        readOnlyHint: true,
-        idempotentHint: true,
-        openWorldHint: false,
-        destructiveHint: false,
+      annotations: LIST_LAW_UPDATES_ANNOTATION,
+      _meta: {
+        icons: SSW_COMPASS_TOOL_ICONS,
+        ui: {
+          resourceUri: UI_RESOURCE_URI,
+        },
+        "openai/outputTemplate": UI_RESOURCE_URI,
+        "openai/toolInvocation/invoking": "制度変動情報を確認中…",
+        "openai/toolInvocation/invoked": "制度変動情報を表示しました",
+        "openai/widgetAccessible": true,
+        "openai/resultCanProduceWidget": true,
       },
-      _meta: { icons: SSW_COMPASS_TOOL_ICONS },
     },
     listLawUpdatesHandler,
   );

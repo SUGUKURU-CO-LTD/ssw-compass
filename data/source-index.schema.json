@@ -27,7 +27,7 @@
     "canonicalUrl": { "type": "string", "format": "uri" },
     "ministry": {
       "type": "string",
-      "enum": ["moj", "mlit", "mhlw", "maff", "meti", "cao", "soumu", "ppc"]
+      "enum": ["moj", "mlit", "mhlw", "maff", "jfa", "rinya", "meti", "cao", "soumu", "ppc"]
     },
     "datastore": {
       "type": "string",

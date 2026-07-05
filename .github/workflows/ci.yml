@@ -50,11 +50,14 @@ jobs:
       - name: Biome check
         run: pnpm exec biome check apps packages ui --max-diagnostics=200
 
-      - name: Typecheck (turbo, all 9 workspaces)
+      - name: Typecheck (turbo, all 10 workspaces)
         run: pnpm run typecheck
 
       - name: Server vitest
         run: pnpm -F @ssw/server test
+
+      - name: Server coverage report
+        run: pnpm -F @ssw/server test:coverage
 
   terraform-check:
     name: Terraform fmt + validate

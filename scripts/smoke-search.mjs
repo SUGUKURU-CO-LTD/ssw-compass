@@ -57,6 +57,10 @@ const industries =
       : DEFAULT_INDUSTRIES;
 
 function parseSse(text) {
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    return JSON.parse(trimmed);
+  }
   const line = text.split(/\r?\n/).find((candidate) => candidate.startsWith("data: "));
   if (line === undefined) {
     throw new Error(`No SSE data line found. Response starts with: ${text.slice(0, 160)}`);
@@ -64,14 +68,11 @@ function parseSse(text) {
   return JSON.parse(line.slice("data: ".length));
 }
 
-async function rpc(method, params, id, sessionId) {
+async function rpc(method, params, id) {
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
   };
-  if (sessionId !== undefined) {
-    headers["Mcp-Session-Id"] = sessionId;
-  }
   const response = await fetch(mcpUrl, {
     method: "POST",
     headers,
@@ -99,23 +100,18 @@ const failures = [];
 const init = await rpc(
   "initialize",
   {
-    protocolVersion: "2024-11-05",
+    protocolVersion: "2025-11-25",
     capabilities: {},
     clientInfo: { name: "ssw-search-smoke", version: "1.0.0" },
   },
   1,
 );
-const sessionId = init.response.headers.get("mcp-session-id") ?? undefined;
-if (sessionId === undefined) {
-  throw new Error("initialize did not return mcp-session-id");
-}
 
 await fetch(mcpUrl, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
-    "Mcp-Session-Id": sessionId,
   },
   body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
 });
@@ -141,7 +137,6 @@ for (const [index, industry] of industries.entries()) {
       },
     },
     10 + index,
-    sessionId,
   );
   if (call.payload.error !== undefined) {
     failures.push(`${industry}: ${JSON.stringify(call.payload.error)}`);

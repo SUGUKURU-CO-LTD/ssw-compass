@@ -27,8 +27,8 @@ Use this short description where the form asks for an app summary:
 1. Log in to the Anthropic connector submission dashboard with the owner account.
 2. Enter the MCP endpoint and Server Card URL above.
 3. Confirm that `auth.type` is `none` for anonymous read-only review.
-4. Upload 3-5 PNG screenshots. Use all 5 files from `docs/screenshots/`.
-5. If a demo video is required, record a 120-second-or-shorter walkthrough using the prompts in `docs/submission/example-prompts.md`.
+4. Upload 3-5 PNG screenshots. Use the 5 files from `docs/screenshots/` and copy the paired prompt text from `docs/screenshots/manifest.json`.
+5. Do not upload a demo video or GIF for Anthropic Directory review; current guidance accepts PNG carousel screenshots, not video assets.
 6. Include `docs/submission/reviewer-instructions.md` as reviewer notes.
 7. Submit only after the portal preview shows the six read-only tools and no Pro tools for anonymous access.
 
@@ -40,6 +40,14 @@ Use this short description where the form asks for an app summary:
 4. Upload screenshots from `docs/screenshots/`.
 5. Add the reviewer notes from `docs/submission/reviewer-instructions.md`.
 6. Submit only after the app preview can call the six anonymous read-only tools and renders widgets with CSP intact.
+
+## Optional Law Updates Screenshot Refresh
+
+`list_law_updates` now has an MCP App widget. If the portal allows replacing one carousel image, capture `docs/screenshots/06-law-updates.png` with this prompt:
+
+`外食業と入管法に関係する最新の制度変更フィードを見せて`
+
+Keep the final submission to 3-5 PNG screenshots. The current 5-image carousel remains valid; use the law-updates image only as a replacement candidate.
 
 ## Human-Only Remainder
 

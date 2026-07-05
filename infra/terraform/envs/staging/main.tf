@@ -96,8 +96,13 @@ module "cloud_run" {
   allow_unauthenticated = false # Batch 6: ADR-009 §6 mitigation #1 enforced — staging close-public
   env                   = "staging"
   env_vars = {
-    SSW_ENV         = "staging"
-    SSW_VERTEX_MODE = "fixture"
+    SSW_ENV                      = "staging"
+    SSW_VERTEX_MODE              = "real"
+    SSW_VERTEX_PROJECT           = var.project_id
+    SSW_VERTEX_LOCATION          = var.region
+    SSW_VERTEX_COLLECTION        = "default_collection"
+    SSW_VERTEX_DATA_STORE_ID     = "visa_legal"
+    SSW_VERTEX_SERVING_CONFIG_ID = "default_config"
     # ADR-011: DLP re-enabled with minLikelihood=LIKELY (4).
     # Sprint 3 false-positive (POSSIBLE flagging "特定技能1号 建設分野") is
     # resolved by raising the threshold. EMAIL_ADDRESS/PHONE_NUMBER/IBAN_CODE

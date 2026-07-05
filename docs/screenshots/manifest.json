@@ -12,6 +12,10 @@
       "id": "01-classifier",
       "file": "docs/screenshots/01-classifier.png",
       "prompt": "技能実習2号から特定技能1号・農業へ変更したい。どの申請で、どの表が必要？",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "技能実習2号から特定技能1号・農業へ変更したい。どの申請で、どの表が必要？"
+      },
       "tool": "classify_procedure",
       "expectedUi": "4-step classifier UI with technical-intern field-mapping warning"
     },
@@ -19,6 +23,10 @@
       "id": "02-documents-checklist",
       "file": "docs/screenshots/02-documents-checklist.png",
       "prompt": "特定技能1号・農業で必要書類チェックリストを見せて。省略できる書類も分けて",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "特定技能1号・農業で必要書類チェックリストを見せて。省略できる書類も分けて"
+      },
       "tool": "list_visa_documents",
       "expectedUi": "Grouped checklist UI with Table 1, Table 2, Table 3, reference forms, omission candidates, and multilingual badges"
     },
@@ -26,6 +34,10 @@
       "id": "03-search-summary",
       "file": "docs/screenshots/03-search-summary.png",
       "prompt": "特定技能1号・農業の手続きで、まず何から確認すべき？",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "特定技能1号・農業の手続きで、まず何から確認すべき？"
+      },
       "tool": "search_visa",
       "expectedUi": "Summary-first UI with sources collapsed by default"
     },
@@ -33,6 +45,10 @@
       "id": "04-deadline-timeline",
       "file": "docs/screenshots/04-deadline-timeline.png",
       "prompt": "支援計画を変更したときの届出期限と様式を確認して",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "支援計画を変更したときの届出期限と様式を確認して"
+      },
       "tool": "get_deadline_timeline",
       "expectedUi": "Compact deadline timeline UI with related official form links"
     },
@@ -40,8 +56,24 @@
       "id": "05-zairyu-warning",
       "file": "docs/screenshots/05-zairyu-warning.png",
       "prompt": "留学ビザの人を農業でフルタイム雇用してよいか確認して",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "留学ビザの人を農業でフルタイム雇用してよいか確認して"
+      },
       "tool": "validate_zairyu_compatibility",
       "expectedUi": "H06 warning UI for illegal-work risk"
+    }
+  ],
+  "alternateCaptureCandidates": [
+    {
+      "id": "06-law-updates",
+      "targetFile": "docs/screenshots/06-law-updates.png",
+      "promptPair": {
+        "language": "ja",
+        "submissionPrompt": "外食業と入管法に関係する最新の制度変更フィードを見せて"
+      },
+      "tool": "list_law_updates",
+      "expectedUi": "Law updates feed UI with severity badges, effective dates, affected roles, and primary-source links"
     }
   ]
 }

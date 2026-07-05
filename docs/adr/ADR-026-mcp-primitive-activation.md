@@ -32,6 +32,11 @@ Elicitation/Tasks are handled via the RC adapter (ADR-025). **Sampling is
 intentionally never used** — it would contradict the "primary-source only, no
 LLM-knowledge fallback" principle (00-global-context.mdc constraint 4).
 
+2026-07-28 RC note: `subscriptions/listen` and the official MCP Tasks extension
+are deliberately out of scope for the current server. The server advertises
+`listChanged: false` style static lists and does not expose long-running work via
+`tasks/get` / `tasks/update` / `tasks/cancel`.
+
 ## Decision
 
 ### Completion — activate on both Resource Templates and prompt args (done)
@@ -70,10 +75,39 @@ Revisit if any catalog grows beyond a single practical page (e.g., a much larger
 source index), at which point the template `list` callbacks would return opaque
 cursors.
 
+### `subscriptions/listen` — not applicable to static list surfaces
+
+1. `tools/list`, `resources/list`, and `prompts/list` are deterministic and
+   deployment-scoped. They do not vary per connection and do not change while a
+   server instance is handling a request.
+2. The server runs stateless Streamable HTTP and advertises no live list-change
+   stream. Clients can rely on `_meta.ttlMs` / `_meta.cacheScope` on list/read
+   responses and refresh after the freshness window.
+3. Adding `subscriptions/listen` would imply an update stream we do not need and
+   cannot usefully serve in the current Cloud Run stateless topology.
+
+Revisit if tools/resources become dynamically provisioned per tenant or if a
+host requires list-change subscriptions for directory review.
+
+### MCP Tasks extension — not advertised
+
+1. Pro document package generation can be asynchronous internally, but the MCP
+   contract is still ordinary tools: `prepare_document_package` returns a task
+   identifier and `get_package_status` polls the status.
+2. The server does not implement the official Tasks extension methods
+   (`tasks/get`, `tasks/update`, `tasks/cancel`) and must not imply that it does.
+3. Server Card `capabilities.tasks` is therefore `false`. Any background work is
+   a product implementation detail, not an MCP primitive.
+
+Revisit when the SDK exposes stable Tasks extension helpers and a host needs
+protocol-level cancellation/progress rather than the current tool-level polling.
+
 ## Consequences
 
 - Completion is now fully activated (templates + prompts); 5 of 7 primitives are
   genuinely activated, and the remaining 2 are documented deliberate scope
   decisions rather than gaps.
 - No false capabilities are declared.
+- `subscriptions/listen` and MCP Tasks are documented non-goals for the current
+  stateless release.
 - `docs/ssw-compass-overview.md` and `docs/conformance-report.md` reflect this.
