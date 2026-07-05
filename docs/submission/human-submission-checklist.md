@@ -11,6 +11,8 @@ This repository contains the submission artifacts and verification steps. Final 
 - OpenAPI document: `https://mcp.ssw-compass.jp/.well-known/openapi.json`
 - Privacy policy: `https://mcp.ssw-compass.jp/privacy`
 - Pro information page: `https://ssw-compass.jp/pro` (also served from `https://mcp.ssw-compass.jp/pro`)
+- OAuth protected resource metadata: `https://mcp.ssw-compass.jp/.well-known/oauth-protected-resource`
+- OAuth authorization server metadata: `https://mcp.ssw-compass.jp/.well-known/oauth-authorization-server`
 - Support email: `a_kabe@sugu-kuru.co.jp`
 - License: Apache-2.0
 - Logo: `assets/logo/ssw-compass-icon-512.png`
@@ -20,7 +22,7 @@ This repository contains the submission artifacts and verification steps. Final 
 
 Use this short description where the form asks for an app summary:
 
-`SSW Compass provides official-source-grounded information for Japanese Specified Skilled Worker (特定技能) visa procedures. It offers six anonymous, read-only tools for search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Information only; not legal advice; no personal identifiers accepted.`
+`SSW Compass provides official-source-grounded information for Japanese Specified Skilled Worker (特定技能) visa procedures. It offers six anonymous, read-only tools for search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Pro workflows add document package CSV values and gyoseishoshi approval evidence only after external OAuth authorization. Information only; not legal advice; no personal identifiers accepted.`
 
 ## Anthropic Connector Submission
 
@@ -31,6 +33,7 @@ Use this short description where the form asks for an app summary:
 5. Do not upload a demo video or GIF for Anthropic Directory review; current guidance accepts PNG carousel screenshots, not video assets.
 6. Include `docs/submission/reviewer-instructions.md` as reviewer notes.
 7. Submit only after the portal preview shows the six read-only tools and no Pro tools for anonymous access.
+8. If the portal asks about paid features, state that Pro purchase and OAuth happen outside the connector; anonymous review remains `auth.type: none`.
 
 ## OpenAI Apps Submission
 
@@ -40,6 +43,17 @@ Use this short description where the form asks for an app summary:
 4. Upload screenshots from `docs/screenshots/`.
 5. Add the reviewer notes from `docs/submission/reviewer-instructions.md`.
 6. Submit only after the app preview can call the six anonymous read-only tools and renders widgets with CSP intact.
+7. Confirm there is no in-widget checkout UI. Upgrade notices may link to `https://ssw-compass.jp/pro` only.
+
+## Pro / OAuth Reviewer Notes
+
+- Anonymous users see only the six read-only Free tools.
+- Pro tools require Bearer token scopes and HITL gates:
+  `prepare_document_package`, `submit_gyoseishoshi_approval`, `get_package_status`.
+- OAuth metadata is published for future Pro review. `SSW_OAUTH_VERIFIED_CLIENT_IDS`
+  controls whether an OAuth client receives Pro claims; otherwise tokens remain Free.
+- Stripe Checkout and Customer Portal are external redirects from `/pro`; the MCP widget does not embed billing UI.
+- Document packages contain official form links and CSV values. Immigration PDFs are not modified and SSW Compass does not file documents with authorities.
 
 ## Optional Law Updates Screenshot Refresh
 

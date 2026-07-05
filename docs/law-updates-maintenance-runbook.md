@@ -24,6 +24,9 @@ Prosedur untuk menjaga kalender pembaruan peraturan tetap mutakhir terhadap sumb
 
 - **定期**: 最低でも四半期に1回 (90日以内)、`LAW_UPDATES_DATASET_REVIEWED_DATE` を更新できるよう確認する。
 - **随時**: 入管庁・所管省庁が新たな施行日／運用変更を公表したら即時反映。
+- **半自動レビュー**: Cloud Scheduler が毎月1日 08:00 JST に `ssw-ops-maintenance-*`
+  Cloud Run Job を実行し、URL health と law-update candidate IDs を Cloud Logging に出力する。
+  自動 fixture 更新はしない。必ず人間が一次ソースを確認してから編集する。
 
 ---
 
@@ -39,6 +42,19 @@ Prosedur untuk menjaga kalender pembaruan peraturan tetap mutakhir terhadap sumb
 
 > Anti-Hallucination: すべての `effective_date` / `announced_date` は一次ソースで確認すること。
 > 確認できない日付・内容は `effective_date: "TBD"` + `status: "pending_verification"` とする。
+
+Cloud Run Job の直近結果を見る場合:
+
+```bash
+gcloud logging read \
+  'jsonPayload.event="ops_maintenance_completed"' \
+  --project=ssw-compass-prod-494613 \
+  --limit=5 \
+  --format=json
+```
+
+`urlHealth.failedEntries` がある場合は、一次ソース URL の差し替えまたは撤回判断を先に行う。
+`lawUpdatesReview.candidateIds` は候補検知であり、fixture 更新の根拠そのものにはしない。
 
 ### 2. fixture を編集する / Edit the fixture
 

@@ -9,6 +9,13 @@ export interface ChecklistState {
   readonly notes: string;
 }
 
+export interface PersistedChecklistState {
+  readonly checkedDocIds: readonly string[];
+  readonly notes: string;
+  readonly committedOnce: boolean;
+  readonly lang: UILanguage;
+}
+
 export const EMPTY_STATE: ChecklistState = {
   checkedDocIds: new Set<string>(),
   notes: "",
@@ -47,6 +54,35 @@ const PASSPORT = /\b[A-Z]{1,2}\d{7}\b/;
 
 export function containsPii(notes: string): boolean {
   return ZAIRYU.test(notes) || MY_NUMBER.test(notes) || PASSPORT.test(notes);
+}
+
+export function toPersistedChecklistState(
+  state: ChecklistState,
+  committedOnce: boolean,
+  lang: UILanguage,
+): PersistedChecklistState {
+  return {
+    checkedDocIds: [...state.checkedDocIds],
+    notes: containsPii(state.notes) ? "" : state.notes,
+    committedOnce,
+    lang,
+  };
+}
+
+export function fromPersistedChecklistState(raw: unknown): PersistedChecklistState | null {
+  if (raw === null || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  const checkedDocIds = record["checkedDocIds"];
+  const notes = record["notes"];
+  const committedOnce = record["committedOnce"];
+  const lang = record["lang"];
+  if (!Array.isArray(checkedDocIds) || !checkedDocIds.every((id) => typeof id === "string")) {
+    return null;
+  }
+  if (typeof notes !== "string" || containsPii(notes)) return null;
+  if (typeof committedOnce !== "boolean") return null;
+  if (lang !== "ja" && lang !== "en" && lang !== "id") return null;
+  return { checkedDocIds, notes, committedOnce, lang };
 }
 
 /**

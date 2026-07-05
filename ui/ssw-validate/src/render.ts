@@ -2,22 +2,13 @@ import type { UILanguage, ValidateZairyuCompatibilityOutput } from "@ssw/shared-
 import {
   escapeAttr,
   escapeHtml,
+  renderDisclaimerNote,
+  renderL1Notice,
   renderLanguageToggle,
   setInnerHTML,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
-
-/**
- * Two-tier disclaimer (search-visa / classify-procedure と同様):
- *   L1 brand-voice short notice 上部 / L2 server disclaimer (verbatim) 下部。
- *   H06_ILLEGAL_WORK_ALERT: ILLEGAL 判定は最上部に強い警告バナーで提示する。
- */
-const L1_NOTICE_BY_LANG = {
-  ja: "\u{1F4CD} 一般情報の羅針盤 — 個別案件は行政書士へ",
-  en: "\u{1F4CD} Compass for general info — individual cases: gyoseishoshi",
-  id: "\u{1F4CD} Kompas informasi umum — kasus individu: gyoseishoshi",
-} as const;
 
 const I18N = {
   ja: {
@@ -63,7 +54,6 @@ export function render(
   cb: ValidateCallbacks,
 ): void {
   const t = I18N[lang];
-  const l1 = L1_NOTICE_BY_LANG[lang];
   const statusLabel = t.status[result.compatibility];
 
   const illegalBanner =
@@ -84,7 +74,7 @@ export function render(
 
   const html = `
     <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
-    <small class="notice-l1" role="note" aria-label="service scope notice">${escapeHtml(l1)}</small>
+    ${renderL1Notice(lang)}
     ${illegalBanner}
     <article class="panel">
       <span class="badge ${escapeAttr(result.compatibility)}">${escapeHtml(statusLabel)}</span>
@@ -95,7 +85,7 @@ export function render(
       </section>
       ${basisHtml}
       <div class="${ctaClass}">${escapeHtml(ctaText)}</div>
-      <p class="disclaimer">${escapeHtml(result.disclaimer)}</p>
+      ${renderDisclaimerNote(result.disclaimer)}
     </article>`;
 
   setInnerHTML(rootEl, DOMPurify.sanitize(html));

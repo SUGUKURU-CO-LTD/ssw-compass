@@ -130,6 +130,12 @@ jobs:
             --image=${{ needs.build-push.outputs.image_uri }} \
             --update-env-vars=SSW_AUTH_MODE=anonymous \
             --quiet
+          gcloud run jobs deploy ssw-ops-maintenance-staging \
+            --region=${{ env.REGION }} \
+            --image=${{ needs.build-push.outputs.image_uri }} \
+            --command=/nodejs/bin/node \
+            --args=dist/jobs/ops-maintenance.js \
+            --quiet
           URL=$(gcloud run services describe ${{ env.SERVICE_NAME }} \
             --region=${{ env.REGION }} \
             --format='value(status.url)')

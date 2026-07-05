@@ -31,9 +31,10 @@ export function registerSearchVisaTool(server: McpServer): void {
       description:
         "Returns Japanese Specified Skilled Worker (特定技能) and related visa " +
         "procedures grounded in 出入国在留管理庁 official documents. " +
-        "Use when the user asks about visa categories, document checklists, or " +
-        "deadlines. Information only — does not constitute legal advice. " +
-        "Does not accept personal identifiers (residence card numbers, passport numbers, individual numbers).",
+        "Use when the user asks broad questions about SSW visa categories, official sources, sector rules, " +
+        "document checklists, or deadlines. Prefer classify_procedure for choosing an application type and " +
+        "list_visa_documents for a concrete checklist. Information only — does not constitute legal advice. " +
+        "Does not accept personal identifiers.",
       inputSchema: SearchVisaInputV4.shape,
       outputSchema: SearchVisaOutput,
       annotations: SEARCH_VISA_ANNOTATION,

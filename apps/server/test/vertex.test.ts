@@ -26,6 +26,7 @@ const SSW_ENV_KEYS = [
   "SSW_VERTEX_COLLECTION",
   "SSW_VERTEX_DATA_STORE_ID",
   "SSW_VERTEX_SERVING_CONFIG_ID",
+  "SSW_VERTEX_DATASTORE_ROUTING",
 ] as const;
 
 function clearVcjEnv(): void {
@@ -126,7 +127,7 @@ describe("vertexSearch — real mode", () => {
     expect(chunk?.title).toBe("テスト文書 1");
     expect(chunk?.docId).toBe("moj-test-1");
     expect(chunk?.publishedAt).toBe("2026-03-10");
-    expect(chunk?.confidence).toBe(0.9);
+    expect(chunk?.confidence).toBe(0.7);
   });
 
   it("drops results whose link falls outside the *.go.jp allowlist", async () => {
@@ -327,7 +328,7 @@ describe("vertexSearch — real mode", () => {
     expect(at?.confidence).toBe(0.7);
   });
 
-  it("falls back to a neutral confidence when no score is present", async () => {
+  it("falls back to the minimum accepted confidence when no score is present", async () => {
     process.env["SSW_VERTEX_MODE"] = "real";
     process.env["SSW_VERTEX_PROJECT"] = "ssw-test-proj";
     process.env["SSW_VERTEX_LOCATION"] = "asia-northeast1";
@@ -360,7 +361,82 @@ describe("vertexSearch — real mode", () => {
 
     const result = await vertexSearch(BASE_ARGS);
     expect(result.chunks.length).toBe(1);
-    expect(result.chunks[0]?.confidence).toBe(0.9);
+    expect(result.chunks[0]?.confidence).toBe(0.7);
+  });
+
+  it("routes real-mode searches to the v2 data store group when configured", async () => {
+    process.env["SSW_VERTEX_MODE"] = "real";
+    process.env["SSW_VERTEX_PROJECT"] = "ssw-test-proj";
+    process.env["SSW_VERTEX_LOCATION"] = "asia-northeast1";
+    process.env["SSW_VERTEX_COLLECTION"] = "default_collection";
+    process.env["SSW_VERTEX_DATA_STORE_ID"] = "visa_legal";
+    process.env["SSW_VERTEX_SERVING_CONFIG_ID"] = "default_serving_config";
+
+    const mockClient: SearchClientLike = {
+      projectLocationCollectionDataStoreServingConfigPath: vi.fn(
+        (project, location, collection, dataStore, servingConfig) =>
+          `projects/${project}/locations/${location}/collections/${collection}/dataStores/${dataStore}/servingConfigs/${servingConfig}`,
+      ),
+      search: vi.fn().mockResolvedValue([[], {}, {}]),
+    };
+    __setSearchClientForTesting(mockClient);
+
+    await vertexSearch({ ...BASE_ARGS, dataStoreGroup: "visa_legal_core" });
+
+    expect(mockClient.projectLocationCollectionDataStoreServingConfigPath).toHaveBeenCalledWith(
+      "ssw-test-proj",
+      "asia-northeast1",
+      "default_collection",
+      "visa_legal_core_v2",
+      "default_serving_config",
+    );
+  });
+
+  it("drops explicitly non-primary source results", async () => {
+    process.env["SSW_VERTEX_MODE"] = "real";
+    process.env["SSW_VERTEX_PROJECT"] = "ssw-test-proj";
+    process.env["SSW_VERTEX_LOCATION"] = "asia-northeast1";
+    process.env["SSW_VERTEX_COLLECTION"] = "default_collection";
+    process.env["SSW_VERTEX_DATA_STORE_ID"] = "visa_legal";
+    process.env["SSW_VERTEX_SERVING_CONFIG_ID"] = "default_serving_config";
+
+    const mockClient: SearchClientLike = {
+      projectLocationCollectionDataStoreServingConfigPath: vi.fn(() => "dummy-path"),
+      search: vi.fn().mockResolvedValue([
+        [
+          {
+            document: {
+              id: "primary",
+              derivedStructData: {
+                fields: {
+                  link: { stringValue: "https://www.moj.go.jp/isa/primary.html" },
+                  title: { stringValue: "primary" },
+                },
+              },
+              structData: { trustLevel: "primary_source" },
+            },
+          },
+          {
+            document: {
+              id: "secondary",
+              derivedStructData: {
+                fields: {
+                  link: { stringValue: "https://www.moj.go.jp/isa/secondary.html" },
+                  title: { stringValue: "secondary" },
+                },
+              },
+              structData: { trustLevel: "secondary_source" },
+            },
+          },
+        ],
+        {},
+        {},
+      ]),
+    };
+    __setSearchClientForTesting(mockClient);
+
+    const result = await vertexSearch(BASE_ARGS);
+    expect(result.chunks.map((chunk) => chunk.docId)).toEqual(["primary"]);
   });
 
   it("derives confidence from modelScores when relevanceScore is absent", async () => {

@@ -5,7 +5,7 @@
 # Daftar periksa verifikasi manual untuk widget MCP App
 
 > 対象 / Scope / Cakupan: `ui/ssw-search`, `ui/ssw-classify`, `ui/ssw-timeline`,
-> `ui/ssw-checklist`, `ui/ssw-validate`
+> `ui/ssw-checklist`, `ui/ssw-validate`, `ui/ssw-law-updates`
 >
 > 自動テスト (`pnpm build` / `pnpm -r --filter './ui/**' typecheck` / `pnpm test`)
 > が緑であることを前提に、ホスト上での描画と挙動を人間が確認する。
@@ -116,6 +116,7 @@ frame.contentWindow.postMessage({ jsonrpc: "1.0", method: "x" }, "*");
 - [ ] **timeline**: 期限が確定した項目が赤点で強調。関連様式ごとに「URLをコピー」。
 - [ ] **checklist**: 進捗 (確認済み X / Y) バー、各書類の「原典を開く」、「リストをコピー」。
 - [ ] **validate**: ILLEGAL 判定時に最上部へ H06 赤警告バナー。根拠・推奨確認事項を整理表示。
+- [ ] **law-updates**: 施行日・公表日・影響度・一次ソースが表示され、空状態と古い dataset warning が読める。
 
 ---
 
@@ -171,7 +172,7 @@ Minimal verifikasi §3–§6 pada dua host berikut.
 
 ### 8.2 ChatGPT (Apps) 実描画 / Live ChatGPT rendering / Render ChatGPT langsung
 
-1. ChatGPT (Apps) で 5 ウィジェット (search/classify/timeline/checklist/validate) を描画。
+1. ChatGPT (Apps) で 6 ウィジェット (search/classify/timeline/checklist/validate/law-updates) を描画。
    期待: §3〜§6 と同様にライト/ダーク・テキストフォールバック・免責 (L1+L2) が表示される。
 2. 外部 Pro 誘導 (Phase 2a) のリンクをクリックしたとき:
    期待: `redirect_domains` に宣言した外部 Pro origin への遷移のみ許可される。

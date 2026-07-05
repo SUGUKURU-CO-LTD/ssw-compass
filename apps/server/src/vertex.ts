@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { SearchServiceClient } from "@google-cloud/discoveryengine";
 
 /**
@@ -18,9 +21,9 @@ import { SearchServiceClient } from "@google-cloud/discoveryengine";
  * - fixture mode keeps the curated 0.9 values (primary_source samples).
  * - real mode derives confidence from the Vertex result via
  *   `extractConfidence()` — preferring the normalized `relevanceScore`,
- *   then `modelScores`, and only falling back to a neutral
- *   DEFAULT_REAL_CONFIDENCE (0.9) when neither is present (so results
- *   from a serving config without scoring do not silently disappear).
+ *   then `modelScores`, and only falling back to the minimum accepted
+ *   relevance band when neither is present. Unscored results must not look
+ *   stronger than scored primary-source results.
  *   `realSearch` then enforces `args.confidenceThreshold` (>= 0.7 at the
  *   handler sites), dropping low-relevance results before ranking. This
  *   makes the "primary_source AND confidence >= 0.7" contract meaningful
@@ -56,6 +59,7 @@ export interface GroundedChunk {
   tags?: readonly string[];
   dataStoreGroup?: string;
   sourceType?: string;
+  trustLevel?: string;
 }
 
 export interface VertexSearchResult {
@@ -129,6 +133,53 @@ interface RealSearchConfig {
   collection: string;
   dataStore: string;
   servingConfig: string;
+}
+
+type DatastoreRoutingGroup = {
+  dataStoreId: string;
+  oldDataStoreId?: string | null;
+};
+
+type DatastoreRoutingFile = {
+  groups: Record<string, DatastoreRoutingGroup>;
+};
+
+let datastoreRoutingCache: DatastoreRoutingFile | null | undefined;
+
+function readDatastoreRouting(): DatastoreRoutingFile | null {
+  if (datastoreRoutingCache !== undefined) return datastoreRoutingCache;
+  const candidates = [
+    resolve(process.cwd(), "data/datastore-routing.json"),
+    resolve(process.cwd(), "../../data/datastore-routing.json"),
+    resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/datastore-routing.json"),
+  ];
+  for (const path of candidates) {
+    try {
+      const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+      if (typeof parsed !== "object" || parsed === null) continue;
+      const groups = (parsed as Record<string, unknown>)["groups"];
+      if (typeof groups !== "object" || groups === null) continue;
+      datastoreRoutingCache = { groups: groups as Record<string, DatastoreRoutingGroup> };
+      return datastoreRoutingCache;
+    } catch {}
+  }
+  datastoreRoutingCache = null;
+  return null;
+}
+
+function resolveDataStoreId(args: VertexSearchArgs, config: RealSearchConfig): string {
+  if (process.env["SSW_VERTEX_DATASTORE_ROUTING"] === "legacy") {
+    return args.datastore || config.dataStore;
+  }
+  const routing = readDatastoreRouting();
+  const byGroup =
+    args.dataStoreGroup === undefined || routing === null
+      ? undefined
+      : routing.groups[args.dataStoreGroup];
+  if (byGroup?.dataStoreId !== undefined && byGroup.dataStoreId.length > 0) {
+    return byGroup.dataStoreId;
+  }
+  return args.datastore || config.dataStore;
 }
 
 function resolveRealConfig(): RealSearchConfig {
@@ -263,12 +314,13 @@ type SearchResult = {
   model_scores?: { [k: string]: unknown } | null;
 };
 
-// スコアが一切取得できない実モード結果に与える中立値。
-// 0.7 ゲートを通過させ、従来 (固定 0.9) の挙動を回帰させないための既定値。
-// Neutral fallback for real-mode results that expose no score; preserves the
-// pre-existing pass-through behaviour and clears the 0.7 gate.
-// Nilai netral untuk hasil mode-real tanpa skor; menjaga perilaku lama.
-const DEFAULT_REAL_CONFIDENCE = 0.9;
+// スコアが一切取得できない実モード結果に与える下限値。
+// 公式ソースの候補は消さないが、採点済み結果より強く見せない。
+// Minimum fallback for real-mode results that expose no score; official-source
+// candidates stay visible, but never outrank genuinely scored results.
+// Nilai batas bawah untuk hasil mode-real tanpa skor; kandidat resmi tetap
+// terlihat, tetapi tidak mengungguli hasil yang benar-benar memiliki skor.
+const UNSCORED_REAL_CONFIDENCE = 0.7;
 
 function clamp01(value: number): number {
   if (value < 0) return 0;
@@ -300,14 +352,14 @@ function extractModelScore(modelScores: unknown): number | undefined {
  * Derives a confidence score (0..1) from a Vertex AI Search result.
  * Menurunkan skor kepercayaan (0..1) dari hasil Vertex AI Search.
  *
- * 優先順位: relevanceScore → modelScores → 中立既定値 (DEFAULT_REAL_CONFIDENCE)。
+ * 優先順位: relevanceScore → modelScores → 未採点下限値。
  */
 function extractConfidence(result: SearchResult): number {
   const direct = result.relevanceScore ?? result.relevance_score;
   if (typeof direct === "number" && Number.isFinite(direct)) return clamp01(direct);
   const fromModel = extractModelScore(result.modelScores ?? result.model_scores);
   if (fromModel !== undefined) return clamp01(fromModel);
-  return DEFAULT_REAL_CONFIDENCE;
+  return UNSCORED_REAL_CONFIDENCE;
 }
 
 function discoveryEngineApiEndpoint(location: string): string {
@@ -341,15 +393,16 @@ function resultToChunk(result: SearchResult): GroundedChunk | null {
   const tags = getStringListField(struct, "tags");
   const dataStoreGroup = getStringField(struct, "dataStoreGroup");
   const sourceType = getStringField(struct, "sourceType");
+  const trustLevel = getStringField(struct, "trustLevel");
 
   return {
     title,
     snippet,
     uri: link,
     // Vertex の relevanceScore / modelScores から信頼度を導出する。
-    // スコアが無い場合のみ中立既定値 (DEFAULT_REAL_CONFIDENCE) を使う。
-    // Derived from Vertex relevance/model scores; neutral default only when absent.
-    // Diturunkan dari skor relevansi/model Vertex; default netral hanya bila tidak ada.
+    // スコアが無い場合のみ未採点下限値を使う。
+    // Derived from Vertex relevance/model scores; minimum fallback only when absent.
+    // Diturunkan dari skor relevansi/model Vertex; fallback minimum hanya bila tidak ada.
     confidence: extractConfidence(result),
     publishedAt,
     docId,
@@ -358,7 +411,12 @@ function resultToChunk(result: SearchResult): GroundedChunk | null {
     ...(tags.length > 0 ? { tags } : {}),
     ...(dataStoreGroup !== undefined ? { dataStoreGroup } : {}),
     ...(sourceType !== undefined ? { sourceType } : {}),
+    ...(trustLevel !== undefined ? { trustLevel } : {}),
   };
+}
+
+function isPrimarySource(chunk: GroundedChunk): boolean {
+  return chunk.trustLevel === undefined || chunk.trustLevel === "primary_source";
 }
 
 function routingScore(chunk: GroundedChunk, args: VertexSearchArgs): number {
@@ -451,11 +509,12 @@ async function realSearch(
   client: SearchClientLike,
   config: RealSearchConfig,
 ): Promise<VertexSearchResult> {
+  const dataStoreId = resolveDataStoreId(args, config);
   const servingConfigPath = client.projectLocationCollectionDataStoreServingConfigPath(
     config.project,
     config.location,
     config.collection,
-    config.dataStore,
+    dataStoreId,
     config.servingConfig,
   );
   const [results] = await client.search({
@@ -468,6 +527,7 @@ async function realSearch(
     const chunk = resultToChunk(r);
     if (chunk === null) continue;
     if (!isAllowedUri(chunk.uri, args.sourceAllowlist)) continue;
+    if (!isPrimarySource(chunk)) continue;
     // 公式情報の品質ゲート: confidenceThreshold (>= 0.7) 未満の低関連結果を除外する。
     // Quality gate: drop low-relevance results below confidenceThreshold (>= 0.7).
     // Gerbang kualitas: buang hasil relevansi rendah di bawah confidenceThreshold.

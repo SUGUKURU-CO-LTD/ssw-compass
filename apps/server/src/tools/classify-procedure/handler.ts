@@ -6,6 +6,7 @@ import {
 } from "@ssw/shared-types";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { buildFormBundle } from "../../forms-catalog.js";
+import { routeForIndustry } from "../../industry-routing.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
@@ -54,6 +55,7 @@ export const classifyProcedureHandler = instrumentTool(
     const t0 = performance.now();
     const decision = classifyProcedure(args);
     const uiLanguage = toUILanguage(args.language);
+    const route = routeForIndustry(args.industry);
 
     let grounded: Awaited<ReturnType<typeof vertexSearch>>;
     try {
@@ -61,7 +63,10 @@ export const classifyProcedureHandler = instrumentTool(
         query: buildClassifyQuery(args, decision),
         datastore: "visa_legal",
         confidenceThreshold: 0.7,
-        sourceAllowlist: ["*.go.jp"],
+        sourceAllowlist: route.sourceAllowlist,
+        preferredMinistries: route.preferredMinistries,
+        preferredTags: route.preferredTags,
+        dataStoreGroup: route.dataStoreGroup,
       });
     } catch (error) {
       // Vertex API 障害等を安全なエラー結果に変換 (未処理 rejection を防止)。

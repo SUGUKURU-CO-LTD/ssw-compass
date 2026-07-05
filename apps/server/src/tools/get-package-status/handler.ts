@@ -107,12 +107,18 @@ export const getPackageStatusHandler = instrumentTool(
         task_id: lookup.taskId,
         disclaimer,
       });
+      const waitingText =
+        lookup.status === "failed"
+          ? "書類パッケージ生成に失敗した可能性があります。idempotency_key を控えてサポートへ連絡してください。"
+          : lookup.status === "running"
+            ? "書類パッケージは生成中です。しばらく待ってから再確認してください。"
+            : "書類パッケージは生成待ちです。";
       return withCacheMeta(
         {
           content: [
             {
               type: "text",
-              text: `書類パッケージは生成待ちです。\ntask_id: ${lookup.taskId}\n\n${disclaimer}`,
+              text: `${waitingText}\ntask_id: ${lookup.taskId}\n\n${disclaimer}`,
             },
           ],
           structuredContent: payload,

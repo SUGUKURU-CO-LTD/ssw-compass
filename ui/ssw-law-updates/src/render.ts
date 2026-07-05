@@ -2,17 +2,13 @@ import type { ListLawUpdatesOutput, UILanguage } from "@ssw/shared-types";
 import {
   escapeAttr,
   escapeHtml,
+  renderDisclaimerNote,
+  renderL1Notice,
   renderLanguageToggle,
   setInnerHTML,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
-
-const L1_NOTICE_BY_LANG = {
-  ja: "一般情報の羅針盤 — 個別案件は行政書士へ",
-  en: "Compass for general info — individual cases: gyoseishoshi",
-  id: "Kompas informasi umum — kasus individu: gyoseishoshi",
-} as const;
 
 const I18N = {
   ja: {
@@ -130,7 +126,6 @@ export function render(
   cb: LawUpdatesCallbacks,
 ): void {
   const t = I18N[lang];
-  const l1 = L1_NOTICE_BY_LANG[lang];
   const updatesHtml =
     result.updates.length === 0
       ? `<p class="empty-state">${escapeHtml(t.empty)}</p>`
@@ -170,7 +165,7 @@ export function render(
 
   const html = `
     <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
-    <small class="notice-l1" role="note" aria-label="service scope notice">${escapeHtml(l1)}</small>
+    ${renderL1Notice(lang)}
     <section class="summary-card" aria-labelledby="ssw-law-updates-heading">
       <h2 id="ssw-law-updates-heading">${escapeHtml(t.heading)}</h2>
       <p>${escapeHtml(t.datasetReviewedDate)}: ${escapeHtml(result.datasetReviewedDate)} / ${escapeHtml(
@@ -178,7 +173,7 @@ export function render(
       )}: ${escapeHtml(result.asOf)}</p>
     </section>
     <section aria-label="${escapeAttr(t.heading)}">${updatesHtml}</section>
-    <p role="note" class="disclaimer">${escapeHtml(result.disclaimer)}</p>`;
+    ${renderDisclaimerNote(result.disclaimer)}`;
 
   setInnerHTML(rootEl, DOMPurify.sanitize(html));
   wireLanguageToggle(rootEl, cb.onLangChange);

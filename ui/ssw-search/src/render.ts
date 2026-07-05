@@ -2,30 +2,14 @@ import type { SearchVisaOutput, UILanguage } from "@ssw/shared-types";
 import {
   attachCopyButton,
   escapeAttr,
+  renderDisclaimerNote,
+  renderL1Notice,
   renderLanguageToggle,
   safePrimaryHref,
   setInnerHTML,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
-
-/**
- * Two-tier disclaimer model.
- *
- * L1 — brand-voice short notice. Rendered as <small> at the top. Purpose:
- *   communicate the Compass metaphor in 1 line so users understand the product
- *   boundary before reading results.
- *
- * L2 — full server-provided disclaimer (DISCLAIMER_BY_LANG, v2 §5.1). Rendered
- *   as <p role="note"> immediately below the results. Purpose: regulatory
- *   compliance — 行政書士法 §19-1 defense. The UI MUST pass this through
- *   verbatim; no truncation, reflowing, or re-formatting.
- */
-const L1_NOTICE_BY_LANG = {
-  ja: "\u{1F4CD} 一般情報の羅針盤 — 個別案件は行政書士へ",
-  en: "\u{1F4CD} Compass for general info — individual cases: gyoseishoshi",
-  id: "\u{1F4CD} Kompas informasi umum — kasus individu: gyoseishoshi",
-} as const;
 
 const I18N = {
   ja: {
@@ -79,6 +63,7 @@ const ALLOWED_HREF = /^https:\/\/(www\.)?(moj|mhlw|soumu|cao|maff|mlit)\.go\.jp\
 
 export interface SearchCallbacks {
   onToggleSources: () => void;
+  onFollowup: (label: string) => void;
   onLangChange: (lang: UILanguage) => void;
 }
 
@@ -90,7 +75,6 @@ export function render(
   cb: SearchCallbacks,
 ): void {
   const t = I18N[lang];
-  const l1 = L1_NOTICE_BY_LANG[lang];
 
   const cardsHtml = result.results
     .map((r, i) => {
@@ -120,7 +104,12 @@ export function render(
   const summaryBody = hasResults
     ? `<p>${escapeAttr(summaryText(result, t))}</p>
       <div class="followup-row">
-        ${t.followups.map((f) => `<span class="followup-chip">${escapeAttr(f)}</span>`).join("")}
+        ${t.followups
+          .map(
+            (f, index) =>
+              `<button type="button" class="followup-chip" data-followup-idx="${index}">${escapeAttr(f)}</button>`,
+          )
+          .join("")}
       </div>
       <div class="summary-actions">
         <button type="button" id="ssw-toggle-sources" class="sources-chip" aria-expanded="${showSources ? "true" : "false"}">${escapeAttr(t.sources)} (${result.results.length})</button>
@@ -130,7 +119,7 @@ export function render(
 
   const fullHtml = `
     <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
-    <small class="notice-l1" role="note" aria-label="service scope notice">${escapeAttr(l1)}</small>
+    ${renderL1Notice(lang)}
     <article class="summary-card">
       <h2>${escapeAttr(t.summary)}</h2>
       ${summaryBody}
@@ -143,7 +132,7 @@ export function render(
           </section>`
         : ""
     }
-    <p role="note" class="disclaimer">${escapeAttr(result.disclaimer)}</p>
+    ${renderDisclaimerNote(result.disclaimer)}
     <p class="meta">${escapeAttr(t.asOf)}: ${escapeAttr(result.asOf)}</p>
   `;
 
@@ -160,6 +149,15 @@ export function render(
   }
 
   rootEl.querySelector("#ssw-toggle-sources")?.addEventListener("click", cb.onToggleSources);
+  for (const button of Array.from(
+    rootEl.querySelectorAll<HTMLButtonElement>("[data-followup-idx]"),
+  )) {
+    const index = Number(button.getAttribute("data-followup-idx"));
+    const label = t.followups[index];
+    if (label !== undefined) {
+      button.addEventListener("click", () => cb.onFollowup(label));
+    }
+  }
   wireLanguageToggle(rootEl, cb.onLangChange);
 
   const copyLabels = { idle: t.copyUrl, done: t.copied, failed: t.copyFailed };

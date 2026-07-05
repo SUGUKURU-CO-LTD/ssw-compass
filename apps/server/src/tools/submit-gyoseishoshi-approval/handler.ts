@@ -19,7 +19,11 @@ import {
   SubmitGyoseishoshiApprovalInput,
   type SupportedLanguage,
 } from "@ssw/shared-types";
-import { applyApprovalInputResponse } from "../../approval/index.js";
+import {
+  applyApprovalInputResponse,
+  buildApprovalInputRequiredResult,
+} from "../../approval/index.js";
+import { ApprovalRepository } from "../../approval/repository.js";
 import { emitAuditEvent, sha256Hex } from "../../audit/writer.js";
 import { getRequestAuthContext } from "../../auth/auth-store.js";
 import { assertHitlGate } from "../../hitl/lockgate.js";
@@ -67,6 +71,32 @@ export async function _submitGyoseishoshiApprovalInner(
   const sealImageHash = args.seal_image_base64
     ? createHash("sha256").update(args.seal_image_base64).digest("hex")
     : undefined;
+  if (
+    process.env["SSW_APPROVAL_MRTR_ENABLED"] === "true" &&
+    args.requestState === undefined &&
+    args.inputResponses === undefined
+  ) {
+    const repository = new ApprovalRepository();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const draft = await repository.createDraft({
+      caseHandle: args.case_id,
+      sha256: args.draft_content_hash.replace(/^sha256:/, ""),
+      expiresAt,
+    });
+    const request = await repository.createApprovalRequest({
+      draftId: draft.id,
+      draftSha256: draft.sha256,
+      principal: sha256Hex(authContext?.user_id ?? "anonymous"),
+      step: "gyoseishoshi_approval",
+      idempotencyKey: args.draft_document_id,
+      expiresAt,
+    });
+    return buildApprovalInputRequiredResult({
+      requestState: request.id,
+      message:
+        "行政書士承認が必要です。内容を確認し、approve / edit / reject のいずれかを選択してください。",
+    });
+  }
   if (args.requestState !== undefined) {
     if (args.inputResponses === undefined) {
       return {

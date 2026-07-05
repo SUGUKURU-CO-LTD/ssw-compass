@@ -291,7 +291,7 @@ export async function resolvePackageIdempotency(input: {
 export interface PackageStatusLookup {
   found: boolean;
   taskId?: string;
-  status?: "queued" | "completed";
+  status?: "queued" | "running" | "completed" | "failed";
   signedUrl?: string;
   signedUrlExpiresAt?: string;
 }
@@ -330,13 +330,12 @@ export async function lookupPackageStatus(input: {
     ...(input.now === undefined ? {} : { now: input.now }),
   });
   if (artifact === null) {
-    // べき等記録はあるが成果物が未生成 = まだ生成待ち (enqueue 済みだが artifact 未書き込み)。
-    // prepare_document_package は enqueue 直後に "queued" を返すため、ここも "queued" に揃える。
-    // (sync モードでは通常発生しない。実行中/失敗の区別は task テーブル未配線のため付けない。)
-    // Idempotency record exists but the artifact is not yet written: still queued
-    // (enqueued, artifact not written). Matches prepare_document_package's "queued"
-    // status; running/failed cannot be distinguished without the task table.
-    return { found: true, taskId: record.task_id, status: "queued" };
+    const createdAt = Date.parse(record.created_at);
+    const now = input.now ?? new Date();
+    const failAfterMs = Number(process.env["PACKAGE_TASK_FAIL_AFTER_MS"] ?? 30 * 60 * 1000);
+    const status =
+      Number.isFinite(createdAt) && now.getTime() - createdAt <= failAfterMs ? "running" : "failed";
+    return { found: true, taskId: record.task_id, status };
   }
   return {
     found: true,
@@ -353,6 +352,10 @@ export function buildDocumentPackageArtifact(input: PrepareDocumentPackageInput)
     industry: input.industry,
     language: "ja",
   });
+  const csv = buildDocumentPackageCsv({
+    caseHandle: input.case_handle,
+    documents,
+  });
   const artifact = {
     product: "SSW Compass",
     generated_at: new Date().toISOString(),
@@ -367,8 +370,53 @@ export function buildDocumentPackageArtifact(input: PrepareDocumentPackageInput)
       status: document.status,
       sourceUrl: document.sourceUrl,
     })),
+    reference_form_links: documents
+      .map((document) => document.sourceUrl)
+      .filter((sourceUrl): sourceUrl is string => sourceUrl !== undefined && sourceUrl.length > 0),
+    csv: {
+      filename: `${input.case_handle}-ssw-document-values.csv`,
+      mime_type: "text/csv; charset=utf-8",
+      content: csv,
+    },
   };
   return Buffer.from(JSON.stringify(artifact, null, 2), "utf8");
+}
+
+function csvField(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function buildDocumentPackageCsv(input: {
+  caseHandle: string;
+  documents: ReturnType<typeof lookupDocuments>;
+}): string {
+  const header = [
+    "case_handle",
+    "document_id",
+    "label_ja",
+    "label_en",
+    "label_id",
+    "category",
+    "status",
+    "source_url",
+  ];
+  const rows = input.documents.map((document) =>
+    (
+      [
+        input.caseHandle,
+        document.id,
+        document.label.ja,
+        document.label.en,
+        document.label.id,
+        document.category ?? "",
+        document.status ?? "",
+        document.sourceUrl ?? "",
+      ] satisfies string[]
+    )
+      .map(csvField)
+      .join(","),
+  );
+  return `${header.map(csvField).join(",")}\n${rows.join("\n")}\n`;
 }
 
 export async function savePackageArtifact(input: {

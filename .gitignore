@@ -24,3 +24,4 @@ service-account*.json
 data/manual=sources/
 data/manual-sources/
 data/agent-search-*.ndjson
+data/eval/retrieval-eval-report.json

@@ -7,24 +7,14 @@ import type {
 } from "@ssw/shared-types";
 import {
   escapeAttr,
+  renderDisclaimerNote,
+  renderL1Notice,
   renderLanguageToggle,
   safePrimaryHref,
   setInnerHTML,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
-
-/**
- * Two-tier disclaimer (see ADR-002-rejected-notes / search-visa render.ts):
- * L1 brand-voice short notice at the top, L2 full server disclaimer
- * (DISCLAIMER_BY_LANG, v2 §5.1 verbatim) below the result — UI must NOT
- * truncate, reflow, or re-format L2.
- */
-const L1_NOTICE_BY_LANG = {
-  ja: "\u{1F4CD} 一般情報の羅針盤 — 個別案件は行政書士へ",
-  en: "\u{1F4CD} Compass for general info — individual cases: gyoseishoshi",
-  id: "\u{1F4CD} Kompas informasi umum — kasus individu: gyoseishoshi",
-} as const;
 
 const I18N = {
   ja: {
@@ -156,7 +146,6 @@ export function render(
   cb: RenderCallbacks,
 ): void {
   const t = I18N[lang];
-  const l1 = L1_NOTICE_BY_LANG[lang];
   const label = result.procedureLabel[lang];
 
   const orgDisabled = state.procedure === "renewal";
@@ -187,7 +176,7 @@ export function render(
 
   const fullHtml = `
     <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
-    <small class="notice-l1" role="note" aria-label="service scope notice">${escapeAttr(l1)}</small>
+    ${renderL1Notice(lang)}
     <article class="decision classifier" tabindex="0" aria-label="${escapeAttr(label)}">
       <h3>${escapeAttr(t.title)}: ${escapeAttr(label)}</h3>
       <span class="conf-badge conf-badge--${confTier}">${escapeAttr(t.confidence)}: ${confPct}%</span>
@@ -276,7 +265,7 @@ export function render(
       </div>
     </article>
     ${state.showSources ? `<section class="refs">${referencesHtml}</section>` : ""}
-    <p role="note" class="disclaimer">${escapeAttr(result.disclaimer)}</p>
+    ${renderDisclaimerNote(result.disclaimer)}
     <p class="meta">${escapeAttr(t.asOf)}: ${escapeAttr(result.asOf)}</p>
   `;
 

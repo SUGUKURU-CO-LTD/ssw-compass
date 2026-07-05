@@ -169,10 +169,7 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     category: "immigration_act",
     affecting_roles: ["host_company_hr", "dispatch_company"],
     impact_severity: "critical",
-    source_urls: [
-      "https://www.moj.go.jp/isa/nyuukokukanri01_00260.html",
-      "https://dayforce.co.jp/jinjikanri/stricter-penalties-for-the-crime-of-encouraging-illegal-employment/",
-    ],
+    source_urls: ["https://www.moj.go.jp/isa/nyuukokukanri01_00260.html"],
     status: "active",
   },
   {
