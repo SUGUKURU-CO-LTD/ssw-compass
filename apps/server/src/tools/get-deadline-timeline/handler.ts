@@ -13,9 +13,41 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { sanitizeRetrievedSnippet } from "../../safety/output-sanitizer.js";
 import { vertexSearch } from "../../vertex.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import { computeTimeline } from "./deadline-calc.js";
 import { buildTimelineQuery, GetDeadlineTimelineOutput } from "./schema.js";
+
+type DeadlineForMarkdown = {
+  label: Record<"ja" | "en" | "id", string>;
+  relativeLabel: Record<"ja" | "en" | "id", string>;
+  dueBy?: string | undefined;
+  relatedForms?: readonly { title: string; sourceUrl: string }[] | undefined;
+};
+
+/**
+ * 期限を時系列の箇条書き Markdown に整形する。期限年月 (dueBy) が計算できる
+ * 場合は明示し、関連様式があればリンクを添える。
+ * Formats deadlines as a chronological Markdown list, showing the computed
+ * due year-month when available and linking related forms.
+ * Memformat tenggat sebagai daftar Markdown kronologis, menampilkan
+ * tahun-bulan tenggat bila tersedia dan tautan formulir terkait.
+ */
+function formatDeadlinesMarkdown(
+  deadlines: readonly DeadlineForMarkdown[],
+  labelLang: "ja" | "en" | "id",
+): string {
+  return deadlines
+    .map((d) => {
+      const due = d.dueBy !== undefined ? ` (${d.dueBy})` : "";
+      const forms =
+        d.relatedForms !== undefined && d.relatedForms.length > 0
+          ? `\n  ${d.relatedForms.map((f) => `- [${f.title}](${f.sourceUrl})`).join("\n  ")}`
+          : "";
+      return `- **${d.label[labelLang]}**${due} — ${d.relativeLabel[labelLang]}${forms}`;
+    })
+    .join("\n");
+}
 
 export const getDeadlineTimelineHandler = instrumentTool(
   "get_deadline_timeline",
@@ -75,6 +107,11 @@ export const getDeadlineTimelineHandler = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${DISCLAIMER_BY_LANG[args.language]}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "get_deadline_timeline",
+          DISCLAIMER_BY_LANG[args.language],
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -144,16 +181,14 @@ export const getDeadlineTimelineHandler = instrumentTool(
       ? (args.language as "ja" | "en" | "id")
       : "en";
 
-    const summaryLines = payload.deadlines
-      .map((d) => `・${d.label[labelLang]} — ${d.relativeLabel[labelLang]}`)
-      .join("\n");
+    const summaryLines = formatDeadlinesMarkdown(payload.deadlines, labelLang);
 
     return withCacheMeta(
       {
         content: [
           {
             type: "text",
-            text: `${summaryLines}\n\n${payload.disclaimer}`,
+            text: `### 期限タイムライン (${payload.asOf}時点)\n\n${summaryLines}\n\n${payload.disclaimer}`,
           },
         ],
         structuredContent: payload,

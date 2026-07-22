@@ -10,6 +10,7 @@ import {
   GetPackageStatusOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { getPackageStatusHandler } from "./handler.js";
 
 export const GET_PACKAGE_STATUS_ANNOTATION: SswCompassToolAnnotation = {
@@ -40,20 +41,9 @@ export function registerGetPackageStatusTool(server: McpServer): void {
         "Does not accept personal identifiers.",
       inputSchema: GetPackageStatusInput,
       outputSchema: GetPackageStatusOutput,
-      annotations: {
-        readOnlyHint: true,
-        idempotentHint: true,
-        openWorldHint: true,
-        destructiveHint: false,
-      },
+      annotations: toProtocolToolAnnotations(GET_PACKAGE_STATUS_ANNOTATION),
       _meta: {
-        icons: [
-          {
-            src: "https://mcp.ssw-compass.jp/.well-known/icon-192.png",
-            mimeType: "image/png",
-            sizes: ["192x192"],
-          },
-        ],
+        icons: SSW_COMPASS_TOOL_ICONS,
       },
     },
     getPackageStatusHandler,

@@ -115,9 +115,13 @@ export {
 } from "./list-visa-documents.js";
 export { SearchVisaInput, SearchVisaOutput } from "./search-visa.js";
 export {
+  type DesignatedSswIndustry,
   DISPATCH_ALLOWED_INDUSTRIES,
   type DispatchAllowedIndustry,
+  type PendingSswIndustry,
   SSW_INDUSTRIES_ACTIVE,
+  SSW_INDUSTRIES_DESIGNATED,
+  SSW_INDUSTRIES_PENDING_ACTIVATION,
   type SswIndustry,
 } from "./ssw-industries.js";
 export type { GetDeadlineTimelineInputV4 as GetDeadlineTimelineInputV4Type } from "./tools/get-deadline-timeline-v4.js";

@@ -69,8 +69,8 @@ describe("prepare_document_package service", () => {
     expect(generateDocumentPackageTaskId()).toMatch(/^task_[A-Za-z0-9_-]{22}$/);
   });
 
-  it("builds a JSON artifact without personal identifiers", () => {
-    const artifact = buildDocumentPackageArtifact(PACKAGE_INPUT);
+  it("builds a JSON artifact without personal identifiers", async () => {
+    const artifact = await buildDocumentPackageArtifact(PACKAGE_INPUT);
     const parsed = JSON.parse(artifact.toString("utf8")) as Record<string, unknown>;
     expect(parsed["product"]).toBe("SSW Compass");
     expect(parsed["case_handle"]).toBe("SAMPLE-CASE-0001");
@@ -172,6 +172,13 @@ describe("prepare_document_package service", () => {
     );
     expect(buildDocumentPackageRequestFingerprint(base)).not.toBe(
       buildDocumentPackageRequestFingerprint({ ...base, case_handle: "SAMPLE-CASE-0002" }),
+    );
+    expect(buildDocumentPackageRequestFingerprint(base)).not.toBe(
+      buildDocumentPackageRequestFingerprint({
+        ...base,
+        receiving_organization_profile: "corporation",
+        applicant_profile: "technical_intern_2_same_field",
+      }),
     );
   });
 });

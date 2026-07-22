@@ -20,6 +20,7 @@ const INDUSTRY_QUERY_JA: Partial<Record<NonNullable<SearchVisaInput["industry"]>
   construction: "建設 国土交通省",
   nursing_care: "介護 厚生労働省",
   building_cleaning: "ビルクリーニング 厚生労働省",
+  linen_supply: "リネンサプライ 厚生労働省",
   automobile_repair: "自動車整備 国土交通省",
   automobile_maintenance: "自動車整備 国土交通省",
   aviation: "航空 国土交通省",

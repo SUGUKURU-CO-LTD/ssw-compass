@@ -8,7 +8,9 @@ SSW Compass is a public, anonymous MCP app for Japanese Specified Skilled Worker
 - Server Card: `https://mcp.ssw-compass.jp/.well-known/mcp.json`
 - OpenAI manifest: `https://mcp.ssw-compass.jp/.well-known/ai-plugin.json`
 - OpenAPI document: `https://mcp.ssw-compass.jp/.well-known/openapi.json`
+- Documentation (setup + example prompts): `https://mcp.ssw-compass.jp/docs`
 - Privacy policy: `https://mcp.ssw-compass.jp/privacy`
+- Terms of Service: `https://mcp.ssw-compass.jp/terms`
 - Pro information page: `https://ssw-compass.jp/pro` (also available at `https://mcp.ssw-compass.jp/pro`)
 - Support contact: `a_kabe@sugu-kuru.co.jp`
 

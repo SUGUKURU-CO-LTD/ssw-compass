@@ -1,7 +1,7 @@
-# 16分野 公式資料・様式 収集指示書
+# 17運用中分野（19指定分野）公式資料・様式 収集指示書
 
 > 作成日: 2026-04-30
-> 目的: SSW Compass の `source-index.jsonl` / `forms-catalog.jsonl` / Vertex RAG v2 用に、16分野ごとの公式情報源と第3表・参考様式を補完する。
+> 目的: SSW Compass の `source-index.jsonl` / `forms-catalog.jsonl` / Vertex RAG v2 用に、申請様式が公開済みの17分野ごとの公式情報源と第3表・参考様式を補完する。物流倉庫・資源循環は指定済みだが受入れ開始待ちとして別管理する。
 
 ## 収集ルール
 
@@ -53,7 +53,7 @@
 
 - `data/source-index.jsonl` は canonical URL 重複を整理済み。36 entries / 36 canonical URLs。
 - 手動収集 ZIP 由来の分野別「運用要領 / 運用方針」は Vertex AI Search に import 済みだが、安定 URL がないものは `source-index.jsonl` にはまだ直接追加していない。
-- `pnpm smoke:search -- --all --strict` で16分野の実検索を確認できる。ただし Discovery Engine の regional search quota に当たりやすいため、必要に応じて `--industries=railway,wood_products --delay-ms=3000` のように分割して実行する。
+- `pnpm smoke:search -- --all --strict` で17運用中分野の実検索を確認できる。ただし Discovery Engine の regional search quota に当たりやすいため、必要に応じて `--industries=linen_supply,railway,wood_products --delay-ms=3000` のように分割して実行する。
 
 | 分野 key | 日本語 | source-index OK | failed source | forms-catalog 第3表 | 優先度 | 収集指示 |
 |---|---|---:|---:|---:|---|---|

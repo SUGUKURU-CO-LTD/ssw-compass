@@ -16,6 +16,7 @@ import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import {
   buildDocumentPackageArtifact,
@@ -29,6 +30,7 @@ import {
 
 function toCompletedPackageResult(input: {
   taskId: string;
+  caseHandle: string;
   artifact: SavedPackageArtifact;
   disclaimer: string;
   message: string;
@@ -50,6 +52,17 @@ function toCompletedPackageResult(input: {
           `${input.message}\n` +
           `task_id: ${input.taskId}\n` +
           `署名付きURLの有効期限: ${input.artifact.signedUrlExpiresAt}\n\n${input.disclaimer}`,
+      },
+      // resource_link: ホストがダウンロードリンクとして描画できるようにする
+      // (テキストから署名 URL をコピペする必要がなくなる)。structuredContent /
+      // annotations / HITL ゲート / 監査は変更しない (Part B3)。
+      // Lets hosts render this as a download link instead of requiring the
+      // caller to copy-paste the signed URL out of the text content.
+      {
+        type: "resource_link",
+        uri: input.artifact.signedUrl,
+        name: `${input.caseHandle} document package`,
+        mimeType: "application/json",
       },
     ],
     structuredContent: payload,
@@ -79,6 +92,11 @@ export const prepareDocumentPackageHandler = instrumentTool(
               `一般的なケースハンドルのみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "prepare_document_package",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -97,6 +115,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
       if (existing !== null) {
         return toCompletedPackageResult({
           taskId,
+          caseHandle: args.case_handle,
           artifact: existing,
           disclaimer,
           message: "既存の書類パッケージを返します。",
@@ -125,6 +144,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
         if (completedByExecutor !== null) {
           return toCompletedPackageResult({
             taskId,
+            caseHandle: args.case_handle,
             artifact: completedByExecutor,
             disclaimer,
             message: "既存の書類パッケージを返します。",
@@ -141,7 +161,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
         );
       }
 
-      const artifact = buildDocumentPackageArtifact(args);
+      const artifact = await buildDocumentPackageArtifact(args);
       const saved = await savePackageArtifact({ taskId, artifact, requestFingerprint });
 
       logger.info(
@@ -157,6 +177,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
 
       return toCompletedPackageResult({
         taskId,
+        caseHandle: args.case_handle,
         artifact: saved,
         disclaimer,
         message: "書類パッケージを生成しました。",

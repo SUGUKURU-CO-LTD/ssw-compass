@@ -79,6 +79,7 @@ const INDUSTRY_TITLE_TERMS_BY_TAG: Readonly<Record<string, readonly string[]>> =
   construction: ["建設"],
   nursing_care: ["介護"],
   building_cleaning: ["ビルクリーニング"],
+  linen_supply: ["リネンサプライ"],
   automobile_repair: ["自動車整備"],
   automobile_maintenance: ["自動車整備"],
   aviation: ["航空"],
@@ -99,6 +100,17 @@ const INDUSTRY_SPECIFIC_TAGS = new Set(
 
 const FIXTURE_CHUNKS: readonly GroundedChunk[] = [
   {
+    title: "特定の分野に係る要領別冊（リネンサプライ分野）",
+    snippet:
+      "リネンサプライ分野は特定技能1号の対象分野です。受入れ機関の要件、従事できる業務、" +
+      "協議会加入その他の分野固有基準は、出入国在留管理庁の運用要領別冊で確認します。",
+    uri: "https://www.moj.go.jp/isa/content/001465359.pdf",
+    confidence: 0.9,
+    publishedAt: "2026-06-01",
+    docId: "moj-isa-ssw-linen-supply-guide-2026-06",
+    tags: ["ssw_1", "linen_supply", "guide_appendix"],
+  },
+  {
     title: "特定技能1号 — 在留資格変更許可申請の手引き",
     snippet:
       "特定技能1号への在留資格変更を希望する場合、所属機関との雇用契約、" +
@@ -112,7 +124,8 @@ const FIXTURE_CHUNKS: readonly GroundedChunk[] = [
   {
     title: "特定技能制度の対象分野と必要書類",
     snippet:
-      "特定技能1号の対象分野は現在12分野。分野ごとに所管省庁が定める" +
+      "特定技能1号の申請様式が公開されている対象分野は現在17分野。" +
+      "物流倉庫・資源循環は追加決定済みだが受入れ開始準備中です。分野ごとに所管省庁が定める" +
       "運用要領に従い必要書類を整える必要があります。" +
       "農業分野では農林水産省所管の運用要領を参照してください。",
     uri: "https://www.moj.go.jp/isa/policies/policies/ssw/index.html",
@@ -212,8 +225,17 @@ function resolveRealConfig(): RealSearchConfig {
 }
 
 async function fixtureSearch(args: VertexSearchArgs): Promise<VertexSearchResult> {
-  void args;
-  const chunks = FIXTURE_CHUNKS.filter((c) => c.confidence >= 0.7);
+  const requestedIndustryTags = new Set(
+    (args.preferredTags ?? []).filter((tag) => INDUSTRY_SPECIFIC_TAGS.has(tag)),
+  );
+  const chunks = FIXTURE_CHUNKS.filter((chunk) => {
+    if (chunk.confidence < args.confidenceThreshold) return false;
+    const chunkIndustryTags = (chunk.tags ?? []).filter((tag) => INDUSTRY_SPECIFIC_TAGS.has(tag));
+    return (
+      chunkIndustryTags.length === 0 ||
+      chunkIndustryTags.some((tag) => requestedIndustryTags.has(tag))
+    );
+  });
   return { chunks };
 }
 

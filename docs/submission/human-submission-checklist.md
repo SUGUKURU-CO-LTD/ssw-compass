@@ -9,13 +9,16 @@ This repository contains the submission artifacts and verification steps. Final 
 - Server Card: `https://mcp.ssw-compass.jp/.well-known/mcp.json`
 - OpenAI manifest: `https://mcp.ssw-compass.jp/.well-known/ai-plugin.json`
 - OpenAPI document: `https://mcp.ssw-compass.jp/.well-known/openapi.json`
+- Documentation page (setup + 3+ example prompts): `https://mcp.ssw-compass.jp/docs`
 - Privacy policy: `https://mcp.ssw-compass.jp/privacy`
+- Terms of Service: `https://mcp.ssw-compass.jp/terms`
 - Pro information page: `https://ssw-compass.jp/pro` (also served from `https://mcp.ssw-compass.jp/pro`)
 - OAuth protected resource metadata: `https://mcp.ssw-compass.jp/.well-known/oauth-protected-resource`
 - OAuth authorization server metadata: `https://mcp.ssw-compass.jp/.well-known/oauth-authorization-server`
 - Support email: `a_kabe@sugu-kuru.co.jp`
 - License: Apache-2.0
-- Logo: `assets/logo/ssw-compass-icon-512.png`
+- Logo (self-hosted, matches tool `_meta.icons`): `https://mcp.ssw-compass.jp/.well-known/icon-512.png`
+  (source file: `assets/logo/ssw-compass-icon-512.png`)
 - Screenshots: the 5 PNG files listed in `docs/screenshots/manifest.json` (all 1200px wide)
 
 ## Positioning Text
@@ -65,4 +68,12 @@ Keep the final submission to 3-5 PNG screenshots. The current 5-image carousel r
 
 ## Human-Only Remainder
 
-The codebase cannot complete the final dashboard click-submit because portal credentials, current form state, and any required legal attestations are outside repository access. A human owner must perform those authenticated portal steps.
+Before clicking submit, the human owner must:
+
+- [ ] Approve the final `/privacy` wording.
+- [ ] Obtain legal/gyoseishoshi approval for the `/terms` wording and remove its draft status.
+- [ ] Confirm the current revision is deployed and all production URLs in “Shared Values” return 200.
+- [ ] Verify anonymous `tools/list` and representative calls in Claude Desktop and Claude Web.
+- [ ] Confirm the 17 active fields model (including linen supply) and the pending status of logistics warehouse/resource circulation still match the latest ISA notices.
+
+The codebase cannot complete legal attestations or the authenticated portal click-submit. Those steps remain with the human owner.

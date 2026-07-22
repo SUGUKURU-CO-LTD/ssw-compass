@@ -54,6 +54,7 @@ const ROUTES: Record<string, IndustryRoute> = {
     ["mhlw", "moj"],
     ["building_cleaning", "ssw_1"],
   ),
+  linen_supply: route(["www.mhlw.go.jp", MOJ_HOST], ["mhlw", "moj"], ["linen_supply", "ssw_1"]),
   automobile_repair: route(
     ["www.mlit.go.jp", "www.jaspa.or.jp", MOJ_HOST],
     ["mlit", "moj"],

@@ -49,8 +49,8 @@ pnpm check:url-health -- --write
 失敗があると終了コード 1 を返すため、CI / 定期ジョブで検知できる
 (常に 0 にしたい場合は `-- --allow-failures`)。
 
-> 16 分野のカバレッジ拡充 (新規 URL 追加) と失敗 URL の差し替えは、
-> 行政書士監修を伴う人手作業。`feat/ssw-16-industries-manual-sources` 等のブランチで
+> 17運用中分野（19指定分野）のカバレッジ拡充と失敗 URL の差し替えは、
+> 行政書士監修を伴う人手作業。分野データ更新用ブランチで
 > 進め、監修サインオフ後に `main` へ取り込む (自動マージはしない)。
 
 ## 2. Prepare GCS documents and metadata

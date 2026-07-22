@@ -18,9 +18,12 @@ const FORM_INDUSTRIES = [
   "construction",
   "nursing_care",
   "building_cleaning",
+  "linen_supply",
   "automobile_repair",
+  "automobile_maintenance",
   "aviation",
   "lodging",
+  "accommodation",
   "shipbuilding",
   "food_manufacturing",
   "food_service",
@@ -37,6 +40,7 @@ const SOURCE_INDUSTRIES = [
   "construction",
   "nursing_care",
   "building_cleaning",
+  "linen_supply",
   "automobile_repair",
   "automobile_maintenance",
   "aviation",
@@ -76,9 +80,9 @@ type NotificationForm = {
 const NOTIFICATION_FORMS_BY_CONTEXT: Record<NotificationEventContext, NotificationForm[]> = {
   contract_start: [
     {
-      id: "ref-3-1-1-employment-contract-change",
-      title: "特定技能雇用契約の変更に係る届出書 (参考様式第3-1-1号)",
-      sourceUrl: "https://www.moj.go.jp/isa/content/001340519.xlsx",
+      id: "ref-3-1-2-employment-contract-start",
+      title: "特定技能雇用契約の終了又は締結に係る届出書 (参考様式第3-1-2号)",
+      sourceUrl: "https://www.moj.go.jp/isa/content/001378824.xlsx",
       sourceType: "primary_source",
     },
   ],

@@ -10,8 +10,40 @@ import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { lookupDocuments } from "./document-catalog.js";
 import { ListVisaDocumentsOutput } from "./schema.js";
+
+type DocumentForMarkdown = Pick<DocumentEntry, "label" | "status" | "sourceUrl">;
+
+/**
+ * 書類一覧を「必要書類」「省略候補」に分けたチェックリスト Markdown に整形する。
+ * 出典リンクがある書類は末尾に一次情報源へのリンクを付ける。
+ * Formats the document list as a checklist Markdown split into "required" and
+ * "omission candidate" sections, appending a primary-source link where
+ * available.
+ * Memformat daftar dokumen sebagai checklist Markdown yang dipisah menjadi
+ * bagian "wajib" dan "kandidat dapat dihilangkan".
+ */
+function formatDocumentsMarkdown(
+  documents: readonly DocumentForMarkdown[],
+  labelLang: "ja" | "en" | "id",
+): string {
+  const line = (d: DocumentForMarkdown): string => {
+    const sourceLink = d.sourceUrl !== undefined ? ` ([出典](${d.sourceUrl}))` : "";
+    return `- [ ] ${d.label[labelLang]}${sourceLink}`;
+  };
+  const required = documents.filter((d) => d.status !== "omitted_due_to_category");
+  const omitted = documents.filter((d) => d.status === "omitted_due_to_category");
+  const sections: string[] = [];
+  if (required.length > 0) {
+    sections.push(`### 必要書類\n${required.map(line).join("\n")}`);
+  }
+  if (omitted.length > 0) {
+    sections.push(`### 省略候補\n${omitted.map(line).join("\n")}`);
+  }
+  return sections.join("\n\n");
+}
 
 export const listVisaDocumentsHandler = instrumentTool(
   "list_visa_documents",
@@ -40,49 +72,29 @@ export const listVisaDocumentsHandler = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "list_visa_documents",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
     const t0 = performance.now();
-    // lookupDocuments expects v3 args; pass compatible subset
-    const documents = [...lookupDocuments({ ...args, language: "ja" as const })];
-    if (args.include_omission_conditions) {
-      const omissionDocs: DocumentEntry[] = [
-        {
-          id: "table2_omission_same_fiscal_year_repeat",
-          label: {
-            ja: "第2表の1〜3 (同一年度内2人目以降の場合は不要)",
-            en: "Table 2-1 to 2-3 (omitted for same-fiscal-year repeat applications)",
-            id: "Tabel 2-1 hingga 2-3 (dapat dihilangkan untuk permohonan lanjutan pada tahun fiskal yang sama)",
-          },
-          description:
-            "同一年度内に特定技能外国人を既に受け入れている所属機関は、第2表の1〜3の書類が不要となる場合があります。",
-          category: "conditional",
-          status: "omitted_due_to_category",
-          group: "omission",
-          ministry: "法務省",
-          trustLevel: "primary_source",
-          sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
-        },
-        {
-          id: "reference_form_1_29_omission_pledge",
-          label: {
-            ja: "書類省略に当たっての誓約書 (参考様式第1-29号)",
-            en: "Pledge for document omission (Reference Form 1-29)",
-            id: "Surat pernyataan penghilangan dokumen (Formulir Referensi 1-29)",
-          },
-          description:
-            "第2表の1又は同一年度内2人目以降の省略条件を利用する場合に確認すべき参考様式です。",
-          category: "conditional",
-          status: "omitted_due_to_category",
-          group: "omission",
-          ministry: "法務省",
-          trustLevel: "primary_source",
-          sourceUrl: "https://www.moj.go.jp/isa/content/001378963.docx",
-        },
-      ];
-      documents.push(...omissionDocs);
-    }
+    const documents = [
+      ...(await lookupDocuments({
+        visaCategory: args.visaCategory,
+        industry: args.industry,
+        language: "ja",
+        ...(args.procedure === undefined ? {} : { procedure: args.procedure }),
+        ...(args.include_omission_conditions && args.receiving_organization_profile !== undefined
+          ? { receiving_organization_profile: args.receiving_organization_profile }
+          : {}),
+        ...(args.applicant_profile === undefined
+          ? {}
+          : { applicant_profile: args.applicant_profile }),
+      })),
+    ];
 
     if (documents.length === 0) {
       logger.info(
@@ -139,7 +151,7 @@ export const listVisaDocumentsHandler = instrumentTool(
     const labelLang = (["ja", "en", "id"] as const).includes(args.language as "ja" | "en" | "id")
       ? (args.language as "ja" | "en" | "id")
       : "en";
-    const summary = payload.documents.map((d) => `・${d.label[labelLang]}`).join("\n");
+    const summary = formatDocumentsMarkdown(payload.documents, labelLang);
 
     // output_format に応じた付加情報
     const extraContent: Record<string, unknown> = {};

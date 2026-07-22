@@ -10,6 +10,7 @@ import {
   PrepareDocumentPackageOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { prepareDocumentPackageHandler } from "./handler.js";
 
 export const PREPARE_DOCUMENT_PACKAGE_ANNOTATION: SswCompassToolAnnotation = {
@@ -36,20 +37,9 @@ export function registerPrepareDocumentPackageTool(server: McpServer): void {
         "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: PrepareDocumentPackageInput,
       outputSchema: PrepareDocumentPackageOutput,
-      annotations: {
-        readOnlyHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-        destructiveHint: false,
-      },
+      annotations: toProtocolToolAnnotations(PREPARE_DOCUMENT_PACKAGE_ANNOTATION),
       _meta: {
-        icons: [
-          {
-            src: "https://mcp.ssw-compass.jp/.well-known/icon-192.png",
-            mimeType: "image/png",
-            sizes: ["192x192"],
-          },
-        ],
+        icons: SSW_COMPASS_TOOL_ICONS,
       },
     },
     prepareDocumentPackageHandler,

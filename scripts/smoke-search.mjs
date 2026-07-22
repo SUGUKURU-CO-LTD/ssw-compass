@@ -4,6 +4,7 @@ const DEFAULT_INDUSTRIES = ["agriculture", "construction", "railway", "wood_prod
 const ALL_INDUSTRIES = [
   "nursing_care",
   "building_cleaning",
+  "linen_supply",
   "industrial_products_manufacturing",
   "construction",
   "shipbuilding",
@@ -23,6 +24,7 @@ const ALL_INDUSTRIES = [
 const TITLE_TERMS = {
   nursing_care: ["介護"],
   building_cleaning: ["ビルクリーニング"],
+  linen_supply: ["リネンサプライ"],
   industrial_products_manufacturing: ["工業製品製造業", "製造業"],
   construction: ["建設"],
   shipbuilding: ["造船", "舶用工業"],
@@ -97,7 +99,7 @@ function sleep(ms) {
 }
 
 const failures = [];
-const init = await rpc(
+const _init = await rpc(
   "initialize",
   {
     protocolVersion: "2025-11-25",

@@ -7,6 +7,7 @@
  */
 
 import { z } from "zod";
+import { ApplicantProfile, FormProcedure, ReceivingOrganizationProfile } from "../forms-catalog.js";
 import { SUPPORTED_LANGUAGES } from "../i18n/supported-languages.js";
 import { ListVisaDocumentsInput } from "../list-visa-documents.js";
 
@@ -22,6 +23,19 @@ export const DocumentOutputFormat = z.enum([
 export type DocumentOutputFormat = z.infer<typeof DocumentOutputFormat>;
 
 export const ListVisaDocumentsInputV4 = ListVisaDocumentsInput.extend({
+  /** 申請種別。未指定時は共通・全手続用の様式のみを返す。 */
+  procedure: FormProcedure.exclude(["all"]).optional(),
+
+  /**
+   * 受入機関区分。省略条件を断定しないため、実態が確認できる場合だけ指定する。
+   * Receiving-organization profile; omit when eligibility is unresolved.
+   * Profil organisasi penerima; kosongkan bila kelayakan belum dipastikan.
+   */
+  receiving_organization_profile: ReceivingOrganizationProfile.optional(),
+
+  /** 試験免除・必要証明を判定する申請人プロファイル。 */
+  applicant_profile: ApplicantProfile.optional(),
+
   /** 省略条件を適用するか (default: true) */
   include_omission_conditions: z
     .boolean()

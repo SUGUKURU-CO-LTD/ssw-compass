@@ -10,7 +10,7 @@ import {
   SubmitGyoseishoshiApprovalInput,
   SubmitGyoseishoshiApprovalOutput,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { submitGyoseishoshiApprovalHandler } from "./handler.js";
 
 export const SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION: SswCompassToolAnnotation = {
@@ -36,12 +36,7 @@ export function registerSubmitGyoseishoshiApprovalTool(server: McpServer): void 
         "Do not use for anonymous users, legal advice, or filing with authorities. Does not accept personal identifiers.",
       inputSchema: SubmitGyoseishoshiApprovalInput,
       outputSchema: SubmitGyoseishoshiApprovalOutput,
-      annotations: {
-        readOnlyHint: false,
-        idempotentHint: false,
-        openWorldHint: false,
-        destructiveHint: false,
-      },
+      annotations: toProtocolToolAnnotations(SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION),
       _meta: { icons: SSW_COMPASS_TOOL_ICONS },
     },
     submitGyoseishoshiApprovalHandler,

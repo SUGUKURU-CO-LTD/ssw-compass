@@ -4,8 +4,10 @@
  * Konstanta industri untuk program pekerja berketerampilan khusus (特定技能)
  *
  * Source: 出入国在留管理庁 moj.go.jp/isa/applications/ssw/
- * Confirmed: 2026-04-28 (Batch 1 pre-flight)
- * Count: 16 分野 (12 original + 4 added by Cabinet Decision 2024-03-29)
+ * Confirmed: 2026-07-22 against the ISA update feed, application-form page,
+ * and the 2026-01-23 Cabinet Decision.
+ * Active application forms: 17 fields (the former 16 + linen supply).
+ * Designated but pending activation: logistics warehouse and resource circulation.
  *
  * Naming: Does NOT embed the count in the constant name (SSW_INDUSTRIES_ACTIVE,
  * not SSW_16_INDUSTRIES). Count-free name is resilient to future field additions.
@@ -19,6 +21,7 @@ export const SSW_INDUSTRIES_ACTIVE = [
   // ── 2019年度 創設時の 12 分野 ──────────────────────────────────────────
   "nursing_care", // 介護
   "building_cleaning", // ビルクリーニング
+  "linen_supply", // リネンサプライ (2026-06-01 提出書類・運用要領反映)
   "industrial_products_manufacturing", // 工業製品製造業 (旧:素形材・産業機械・電気電子情報関連の3分野を2022年統合)
   "construction", // 建設
   "shipbuilding", // 造船・舶用工業
@@ -39,12 +42,35 @@ export const SSW_INDUSTRIES_ACTIVE = [
 export type SswIndustry = (typeof SSW_INDUSTRIES_ACTIVE)[number];
 
 /**
+ * 閣議決定済みだが、入管庁の分野別申請様式への反映を待つ分野。
+ * Cabinet-designated fields awaiting activation in the ISA application-form catalog.
+ * Bidang yang telah ditetapkan kabinet tetapi masih menunggu aktivasi pada katalog formulir ISA.
+ *
+ * 物流倉庫は上乗せ基準告示が 2026-06-26 に掲載済みだが、2026-07-22 時点で
+ * 第3表の分野別申請様式一覧には未掲載。資源循環は上乗せ基準告示の公布・施行待ち。
+ */
+export const SSW_INDUSTRIES_PENDING_ACTIVATION = [
+  "logistics_warehouse",
+  "resource_circulation",
+] as const;
+
+export type PendingSswIndustry = (typeof SSW_INDUSTRIES_PENDING_ACTIVATION)[number];
+
+/** 2026-01-23 閣議決定による特定産業分野19分野。 */
+export const SSW_INDUSTRIES_DESIGNATED = [
+  ...SSW_INDUSTRIES_ACTIVE,
+  ...SSW_INDUSTRIES_PENDING_ACTIVATION,
+] as const;
+
+export type DesignatedSswIndustry = (typeof SSW_INDUSTRIES_DESIGNATED)[number];
+
+/**
  * 労働者派遣形態が認められる分野 (2分野のみ)
  * Industries where staff dispatch (労働者派遣) is permitted
  * Industri yang mengizinkan penyaluran tenaga kerja (haken)
  *
  * Basis: 特定技能制度 派遣形態容認は農業・漁業の2分野のみ (v4 §0 判断 E / v4 §5.1)
- * All other 14 industries: 直接雇用のみ (direct employment only)
+ * All other active industries: 直接雇用のみ (direct employment only)
  * Expansion requires new ADR superseding ADR-017.
  */
 export const DISPATCH_ALLOWED_INDUSTRIES = [

@@ -33,6 +33,7 @@ const GoldenQuery = z
         "construction",
         "nursing_care",
         "building_cleaning",
+        "linen_supply",
         "automobile_repair",
         "automobile_maintenance",
         "aviation",

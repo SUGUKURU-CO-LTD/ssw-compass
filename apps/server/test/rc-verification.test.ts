@@ -298,6 +298,14 @@ describe("tools/list public and Pro visibility", () => {
       "validate_zairyu_compatibility",
       "list_law_updates",
     ]);
+    const tools = body.result?.["tools"];
+    expect(Array.isArray(tools)).toBe(true);
+    for (const tool of (tools ?? []) as Record<string, unknown>[]) {
+      const annotations = tool["annotations"] as Record<string, unknown>;
+      expect(Object.keys(annotations).sort()).toEqual(
+        ["destructiveHint", "idempotentHint", "openWorldHint", "readOnlyHint", "title"].sort(),
+      );
+    }
     expect(body.result?._meta).toMatchObject({ ttlMs: 86_400_000, cacheScope: "public" });
   });
 

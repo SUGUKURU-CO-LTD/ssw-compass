@@ -11,9 +11,17 @@
  * under ADR — v2 §8.3 remains the product-level source of truth.
  */
 
+import { SSW_COMPASS_TOOL_ICONS } from "./tools/metadata.js";
+
 export interface ServerCardPublisher {
   name: string;
   url: string;
+}
+
+export interface ServerCardIcon {
+  src: string;
+  mimeType: string;
+  sizes: readonly string[];
 }
 
 export interface ServerCardCapabilities {
@@ -47,6 +55,9 @@ export interface ServerCard {
   license?: string;
   privacyPolicy?: string;
   termsOfService?: string;
+  websiteUrl?: string;
+  documentation?: string;
+  icons?: readonly ServerCardIcon[];
   protocolVersions?: readonly string[];
   tools?: readonly string[];
 }
@@ -58,9 +69,6 @@ const TOOL_NAMES = [
   "list_visa_documents",
   "validate_zairyu_compatibility",
   "list_law_updates",
-  "submit_gyoseishoshi_approval",
-  "prepare_document_package",
-  "get_package_status",
 ] as const;
 
 const SERVER_CARD: ServerCard = {
@@ -71,7 +79,6 @@ const SERVER_CARD: ServerCard = {
   description:
     "Official-source-grounded informational app for Japanese specified-skilled-worker (SSW / 特定技能) and related visa procedures. " +
     "Six anonymous read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. " +
-    "Three additional Pro-tier tools record a certified gyoseishoshi's approval, prepare document packages, and report package status (authenticated; anonymous callers blocked). " +
     "Information only — not legal advice.",
   publisher: {
     name: "スグクル株式会社",
@@ -108,12 +115,17 @@ const SERVER_CARD: ServerCard = {
     "Provides general information only.",
     "Grounds answers in official or delegated official sources.",
     "Does not accept personal identifiers as input.",
-    "Does not generate or file government documents.",
+    "Does not modify official government forms or file applications.",
     "For individual procedures, consult a certified professional or the responsible authority.",
   ],
   license: "Apache-2.0",
   privacyPolicy: "https://mcp.ssw-compass.jp/privacy",
-  termsOfService: "https://mcp.ssw-compass.jp/privacy",
+  // T?: dedicated Terms of Service page (draft text pending human/gyoseishoshi
+  // review; see src/terms/policy.ts). Previously aliased to /privacy.
+  termsOfService: "https://mcp.ssw-compass.jp/terms",
+  websiteUrl: "https://mcp.ssw-compass.jp",
+  documentation: "https://mcp.ssw-compass.jp/docs",
+  icons: SSW_COMPASS_TOOL_ICONS,
   protocolVersions: ["2025-11-25", "2026-07-28"],
   tools: TOOL_NAMES,
 };

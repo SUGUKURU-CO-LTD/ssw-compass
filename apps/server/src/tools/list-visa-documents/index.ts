@@ -5,7 +5,7 @@ import {
   ListVisaDocumentsOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { listVisaDocumentsHandler } from "./handler.js";
 
 const UI_RESOURCE_URI = "ui://compass/checklist/1.0.0.html";
@@ -37,7 +37,7 @@ export function registerListVisaDocumentsTool(server: McpServer): void {
         "Does not accept personal identifiers.",
       inputSchema: ListVisaDocumentsInputV4.shape,
       outputSchema: ListVisaDocumentsOutput,
-      annotations: LIST_VISA_DOCUMENTS_ANNOTATION,
+      annotations: toProtocolToolAnnotations(LIST_VISA_DOCUMENTS_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
         ui: {
