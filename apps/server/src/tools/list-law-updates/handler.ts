@@ -20,6 +20,7 @@ import { filterActiveLawUpdates } from "../../law-updates/active-filter.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 
 export const listLawUpdatesHandler = instrumentTool(
   "list_law_updates",
@@ -44,6 +45,11 @@ export const listLawUpdatesHandler = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "list_law_updates",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 

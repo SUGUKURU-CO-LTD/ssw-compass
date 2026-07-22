@@ -30,6 +30,7 @@ import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 
 /**
@@ -60,6 +61,11 @@ export async function _submitGyoseishoshiApprovalInner(
             `一般的な識別子のみ受け付けます。\n\n${disclaimer}`,
         },
       ],
+      structuredContent: errorStructuredContent(
+        "submit_gyoseishoshi_approval",
+        disclaimer,
+        "個人情報を含む入力は処理できません。",
+      ),
     };
   }
   assertHitlGate(authContext ?? null, "submit_gyoseishoshi_approval", "L2");
@@ -91,11 +97,22 @@ export async function _submitGyoseishoshiApprovalInner(
       idempotencyKey: args.draft_document_id,
       expiresAt,
     });
-    return buildApprovalInputRequiredResult({
-      requestState: request.id,
-      message:
-        "行政書士承認が必要です。内容を確認し、approve / edit / reject のいずれかを選択してください。",
-    });
+    return {
+      ...buildApprovalInputRequiredResult({
+        requestState: request.id,
+        message:
+          "行政書士承認が必要です。内容を確認し、approve / edit / reject のいずれかを選択してください。",
+      }),
+      structuredContent: {
+        approved: false,
+        case_id: args.case_id,
+        draft_document_id: args.draft_document_id,
+        requestState: request.id,
+        status: "input_required",
+        audit_event_recorded: true,
+        disclaimer,
+      },
+    };
   }
   if (args.requestState !== undefined) {
     if (args.inputResponses === undefined) {
@@ -107,6 +124,16 @@ export async function _submitGyoseishoshiApprovalInner(
             text: `承認応答 inputResponses が必要です。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: {
+          approved: false,
+          case_id: args.case_id,
+          draft_document_id: args.draft_document_id,
+          requestState: args.requestState,
+          status: "error",
+          reason: "inputResponses is required",
+          audit_event_recorded: false,
+          disclaimer,
+        },
       };
     }
 

@@ -18,6 +18,7 @@ import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { lookupPackageStatus } from "../prepare-document-package/service.js";
 import { toToolErrorResult } from "../tool-error.js";
 
@@ -44,6 +45,11 @@ export const getPackageStatusHandler = instrumentTool(
               `一般的な idempotency_key のみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "get_package_status",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -94,6 +100,21 @@ export const getPackageStatusHandler = instrumentTool(
                   `task_id: ${lookup.taskId}\n` +
                   `署名付きURLの有効期限: ${lookup.signedUrlExpiresAt}\n\n${disclaimer}`,
               },
+              // resource_link: 新署名 URL をホストがダウンロードリンクとして
+              // 描画できるようにする (Part B3)。structuredContent / annotations /
+              // HITL ゲート / 監査は変更しない。
+              // Lets hosts render the freshly re-issued signed URL as a
+              // download link instead of a copy-pasted string.
+              ...(lookup.signedUrl !== undefined
+                ? [
+                    {
+                      type: "resource_link" as const,
+                      uri: lookup.signedUrl,
+                      name: `document package ${lookup.taskId ?? ""}`.trim(),
+                      mimeType: "application/json",
+                    },
+                  ]
+                : []),
             ],
             structuredContent: payload,
           },

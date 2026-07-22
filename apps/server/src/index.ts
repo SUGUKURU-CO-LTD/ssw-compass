@@ -14,13 +14,16 @@ import { resolveAuth } from "./auth/resolve-auth.js";
 import { buildWwwAuthenticate, hasScope, requiredScopeForTool } from "./auth/scopes.js";
 import { buildScopeDenialBody } from "./auth/upgrade-notice.js";
 import { CACHE_TIERS, type CacheMetadata, lawUpdatesCacheGeneration } from "./cache.js";
+import { loadIconAsset } from "./icon-assets.js";
 import { isLawUpdatesDatasetStale, lawUpdatesDatasetAgeDays } from "./law-updates/active-filter.js";
 import { logger } from "./logger.js";
+import { renderDocsPage } from "./marketing/docs-page.js";
 import { installProRoutes } from "./marketing/pro-routes.js";
 import { getRegisteredSdkShutdown, initOtelSdk } from "./otel-sdk.js";
 import { PRIVACY_POLICY_TEXT } from "./privacy/policy.js";
 import { createMcpServer } from "./server.js";
 import { buildServerCard } from "./server-card.js";
+import { TERMS_OF_SERVICE_TEXT } from "./terms/policy.js";
 
 const DEFAULT_PORT = 8080;
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -291,6 +294,29 @@ export function createApp(): Express {
     res.status(200).json({ status: "ok", service: "ssw-mcp" });
   });
 
+  // Tool `_meta.icons` and the Server Card `icons` field reference these
+  // paths. Directory review requires the icon URL to resolve (self-hosted,
+  // per Anthropic Software Directory Policy F: developers must own/control
+  // any endpoint their Software connects to or renders).
+  const serveIcon =
+    (name: "icon-192.png" | "icon-512.png") =>
+    async (_req: Request, res: Response): Promise<void> => {
+      try {
+        const buffer = await loadIconAsset(name);
+        res
+          .status(200)
+          .set("Cache-Control", "public, max-age=86400")
+          .type("image/png")
+          .send(buffer);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "unknown";
+        logger.error({ err: message, icon: name }, "icon_asset_load_failed");
+        res.status(404).json({ error: "Icon asset not found" });
+      }
+    };
+  app.get("/.well-known/icon-192.png", serveIcon("icon-192.png"));
+  app.get("/.well-known/icon-512.png", serveIcon("icon-512.png"));
+
   installProRoutes(app);
 
   // OpenAI Apps SDK: ai-plugin.json manifest
@@ -309,9 +335,6 @@ export function createApp(): Express {
           "Query Japanese SSW (特定技能) visa procedures grounded in 出入国在留管理庁 official documents. " +
           "Six anonymous, read-only information tools: search_visa, classify_procedure, " +
           "get_deadline_timeline, list_visa_documents, list_law_updates, validate_zairyu_compatibility. " +
-          "Three additional Pro-tier tools, submit_gyoseishoshi_approval, prepare_document_package, " +
-          "and get_package_status, record a certified gyoseishoshi's approval, generate document " +
-          "packages, and report package status; all require authentication and anonymous callers are blocked. " +
           "Anonymous access for general information. Information only — not legal advice. " +
           "Always include the disclaimer in responses.",
         auth: { type: "none" },
@@ -319,10 +342,9 @@ export function createApp(): Express {
           type: "openapi",
           url: "https://mcp.ssw-compass.jp/.well-known/openapi.json",
         },
-        logo_url:
-          "https://raw.githubusercontent.com/sugukurukabe/ssw-compass/main/assets/logo/ssw-compass-icon-512.png",
+        logo_url: "https://mcp.ssw-compass.jp/.well-known/icon-512.png",
         contact_email: "a_kabe@sugu-kuru.co.jp",
-        legal_info_url: "https://mcp.ssw-compass.jp/privacy",
+        legal_info_url: "https://mcp.ssw-compass.jp/terms",
       });
   });
 
@@ -338,7 +360,7 @@ export function createApp(): Express {
         openapi: "3.1.0",
         info: {
           title: "SSW Compass Japan MCP API",
-          version: "4.0.0",
+          version: "2.1.0",
           description:
             "Streamable HTTP MCP endpoint for Japanese Specified Skilled Worker (SSW) visa procedural information. Information only — not legal advice.",
           license: { name: "Apache-2.0", url: "https://www.apache.org/licenses/LICENSE-2.0" },
@@ -396,6 +418,20 @@ export function createApp(): Express {
               responses: { "200": { description: "Privacy policy text" } },
             },
           },
+          "/terms": {
+            get: {
+              operationId: "termsOfService",
+              summary: "Terms of Service",
+              responses: { "200": { description: "Terms of Service text" } },
+            },
+          },
+          "/docs": {
+            get: {
+              operationId: "documentation",
+              summary: "Connector setup and examples",
+              responses: { "200": { description: "Public documentation page" } },
+            },
+          },
         },
       });
   });
@@ -410,6 +446,33 @@ export function createApp(): Express {
       .set("Cache-Control", "public, max-age=86400")
       .type("text/plain; charset=utf-8")
       .send(`${PRIVACY_POLICY_TEXT}\n`);
+  });
+
+  // Public documentation URL required by the Anthropic Software Directory
+  // Policy / Connectors Directory submission form: a stable page with setup
+  // steps and at least 3 example prompts a reviewer can test unaided.
+  app.get("/docs", (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=3600")
+      .set(
+        "Content-Security-Policy",
+        "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
+      )
+      .type("text/html; charset=utf-8")
+      .send(renderDocsPage());
+  });
+
+  // Terms of Service — DRAFT text (see src/terms/policy.ts). Distinct from
+  // /privacy per directory submission guidance; termsOfService in the Server
+  // Card points here. Finalizing the wording requires human/gyoseishoshi
+  // review before treating it as binding (AGENTS.md §4 disclaimer boundary).
+  app.get("/terms", (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=86400")
+      .type("text/plain; charset=utf-8")
+      .send(`${TERMS_OF_SERVICE_TEXT}\n`);
   });
 
   app.get("/.well-known/mcp.json", (_req: Request, res: Response) => {

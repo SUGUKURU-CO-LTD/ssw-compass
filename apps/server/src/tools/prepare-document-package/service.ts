@@ -181,6 +181,8 @@ export function buildDocumentPackageRequestFingerprint(input: PrepareDocumentPac
     industry: input.industry ?? null,
     language: input.language,
     procedure_type: input.procedure_type,
+    receiving_organization_profile: input.receiving_organization_profile ?? null,
+    applicant_profile: input.applicant_profile ?? null,
     visa_category: input.visa_category,
   };
   return hashBase64Url(JSON.stringify(normalized));
@@ -346,11 +348,28 @@ export async function lookupPackageStatus(input: {
   };
 }
 
-export function buildDocumentPackageArtifact(input: PrepareDocumentPackageInput): Buffer {
-  const documents = lookupDocuments({
+function catalogProcedure(
+  procedure: PrepareDocumentPackageInput["procedure_type"],
+): "coe" | "change" | "renewal" {
+  if (procedure === "ninte_shoumeisho_koufu") return "coe";
+  if (procedure === "zairyu_kikan_koshin") return "renewal";
+  return "change";
+}
+
+export async function buildDocumentPackageArtifact(
+  input: PrepareDocumentPackageInput,
+): Promise<Buffer> {
+  const documents = await lookupDocuments({
     visaCategory: input.visa_category,
     industry: input.industry,
     language: "ja",
+    procedure: catalogProcedure(input.procedure_type),
+    ...(input.receiving_organization_profile === undefined
+      ? {}
+      : { receiving_organization_profile: input.receiving_organization_profile }),
+    ...(input.applicant_profile === undefined
+      ? {}
+      : { applicant_profile: input.applicant_profile }),
   });
   const csv = buildDocumentPackageCsv({
     caseHandle: input.case_handle,
@@ -388,7 +407,7 @@ function csvField(value: string): string {
 
 function buildDocumentPackageCsv(input: {
   caseHandle: string;
-  documents: ReturnType<typeof lookupDocuments>;
+  documents: Awaited<ReturnType<typeof lookupDocuments>>;
 }): string {
   const header = [
     "case_handle",

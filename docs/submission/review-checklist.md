@@ -10,8 +10,8 @@
 
 | 却下要因 | 状況 | 備考 |
 |---|---|---|
-| プライバシーポリシー欠如 | Ready | `/privacy` は 200 で公開され、本文は `docs/privacy/*` と同期する。 |
-| ツールアノテーション欠如 | Ready | 全 9 ツールに `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint` / `title` を付与済み。起動時に `validateToolAnnotations` で整合性検証。読み取り 6 ツールは `readOnlyHint: true`。 |
+| プライバシーポリシー欠如 | Human review pending | `/privacy` 実装済み。提出前に責任者が本文を最終承認する。 |
+| ツールアノテーション欠如 | Ready | 全9ツールの公開 wire annotations は MCP 標準5項目のみ。法務レベル・tier・HITL情報は内部メタデータとして分離し、起動時に検証する。読み取り6ツールは `readOnlyHint: true`。 |
 
 ---
 
@@ -27,11 +27,11 @@
 | 全レスポンスに免責事項 | Ready | `DISCLAIMER_BY_LANG`。 |
 | ツールアノテーション | Ready | 上記 0 参照。 |
 | プライバシーポリシー URL | Ready | `https://mcp.ssw-compass.jp/privacy`。 |
-| Terms of Service URL | Ready | Server Card は privacy URL を利用規約導線としても提示する。 |
+| Terms of Service URL | Human review pending | `https://mcp.ssw-compass.jp/terms`。ドラフト文言の法務・行政書士確認が必要。 |
 | ライセンス明示 | Ready | Apache-2.0。 |
 | ロゴ PNG（≥ 512×512） | Ready | `assets/logo/ssw-compass-icon-512.png`。 |
 | スクリーンショット 3〜5 枚 | Ready | `docs/screenshots/` に 5 PNG。取得・確認手順は `docs/submission/screenshots-guide.md`。 |
-| デモ動画（≤ 120 秒） | Human action | ポータルが要求する場合、人間が画面収録してアップロードする。 |
+| デモ動画 | Not required | 現行の Anthropic 提出ガイダンスは3〜5枚の PNG カルーセルを使用する。動画・GIFは提出しない。 |
 | 6 ホスト検証 | Human action | 提出直前に `docs/deploy-runbook.md` とテスト端末で確認する。 |
 | Allowed link URIs | Ready | moj/mhlw/mlit/maff 等の一次情報源に限定。 |
 
@@ -49,7 +49,7 @@
 | `openai/outputTemplate` | Ready | 5 ツールで dual-key（`_meta.ui.resourceUri` + `openai/outputTemplate`）設定済み。 |
 | Widget CSP | Ready | `ui.csp` と `openai/widgetCSP` を共有ヘルパで宣言。外部 fetch はなし。 |
 | プライバシーポリシー URL | Ready | `https://mcp.ssw-compass.jp/privacy`。 |
-| スクリーンショット / デモ素材 | Ready / Human action | 静止画は `docs/screenshots/`。ポータルが動画を必須化する場合は人間が収録する。 |
+| スクリーンショット | Ready | 静止画は `docs/screenshots/`。 |
 
 ---
 
@@ -69,7 +69,7 @@
 
 - Anthropic / OpenAI のポータルにログインし、最新の必須フィールドを確認する。
 - `docs/screenshots/` の 5 PNG をアップロードする。別名が必要な場合は内容を変えずにコピーする。
-- ポータルがデモ動画を要求する場合、120 秒以内で読み取り専用ツールの動作を収録する。
+- 現行要件が変わっていないことを提出画面で確認し、3〜5枚の PNG のみアップロードする。
 - Claude Desktop / Claude Web / ChatGPT など、対象ホストで本番 URL の接続確認を行う。
 - 最終送信ボタンは認証済みの人間アカウントで押す。
 

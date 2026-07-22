@@ -5,7 +5,7 @@ import {
   GetDeadlineTimelineOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { getDeadlineTimelineHandler } from "./handler.js";
 
 const UI_RESOURCE_URI = "ui://compass/timeline/1.0.0.html";
@@ -39,7 +39,7 @@ export function registerGetDeadlineTimelineTool(server: McpServer): void {
         "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: GetDeadlineTimelineInputV4.shape,
       outputSchema: GetDeadlineTimelineOutput,
-      annotations: GET_DEADLINE_TIMELINE_ANNOTATION,
+      annotations: toProtocolToolAnnotations(GET_DEADLINE_TIMELINE_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
         ui: {

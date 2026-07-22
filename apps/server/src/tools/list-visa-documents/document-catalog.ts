@@ -1,4 +1,12 @@
-import type { DocumentEntry, ListVisaDocumentsInput } from "@ssw/shared-types";
+import type {
+  ApplicantProfileType,
+  DocumentEntry,
+  FormProcedureType,
+  FormsCatalogEntryType,
+  ListVisaDocumentsInput,
+  ReceivingOrganizationProfileType,
+} from "@ssw/shared-types";
+import { buildFormBundle, loadFormsCatalog } from "../../forms-catalog.js";
 
 /**
  * Document catalog (Sprint 2 Batch 5 fixture).
@@ -147,7 +155,7 @@ const DOC_MAFF_AGRI_PLAN: DocumentEntry = {
   group: "table3",
   ministry: "農林水産省",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.maff.go.jp/j/new_farmer/n_syurou/t_ginou.html",
+  sourceUrl: "https://www.maff.go.jp/j/new_farmer/n_syurou/tokuteiginou.html",
 };
 
 const BASELINE_SSW1: readonly DocumentEntry[] = [
@@ -156,14 +164,11 @@ const BASELINE_SSW1: readonly DocumentEntry[] = [
   DOC_RESUME,
   DOC_SUPPORT_PLAN,
   DOC_PLEDGE,
-];
-
-const AGRICULTURE_SSW1: readonly DocumentEntry[] = [
-  ...BASELINE_SSW1,
   DOC_SKILL_TEST,
   DOC_JLPT_CERT,
-  DOC_MAFF_AGRI_PLAN,
 ];
+
+const AGRICULTURE_SSW1: readonly DocumentEntry[] = [...BASELINE_SSW1, DOC_MAFF_AGRI_PLAN];
 
 const GENERIC_SSW2: readonly DocumentEntry[] = [
   DOC_EMPLOYMENT_CONTRACT,
@@ -253,13 +258,184 @@ const KAZOKU_DOCS: readonly DocumentEntry[] = [
   },
 ];
 
-export function lookupDocuments(args: ListVisaDocumentsInput): readonly DocumentEntry[] {
+export type DocumentLookupInput = ListVisaDocumentsInput & {
+  procedure?: Exclude<FormProcedureType, "all">;
+  receiving_organization_profile?: ReceivingOrganizationProfileType;
+  applicant_profile?: ApplicantProfileType;
+};
+
+function catalogLabel(title: string): Record<Lang, string> {
+  return { ja: title, en: `${title} (official form)`, id: `${title} (formulir resmi)` };
+}
+
+function groupForSection(
+  section: Extract<FormsCatalogEntryType, { kind: "form_bundle" }>["section"],
+): DocumentEntry["group"] {
+  if (section === "table1") return "table1";
+  if (section === "table3") return "table3";
+  return "table2";
+}
+
+function relevantCatalogDocuments(
+  entries: readonly FormsCatalogEntryType[],
+  args: DocumentLookupInput,
+): DocumentEntry[] {
+  const sswLevel = args.visaCategory === "tokutei_ginou_2" ? "ii" : "i";
+  const procedure = args.procedure;
+  let requiredSections: ReadonlySet<string> | undefined;
+  let omittedSections = new Set<string>();
+  if (
+    procedure !== undefined &&
+    args.receiving_organization_profile !== undefined &&
+    args.industry !== undefined
+  ) {
+    const bundle = buildFormBundle({
+      procedure,
+      sswLevel,
+      receivingOrganizationProfile: args.receiving_organization_profile,
+      applicantProfile: args.applicant_profile ?? "no_exemption",
+      industry: args.industry,
+      officialReferencePage:
+        "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+    });
+    requiredSections = new Set(bundle.requiredSections);
+    omittedSections = new Set(bundle.omittedSections);
+  }
+
+  const forms = entries
+    .filter((entry): entry is Extract<FormsCatalogEntryType, { kind: "form_bundle" }> => {
+      if (entry.kind !== "form_bundle" || entry.sswLevel !== sswLevel) return false;
+      if (
+        procedure === undefined
+          ? entry.procedure !== "all"
+          : ![procedure, "all"].includes(entry.procedure)
+      ) {
+        return false;
+      }
+      return entry.industry === "all" || entry.industry === args.industry;
+    })
+    .filter((entry) => requiredSections === undefined || requiredSections.has(entry.section))
+    .map(
+      (entry): DocumentEntry => ({
+        id: `catalog:${entry.id}`,
+        label: catalogLabel(entry.title_ja),
+        description: entry.notes,
+        category: entry.section === "table3" ? "conditional" : "required",
+        status:
+          entry.section.startsWith("table2_") && requiredSections === undefined
+            ? "applicant_specific"
+            : entry.section === "table3"
+              ? "sector_specific"
+              : "required",
+        group: groupForSection(entry.section),
+        ministry: "出入国在留管理庁",
+        trustLevel: "primary_source",
+        sourceUrl: entry.url,
+      }),
+    );
+
+  const applicability = new Set<string>([
+    sswLevel === "i" ? "ssw_i" : "ssw_ii",
+    ...(args.industry === undefined ? [] : [`industry:${args.industry}`]),
+    ...(args.receiving_organization_profile === undefined
+      ? []
+      : [args.receiving_organization_profile]),
+    ...(args.applicant_profile === undefined ? [] : [args.applicant_profile]),
+  ]);
+  const references = entries
+    .filter((entry): entry is Extract<FormsCatalogEntryType, { kind: "reference_form" }> => {
+      if (entry.kind !== "reference_form") return false;
+      return entry.appliesTo.some((tag) => applicability.has(tag));
+    })
+    .map(
+      (entry): DocumentEntry => ({
+        id: `catalog:${entry.id}`,
+        label: catalogLabel(entry.title_ja),
+        description: entry.notes,
+        category: "conditional",
+        status: entry.id === "ref-1-29-omission-pledge" ? "omitted_due_to_category" : "required",
+        group: entry.id === "ref-1-29-omission-pledge" ? "omission" : "reference_form",
+        ministry: "出入国在留管理庁",
+        trustLevel: "primary_source",
+        sourceUrl: entry.url,
+        applicantUnderstandingRequired: entry.multilingual?.applicantUnderstandingRequired,
+        multilingualTemplateAvailable: entry.multilingual?.translationsAvailable,
+        multilingualSourceUrl: entry.multilingual?.sourcePage,
+      }),
+    );
+
+  const applicantProfile = entries.find(
+    (entry): entry is Extract<FormsCatalogEntryType, { kind: "applicant_profile" }> =>
+      entry.kind === "applicant_profile" && entry.profile === args.applicant_profile,
+  );
+  const applicantEvidence =
+    applicantProfile?.requiredEvidence.map(
+      (evidence, index): DocumentEntry => ({
+        id: `catalog:${applicantProfile.id}:evidence:${index + 1}`,
+        label: catalogLabel(evidence),
+        description: applicantProfile.notes,
+        category: "conditional",
+        status: "applicant_specific",
+        group: "table1",
+        ministry: "出入国在留管理庁",
+        trustLevel: "primary_source",
+        sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+      }),
+    ) ?? [];
+
+  if (omittedSections.size > 0) {
+    forms.push({
+      id: "catalog:omitted-table2-sections",
+      label: catalogLabel(`省略対象: ${[...omittedSections].join(", ")}`),
+      description:
+        "指定された受入機関プロファイルに基づく省略候補です。適格性を一次資料で再確認してください。",
+      category: "conditional",
+      status: "omitted_due_to_category",
+      group: "omission",
+      ministry: "出入国在留管理庁",
+      trustLevel: "primary_source",
+      sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+    });
+  }
+  return [...forms, ...references, ...applicantEvidence];
+}
+
+function applyApplicantProfile(
+  documents: readonly DocumentEntry[],
+  profile: Extract<FormsCatalogEntryType, { kind: "applicant_profile" }> | undefined,
+): DocumentEntry[] {
+  const exempted = new Set(profile?.exemptedTests ?? []);
+  return documents.map((document) => {
+    const test =
+      document.id === "skill_test_certificate"
+        ? "skills"
+        : document.id === "japanese_test_certificate"
+          ? "japanese"
+          : undefined;
+    if (test === undefined || !exempted.has(test)) return document;
+    return { ...document, status: "omitted_due_to_category", group: "omission" };
+  });
+}
+
+export async function lookupDocuments(
+  args: DocumentLookupInput,
+): Promise<readonly DocumentEntry[]> {
   const { visaCategory, industry } = args;
   if (visaCategory === "tokutei_ginou_1") {
-    if (industry === "agriculture") return AGRICULTURE_SSW1;
-    return BASELINE_SSW1;
+    const entries = await loadFormsCatalog();
+    const baseline = industry === "agriculture" ? AGRICULTURE_SSW1 : BASELINE_SSW1;
+    const applicantProfile = entries.find(
+      (entry): entry is Extract<FormsCatalogEntryType, { kind: "applicant_profile" }> =>
+        entry.kind === "applicant_profile" && entry.profile === args.applicant_profile,
+    );
+    return [
+      ...applyApplicantProfile(baseline, applicantProfile),
+      ...relevantCatalogDocuments(entries, args),
+    ];
   }
-  if (visaCategory === "tokutei_ginou_2") return GENERIC_SSW2;
+  if (visaCategory === "tokutei_ginou_2") {
+    return [...GENERIC_SSW2, ...relevantCatalogDocuments(await loadFormsCatalog(), args)];
+  }
   if (visaCategory === "ginou_jisshu") return GINOU_JISSHU_DOCS;
   if (visaCategory === "tokutei_katsudo") return BRIDGE_DOCS;
   if (visaCategory === "gijinkoku") return GIJINKOKU_DOCS;

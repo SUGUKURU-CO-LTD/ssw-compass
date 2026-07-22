@@ -4,8 +4,9 @@
  * legalLevel: L1 (Free OK — 情報提供のみ)
  * H06_ILLEGAL_WORK_ALERT: 不法就労リスクを検出して赤色警告 + 行政書士相談 CTA を返す。
  *
- * 根拠: 入管法 §73-2 不法就労助長罪 (2025-06 施行、5年以下拘禁刑/500万円以下罰金、過失処罰あり)
- * 在留カード確認の徹底が受入企業に求められる。
+ * 根拠: 入管法 §73-2 不法就労助長罪。
+ * 2026-07-22現在は3年以下の拘禁刑/300万円以下の罰金。
+ * 5年以下/500万円以下への引上げは2027-04-01施行予定。過失がある場合は処罰を免れない。
  *
  * Sprint 4: 静的ルールセットで判定 (Vertex grounding なし)。
  * Sprint 5: Vertex へのルールデータ ingestion で高度化予定。
@@ -21,6 +22,7 @@ import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 
 /** 就労が基本的に不可な在留資格 */
 const WORK_INELIGIBLE_STATUSES = new Set([
@@ -51,6 +53,11 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "validate_zairyu_compatibility",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -111,7 +118,7 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
     if (compatibility === "ILLEGAL") {
       recommendedAction =
         "就労を即時停止し、資格認定を受けた行政書士または弁護士に相談してください。" +
-        "入管法 §73-2 により受入企業にも過失処罰が適用されます。";
+        "入管法 §73-2 により、在留カード未確認等の過失がある場合も処罰を免れません。";
     } else if (compatibility === "WARNING") {
       recommendedAction = "行政書士による在留資格の確認と更新申請手続きを早急に進めてください。";
     } else {

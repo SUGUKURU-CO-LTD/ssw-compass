@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FormBundle } from "./forms-catalog.js";
+import { ApplicantProfile, FormBundle, ReceivingOrganizationProfile } from "./forms-catalog.js";
 import { SUPPORTED_LANGUAGES } from "./i18n/supported-languages.js";
 
 /**
@@ -44,6 +44,7 @@ export const CLASSIFY_INDUSTRY = [
   "construction",
   "nursing_care",
   "building_cleaning",
+  "linen_supply",
   "automobile_repair",
   "automobile_maintenance",
   "aviation",
@@ -75,6 +76,12 @@ export const ClassifyProcedureInput = z
       .enum(CLASSIFY_INDUSTRY)
       .optional()
       .describe("特定技能の対象産業分野 (任意、Sprint 3+ で分野別回答に使用)"),
+    receivingOrganizationProfile: ReceivingOrganizationProfile.optional().describe(
+      "受入機関の第2表区分。確認できない場合は省略し、ツールは省略可否を断定しない",
+    ),
+    applicantProfile: ApplicantProfile.optional().describe(
+      "技能実習修了・試験免除区分。確認できない場合は省略し、ツールは免除を断定しない",
+    ),
     yearMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/)

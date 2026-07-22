@@ -1,5 +1,6 @@
 import type { ListLawUpdatesOutput, UILanguage } from "@ssw/shared-types";
 import {
+  attachCopyButton,
   escapeAttr,
   escapeHtml,
   renderDisclaimerNote,
@@ -21,6 +22,9 @@ const I18N = {
     category: "分類",
     affectingRoles: "影響範囲",
     sources: "一次ソース",
+    copyMarkdown: "Markdownでコピー",
+    copied: "コピーしました",
+    copyFailed: "コピー失敗",
     severity: {
       info: "情報",
       minor: "軽微",
@@ -50,6 +54,9 @@ const I18N = {
     category: "Category",
     affectingRoles: "Affects",
     sources: "Primary sources",
+    copyMarkdown: "Copy as Markdown",
+    copied: "Copied",
+    copyFailed: "Copy failed",
     severity: {
       info: "Info",
       minor: "Minor",
@@ -79,6 +86,9 @@ const I18N = {
     category: "Kategori",
     affectingRoles: "Berdampak pada",
     sources: "Sumber resmi",
+    copyMarkdown: "Salin sebagai Markdown",
+    copied: "Tersalin",
+    copyFailed: "Gagal menyalin",
     severity: {
       info: "Info",
       minor: "Ringan",
@@ -171,12 +181,26 @@ export function render(
       <p>${escapeHtml(t.datasetReviewedDate)}: ${escapeHtml(result.datasetReviewedDate)} / ${escapeHtml(
         t.asOf,
       )}: ${escapeHtml(result.asOf)}</p>
+      ${
+        result.updates.length > 0
+          ? `<button type="button" class="ssw-copy-btn" id="ssw-copy-law-updates">${escapeHtml(t.copyMarkdown)}</button>`
+          : ""
+      }
     </section>
     <section aria-label="${escapeAttr(t.heading)}">${updatesHtml}</section>
     ${renderDisclaimerNote(result.disclaimer)}`;
 
   setInnerHTML(rootEl, DOMPurify.sanitize(html));
   wireLanguageToggle(rootEl, cb.onLangChange);
+
+  const copyBtn = rootEl.querySelector<HTMLButtonElement>("#ssw-copy-law-updates");
+  if (copyBtn !== null) {
+    attachCopyButton(copyBtn, () => buildLawUpdatesMarkdown(result, lang, t), {
+      idle: t.copyMarkdown,
+      done: t.copied,
+      failed: t.copyFailed,
+    });
+  }
 
   requestAnimationFrame(() => {
     const rows = rootEl.querySelectorAll<HTMLElement>(".update-card");
@@ -185,4 +209,37 @@ export function render(
       setTimeout(() => el.classList.replace("entering", "entered"), i * 50);
     });
   });
+}
+
+/**
+ * 制度変動フィードを箇条書き Markdown に整形する (施行日・影響範囲・一次ソース付き)。
+ * Formats the law-update feed as a Markdown list, with effective date,
+ * affected roles, and primary-source links.
+ * Memformat feed pembaruan peraturan sebagai daftar Markdown, dengan tanggal
+ * berlaku, peran terdampak, dan tautan sumber resmi.
+ */
+function buildLawUpdatesMarkdown(
+  result: ListLawUpdatesOutput,
+  lang: UILanguage,
+  t: (typeof I18N)[UILanguage],
+): string {
+  const lines = result.updates.map((update) => {
+    const title = localizedTitle(update, lang);
+    const summary = localizedSummary(update, lang);
+    const roleLabels = update.affecting_roles.map((role) => t.roles[role]).join(", ");
+    const sources = update.source_urls.map((url) => `[${t.sources}](${url})`).join(", ");
+    return (
+      `- **${title}** (${t.severity[update.impact_severity]} / ${t.categories[update.category]})\n` +
+      `  ${summary}\n` +
+      `  ${t.effectiveDate}: ${update.effective_date} / ${t.announcedDate}: ${update.announced_date}\n` +
+      `  ${t.affectingRoles}: ${roleLabels}\n` +
+      `  ${sources}`
+    );
+  });
+  return [
+    `## ${t.heading}`,
+    ...lines,
+    "",
+    `${t.datasetReviewedDate}: ${result.datasetReviewedDate} / ${t.asOf}: ${result.asOf}`,
+  ].join("\n");
 }

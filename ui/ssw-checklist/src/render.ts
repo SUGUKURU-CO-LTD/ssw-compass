@@ -7,6 +7,7 @@ import {
   renderLanguageToggle,
   safePrimaryHref,
   setInnerHTML,
+  toCsv,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
@@ -49,7 +50,8 @@ const I18N = {
     ministryPrefix: "所管",
     openSource: "原典を開く",
     progress: "確認済み",
-    copyChecklist: "リストをコピー",
+    copyChecklist: "Markdownでコピー",
+    copyCsv: "CSVでコピー",
     copied: "コピーしました",
     copyFailed: "コピー失敗",
   },
@@ -81,7 +83,8 @@ const I18N = {
     ministryPrefix: "Ministry",
     openSource: "Open source",
     progress: "Checked",
-    copyChecklist: "Copy list",
+    copyChecklist: "Copy as Markdown",
+    copyCsv: "Copy as CSV",
     copied: "Copied",
     copyFailed: "Copy failed",
   },
@@ -113,7 +116,8 @@ const I18N = {
     ministryPrefix: "Kementerian",
     openSource: "Buka sumber",
     progress: "Diperiksa",
-    copyChecklist: "Salin daftar",
+    copyChecklist: "Salin sebagai Markdown",
+    copyCsv: "Salin sebagai CSV",
     copied: "Tersalin",
     copyFailed: "Gagal menyalin",
   },
@@ -220,6 +224,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
       <span class="progress-count">${escapeAttr(t.progress)}: ${checkedCount} / ${totalDocs}</span>
       <span class="progress-track"><span class="progress-fill" data-progress="${progressPct}"></span></span>
       <button type="button" class="ssw-copy-btn" id="ssw-copy-checklist">${escapeAttr(t.copyChecklist)}</button>
+      <button type="button" class="ssw-copy-btn" id="ssw-copy-checklist-csv">${escapeAttr(t.copyCsv)}</button>
     </div>
     <div class="doc-list">${rowsHtml}</div>
     <div class="notes">
@@ -249,8 +254,16 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
 
   const copyBtn = rootEl.querySelector<HTMLButtonElement>("#ssw-copy-checklist");
   if (copyBtn !== null) {
-    attachCopyButton(copyBtn, () => buildChecklistText(result, lang, t), {
+    attachCopyButton(copyBtn, () => buildChecklistText(result, state.checkedDocIds, lang, t), {
       idle: t.copyChecklist,
+      done: t.copied,
+      failed: t.copyFailed,
+    });
+  }
+  const copyCsvBtn = rootEl.querySelector<HTMLButtonElement>("#ssw-copy-checklist-csv");
+  if (copyCsvBtn !== null) {
+    attachCopyButton(copyCsvBtn, () => buildChecklistCsv(result, lang), {
+      idle: t.copyCsv,
       done: t.copied,
       failed: t.copyFailed,
     });
@@ -281,12 +294,15 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
 }
 
 /**
- * クリップボード用のプレーンテキスト書類リストを生成する (グループ別・出典付き)。
- * Builds a plain-text checklist for clipboard (grouped, with sources).
- * Membangun daftar dokumen teks polos untuk clipboard (per grup, dengan sumber).
+ * 書類リストをグループ別の Markdown チェックリストに整形する (チェック状態・出典URL付き)。
+ * Formats the document list as a grouped Markdown checklist (reflecting
+ * check state, with source URLs).
+ * Memformat daftar dokumen sebagai checklist Markdown per grup (mencerminkan
+ * status centang, dengan URL sumber).
  */
 function buildChecklistText(
   result: ListVisaDocumentsOutput,
+  checkedDocIds: ReadonlySet<string>,
   lang: UILanguage,
   t: (typeof I18N)[UILanguage],
 ): string {
@@ -295,14 +311,30 @@ function buildChecklistText(
   for (const group of groups) {
     const docs = result.documents.filter((d) => d.group === group);
     if (docs.length === 0) continue;
-    lines.push(`# ${t.groups[group]}`);
+    lines.push(`## ${t.groups[group]}`);
     for (const d of docs) {
+      const box = checkedDocIds.has(d.id) ? "[x]" : "[ ]";
       const status = t.statuses[d.status];
-      const source = d.sourceUrl !== undefined && d.sourceUrl.length > 0 ? `  ${d.sourceUrl}` : "";
-      lines.push(`- [${status}] ${d.label[lang]}${source}`);
+      const source =
+        d.sourceUrl !== undefined && d.sourceUrl.length > 0
+          ? ` — [${t.openSource}](${d.sourceUrl})`
+          : "";
+      lines.push(`- ${box} ${d.label[lang]} (${status})${source}`);
     }
     lines.push("");
   }
   lines.push(`${t.asOf}: ${result.asOf}`);
   return lines.join("\n");
+}
+
+/**
+ * 書類リストを CSV (group, label, status, source_url) に整形する。
+ * Formats the document list as CSV (group, label, status, source_url).
+ * Memformat daftar dokumen sebagai CSV (group, label, status, source_url).
+ */
+function buildChecklistCsv(result: ListVisaDocumentsOutput, lang: UILanguage): string {
+  const rows = result.documents.map(
+    (d) => [d.group, d.label[lang], d.status, d.sourceUrl ?? ""] as const,
+  );
+  return toCsv(["group", "label", "status", "source_url"], rows);
 }

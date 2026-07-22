@@ -16,6 +16,7 @@ export {
 } from "./dom.js";
 export { pickSupportedLanguage, renderLocalizedErrorNotice } from "./error-i18n.js";
 export { escapeAttr, escapeHtml } from "./escape.js";
+export { escapeCsvCell, toCsv } from "./export-text.js";
 export { renderLanguageToggle, wireLanguageToggle } from "./lang-toggle.js";
 export { pickUiLanguage } from "./language.js";
 export { L1_NOTICE_BY_LANG, renderDisclaimerNote, renderL1Notice } from "./legal-notice.js";

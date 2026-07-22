@@ -40,17 +40,16 @@ describe("list_law_updates handler — basic", () => {
     expect(content.disclaimer).toContain("行政書士");
   });
 
-  it("result text includes entry titles", async () => {
-    const result = await listLawUpdatesHandler({ category: "immigration_act" });
+  it("result text includes active entry titles", async () => {
+    const result = await listLawUpdatesHandler({ category: "fee_revision" });
     expect(typeof result.content[0]?.text).toBe("string");
-    expect((result.content[0] as { text: string }).text).toContain("入管法");
+    expect((result.content[0] as { text: string }).text).toContain("手数料");
   });
 
-  it("severity=critical entries found in all-category query", async () => {
-    const result = await listLawUpdatesHandler({});
+  it("does not publish the future 2027 penalty increase as active", async () => {
+    const result = await listLawUpdatesHandler({ category: "immigration_act" });
     const content = result.structuredContent as { updates: { impact_severity: string }[] };
-    const criticals = content.updates.filter((u) => u.impact_severity === "critical");
-    expect(criticals.length).toBeGreaterThanOrEqual(1);
+    expect(content.updates).toHaveLength(0);
   });
 
   it("output shape matches ListLawUpdatesOutput structure", async () => {
@@ -65,6 +64,6 @@ describe("list_law_updates handler — basic", () => {
     const result = await listLawUpdatesHandler({});
     expect(result._meta?.["cacheScope"]).toBe("public");
     expect(result._meta?.["ttlMs"]).toBe(3_600_000);
-    expect(result._meta?.["cacheGeneration"]).toBe("law-updates-2026-05-29");
+    expect(result._meta?.["cacheGeneration"]).toBe("law-updates-2026-07-22");
   });
 });

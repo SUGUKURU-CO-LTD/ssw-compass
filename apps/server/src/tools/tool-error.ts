@@ -20,6 +20,7 @@ import {
 } from "../auth/upgrade-notice.js";
 import { HitlGateError } from "../hitl/lockgate.js";
 import { logger } from "../logger.js";
+import { errorStructuredContent, type OutputSchemaToolId } from "./error-structured-content.js";
 
 const GENERIC_SYSTEM_ERROR_JA =
   "システムエラーが発生しました。時間をおいて再度お試しください。" +
@@ -44,7 +45,7 @@ function userMessageOf(error: unknown): string | undefined {
  */
 export function toToolErrorResult(
   error: unknown,
-  toolId: string,
+  toolId: OutputSchemaToolId,
   lang: SupportedLanguage = "ja",
 ): CallToolResult {
   const disclaimer = DISCLAIMER_BY_LANG[lang];
@@ -61,12 +62,14 @@ export function toToolErrorResult(
         isError: true,
         // 免責 (§19) は末尾に逐語維持。説明は免責の前に挿入する。
         content: [{ type: "text", text: `${known}\n\n${explanation}\n\n${disclaimer}` }],
+        structuredContent: errorStructuredContent(toolId, disclaimer, known),
         _meta: buildUpgradeNoticeMeta(notice),
       };
     }
     return {
       isError: true,
       content: [{ type: "text", text: `${known}\n\n${disclaimer}` }],
+      structuredContent: errorStructuredContent(toolId, disclaimer, known),
     };
   }
   logger.error(
@@ -80,5 +83,6 @@ export function toToolErrorResult(
   return {
     isError: true,
     content: [{ type: "text", text: `${GENERIC_SYSTEM_ERROR_JA}\n\n${disclaimer}` }],
+    structuredContent: errorStructuredContent(toolId, disclaimer, GENERIC_SYSTEM_ERROR_JA),
   };
 }

@@ -20,6 +20,7 @@ const I18N = {
     confidence: "信頼度",
     copyUrl: "URLをコピー",
     copyAll: "出典URLをすべてコピー",
+    copyMarkdown: "Markdownでコピー",
     copied: "コピーしました",
     copyFailed: "コピー失敗",
     empty: "公式情報源で該当する内容が見つかりませんでした。条件を変えてもう一度お試しください。",
@@ -35,6 +36,7 @@ const I18N = {
     confidence: "Confidence",
     copyUrl: "Copy URL",
     copyAll: "Copy all source URLs",
+    copyMarkdown: "Copy as Markdown",
     copied: "Copied",
     copyFailed: "Copy failed",
     empty: "No matching content was found in official sources. Try adjusting your query.",
@@ -50,6 +52,7 @@ const I18N = {
     confidence: "Keyakinan",
     copyUrl: "Salin URL",
     copyAll: "Salin semua URL sumber",
+    copyMarkdown: "Salin sebagai Markdown",
     copied: "Tersalin",
     copyFailed: "Gagal menyalin",
     empty: "Tidak ada konten yang cocok di sumber resmi. Coba ubah kueri Anda.",
@@ -98,7 +101,8 @@ export function render(
 
   const hasResults = result.results.length > 0;
   const copyAllHtml = hasResults
-    ? `<button type="button" class="ssw-copy-btn" id="ssw-copy-all">${escapeAttr(t.copyAll)}</button>`
+    ? `<button type="button" class="ssw-copy-btn" id="ssw-copy-all">${escapeAttr(t.copyAll)}</button>
+       <button type="button" class="ssw-copy-btn" id="ssw-copy-markdown">${escapeAttr(t.copyMarkdown)}</button>`
     : "";
 
   const summaryBody = hasResults
@@ -176,6 +180,14 @@ export function render(
       failed: t.copyFailed,
     });
   }
+  const copyMarkdownBtn = rootEl.querySelector<HTMLButtonElement>("#ssw-copy-markdown");
+  if (copyMarkdownBtn !== null) {
+    attachCopyButton(copyMarkdownBtn, () => buildResultsMarkdown(result, t), {
+      idle: t.copyMarkdown,
+      done: t.copied,
+      failed: t.copyFailed,
+    });
+  }
 
   requestAnimationFrame(() => {
     const cards = rootEl.querySelectorAll<HTMLElement>(".card");
@@ -192,4 +204,14 @@ function summaryText(result: SearchVisaOutput, t: (typeof I18N)[UILanguage]): st
     .map((r) => r.title)
     .join(" / ");
   return `${t.summaryLead(result.results.length)} ${titles}`;
+}
+
+/**
+ * 検索結果を「タイトル + URL + 要旨」の箇条書き Markdown に整形する (持ち帰り用)。
+ * Formats the search results as a "title + URL + snippet" Markdown list for takeaway.
+ * Memformat hasil pencarian sebagai daftar Markdown "judul + URL + ringkasan" untuk dibawa.
+ */
+function buildResultsMarkdown(result: SearchVisaOutput, t: (typeof I18N)[UILanguage]): string {
+  const lines = result.results.map((r) => `- [${r.title}](${r.sourceUrl}) — ${r.snippet}`);
+  return [`## ${t.summary}`, ...lines, "", `${t.asOf}: ${result.asOf}`].join("\n");
 }

@@ -5,7 +5,7 @@ import {
   SearchVisaOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { searchVisa } from "./handler.js";
 
 const UI_RESOURCE_URI = "ui://compass/search/1.0.0.html";
@@ -37,7 +37,7 @@ export function registerSearchVisaTool(server: McpServer): void {
         "Does not accept personal identifiers.",
       inputSchema: SearchVisaInputV4.shape,
       outputSchema: SearchVisaOutput,
-      annotations: SEARCH_VISA_ANNOTATION,
+      annotations: toProtocolToolAnnotations(SEARCH_VISA_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
         ui: {

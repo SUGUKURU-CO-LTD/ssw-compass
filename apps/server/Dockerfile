@@ -41,6 +41,9 @@ RUN pnpm install --frozen-lockfile \
 
 COPY packages/shared-types ./packages/shared-types
 COPY packages/ui-bridge ./packages/ui-bridge
+# apps/server/assets holds the self-hosted icon PNGs served at
+# /.well-known/icon-192.png and /.well-known/icon-512.png (icon-assets.ts);
+# it ships as part of this directory copy.
 COPY apps/server ./apps/server
 COPY data ./data
 COPY ui ./ui
@@ -88,6 +91,7 @@ COPY --from=builder --chown=nonroot:nonroot /app/package.json ./package.json
 # source of truth for runtime JS because deploy packaging can lag behind the
 # build artefact if dist is excluded/filtered.
 COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/dist ./dist
+COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/assets ./assets
 COPY --from=builder --chown=nonroot:nonroot /workspace/data ./data
 # Ship the hardened single-file UI bundles so the server can serve
 # ui://ssw-<name>/mcp-app.html resources at runtime. UI_DIST_ROOT is

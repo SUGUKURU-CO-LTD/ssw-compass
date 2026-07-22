@@ -5,7 +5,7 @@ import {
   ListLawUpdatesOutput,
   type SswCompassToolAnnotation,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { listLawUpdatesHandler } from "./handler.js";
 
 const UI_RESOURCE_URI = "ui://compass/law-updates/1.0.0.html";
@@ -28,14 +28,16 @@ export function registerListLawUpdatesTool(server: McpServer): void {
     "list_law_updates",
     {
       description:
-        "制度変動フィードを返す。入管法改正・手数料改定・様式改正・運用要領変更などの公式情報を提供する。" +
-        "Use when the user asks what changed recently, what is pending, or whether SSW fees, forms, reports, or immigration-law duties changed. " +
-        "Returns official-source updates such as immigration act changes, fee revisions, form revisions, and operational guidance. " +
-        "Do not use for case-specific legal advice. Does not accept personal identifiers.",
+        "Returns the law-update feed (immigration act changes, fee revisions, form revisions, " +
+        "and operational guidance) grounded in 出入国在留管理庁 official sources. " +
+        "Use when the user asks what changed recently, what is pending, or whether SSW fees, " +
+        "forms, reports, or immigration-law duties changed. " +
+        "Do not use for case-specific legal advice. " +
+        "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       title: LIST_LAW_UPDATES_ANNOTATION.title,
       inputSchema: ListLawUpdatesInput.shape,
       outputSchema: ListLawUpdatesOutput,
-      annotations: LIST_LAW_UPDATES_ANNOTATION,
+      annotations: toProtocolToolAnnotations(LIST_LAW_UPDATES_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
         ui: {

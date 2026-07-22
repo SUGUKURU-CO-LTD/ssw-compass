@@ -5,7 +5,7 @@ import {
   ValidateZairyuCompatibilityInput,
   ValidateZairyuCompatibilityOutput,
 } from "@ssw/shared-types";
-import { SSW_COMPASS_TOOL_ICONS } from "../metadata.js";
+import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { validateZairyuCompatibilityHandler } from "./handler.js";
 
 const UI_RESOURCE_URI = "ui://compass/validate/1.0.0.html";
@@ -29,13 +29,15 @@ export function registerValidateZairyuCompatibilityTool(server: McpServer): void
     {
       title: "Validate zairyu status compatibility",
       description:
-        "在留資格と想定就労の一般的な適合性を確認し、不法就労リスクがある組み合わせを警告する。" +
+        "Returns a general compatibility check between a residence status and an intended job " +
+        "type or SSW field, grounded in 出入国在留管理庁 official rules, and flags combinations " +
+        "with illegal-employment risk. " +
         "Use when the user asks whether a residence status can work in a job type or SSW field. " +
         "Do not use for named individuals or employer-specific legal advice. " +
         "Information only — does not constitute legal advice. Does not accept personal identifiers.",
       inputSchema: ValidateZairyuCompatibilityInput.shape,
       outputSchema: ValidateZairyuCompatibilityOutput,
-      annotations: VALIDATE_ZAIRYU_COMPATIBILITY_ANNOTATION,
+      annotations: toProtocolToolAnnotations(VALIDATE_ZAIRYU_COMPATIBILITY_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
         ui: {

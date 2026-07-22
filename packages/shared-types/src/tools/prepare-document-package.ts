@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { CLASSIFY_INDUSTRY, CLASSIFY_PROCEDURE_TYPE } from "../classify-procedure.js";
+import { ApplicantProfile, ReceivingOrganizationProfile } from "../forms-catalog.js";
 import { SUPPORTED_LANGUAGES } from "../i18n/supported-languages.js";
 import { DOCUMENTS_VISA_CATEGORY } from "../list-visa-documents.js";
 
@@ -14,6 +15,8 @@ export const PrepareDocumentPackageInput = z
     procedure_type: z.enum(CLASSIFY_PROCEDURE_TYPE),
     visa_category: z.enum(DOCUMENTS_VISA_CATEGORY),
     industry: z.enum(CLASSIFY_INDUSTRY).optional(),
+    receiving_organization_profile: ReceivingOrganizationProfile.optional(),
+    applicant_profile: ApplicantProfile.optional(),
     language: z.enum(SUPPORTED_LANGUAGES).default("ja"),
     case_handle: z
       .string()

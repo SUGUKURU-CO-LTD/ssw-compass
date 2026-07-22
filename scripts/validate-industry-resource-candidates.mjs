@@ -7,6 +7,7 @@ const INDUSTRY_KEYS = new Set([
   "_global",
   "nursing_care",
   "building_cleaning",
+  "linen_supply",
   "industrial_products_manufacturing",
   "construction",
   "shipbuilding",

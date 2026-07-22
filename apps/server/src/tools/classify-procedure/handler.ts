@@ -12,6 +12,7 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { sanitizeRetrievedSnippet } from "../../safety/output-sanitizer.js";
 import { vertexSearch } from "../../vertex.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import {
   classifyProcedure,
@@ -49,6 +50,11 @@ export const classifyProcedureHandler = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${DISCLAIMER_BY_LANG[args.language]}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "classify_procedure",
+          DISCLAIMER_BY_LANG[args.language],
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -101,14 +107,19 @@ export const classifyProcedureHandler = instrumentTool(
       rationale: PROCEDURE_RATIONALE[decision.type][uiLanguage],
       nextSteps: [...PROCEDURE_NEXT_STEPS[decision.type][uiLanguage]],
       formBundle:
-        args.targetStatus === "tokutei_ginou_1"
+        args.targetStatus === "tokutei_ginou_1" &&
+        args.industry !== undefined &&
+        args.receivingOrganizationProfile !== undefined &&
+        args.applicantProfile !== undefined
           ? buildFormBundle({
               procedure: procedureForBundle(decision.type),
               sswLevel: "i",
               receivingOrganizationProfile:
-                decision.type === "zairyu_kikan_koshin" ? "not_applicable" : "corporation",
-              applicantProfile: "no_exemption",
-              industry: args.industry ?? "other",
+                decision.type === "zairyu_kikan_koshin"
+                  ? "not_applicable"
+                  : args.receivingOrganizationProfile,
+              applicantProfile: args.applicantProfile,
+              industry: args.industry,
               officialReferencePage:
                 "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
             })
@@ -117,6 +128,14 @@ export const classifyProcedureHandler = instrumentTool(
       assumptions: [
         "The classification is based on the provided current status, target status, and location.",
         "No personal identifiers were accepted or used.",
+        ...(args.receivingOrganizationProfile === undefined
+          ? [
+              "Receiving-organization eligibility was not provided; no Table 2 omission was inferred.",
+            ]
+          : []),
+        ...(args.applicantProfile === undefined
+          ? ["Applicant test-exemption eligibility was not provided; no exemption was inferred."]
+          : []),
       ],
       references: sanitizedReferences,
       disclaimer: DISCLAIMER_BY_LANG[args.language],

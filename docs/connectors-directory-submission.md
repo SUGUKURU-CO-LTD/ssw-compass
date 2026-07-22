@@ -1,8 +1,13 @@
 # Anthropic Connectors Directory 提出パケット
 
+> **このファイルは旧ドラフト。正本は [`docs/submission/human-submission-checklist.md`](submission/human-submission-checklist.md)
+> と [`docs/submission/reviewer-instructions.md`](submission/reviewer-instructions.md)。数値は Server Card
+> ([`apps/server/src/server-card.ts`](../apps/server/src/server-card.ts)) と同期させること。
+> 現行ガイダンスではデモ動画は不要（PNG カルーセルのみ）。下記 A3 は削除済み。**
+>
 > **提出アカウント**: a_kabe@sugu-kuru.co.jp
-> **提出予定**: Demo video / privacy check / host verification 完了後
-> **前提条件**: A1(logo)✅ A2(screenshots)✅ A3(video)🔜 A4(privacy)🔜 A5(license)✅
+> **提出予定**: 提出パケット完成後、人間による Anthropic ダッシュボード提出
+> **前提条件**: A1(logo)✅ A2(screenshots)✅ A4(privacy・責任者承認待ち)⏳ A5(license)✅ A6(docs)✅ A7(terms・法務/行政書士承認待ち)⏳
 
 ---
 
@@ -12,15 +17,19 @@
 GET https://mcp.ssw-compass.jp/.well-known/mcp.json
 ```
 
-現在の値:
+現在の値 (server-card.ts と同期):
 - `name`: SSW Compass
-- `version`: 4.0.0
-- `description`: Official-source-grounded informational app for Japanese specified-skilled-worker (SSW / 特定技能) and related visa procedures. Read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Information only — not legal advice.
+- `version`: 2.1.0
+- `description`: Official-source-grounded informational app for Japanese specified-skilled-worker (SSW / 特定技能) and related visa procedures. Six anonymous read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Information only — not legal advice.
 - `publisher.name`: スグクル株式会社
 - `publisher.url`: https://mcp.ssw-compass.jp
 - `auth.type`: none (anonymous read-only connector)
 - `license`: Apache-2.0
+- `websiteUrl`: https://mcp.ssw-compass.jp
+- `documentation`: https://mcp.ssw-compass.jp/docs
 - `privacyPolicy`: https://mcp.ssw-compass.jp/privacy
+- `termsOfService`: https://mcp.ssw-compass.jp/terms
+- `icons`: 192x192 / 512x512 self-hosted PNGs at `/.well-known/icon-192.png` / `/.well-known/icon-512.png`
 - `categories`: ["regulated-industry", "immigration", "japan", "informational"]
 
 ---
@@ -36,8 +45,9 @@ GET https://mcp.ssw-compass.jp/.well-known/mcp.json
 | **Description (≤ 400 chars)** | SSW Compass grounds Japanese Specified Skilled Worker (特定技能) visa questions in 出入国在留管理庁 official documents. 6 read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Information only — no legal advice. |
 | **Categories** | Legal & Compliance, Language & Communication, Productivity |
 | **Homepage URL** | https://mcp.ssw-compass.jp |
+| **Documentation URL** | https://mcp.ssw-compass.jp/docs |
 | **Privacy Policy URL** | https://mcp.ssw-compass.jp/privacy |
-| **Terms of Service URL** | https://mcp.ssw-compass.jp/privacy |
+| **Terms of Service URL** | https://mcp.ssw-compass.jp/terms |
 | **License** | Apache-2.0 |
 | **Allowed link URIs** | https://www.moj.go.jp, https://www.mhlw.go.jp, https://www.mlit.go.jp, https://www.maff.go.jp |
 
@@ -73,7 +83,7 @@ GET https://mcp.ssw-compass.jp/.well-known/mcp.json
 
 ### Plugin Manifest (`/.well-known/ai-plugin.json`)
 
-Sprint 5 後半で追加予定。基本情報は Anthropic と同一。
+実装済み。基本情報は Anthropic と同一で、公開 URL は `https://mcp.ssw-compass.jp/.well-known/ai-plugin.json`。
 
 | フィールド | 値 |
 |---|---|
@@ -95,7 +105,7 @@ Sprint 5 後半で追加予定。基本情報は Anthropic と同一。
 - [x] HTTPS 有効 (Google-managed cert ACTIVE)
 - [x] `allow_unauthenticated=true` (anonymous アクセス可能)
 - [x] health check が 200 を返す
-- [x] 全 tools が tools/list に表示される
+- [x] 匿名 `tools/list` に6個の読み取り専用ツールのみが表示される（Pro 3ツールは認証済みコンテキストのみ）
 - [x] disclaimer が全レスポンスに含まれる
 - [x] Vertex real mode (`visa_legal_core_v2` 139 docs, `visa_forms_v2` 118 docs imported; prod smoke returns source-index URLs)
 - [x] `/.well-known/ai-plugin.json` returns 200 JSON
@@ -105,11 +115,15 @@ Sprint 5 後半で追加予定。基本情報は Anthropic と同一。
 
 ### コンテンツ要件
 
-- [ ] プライバシーポリシー最終確認済み (A4 完了後)
-- [ ] ロゴ PNG ≥ 512×512 (A1 ✅: icon-512.png)
+- [ ] プライバシーポリシー責任者最終確認 (`/privacy`)
+- [ ] 利用規約ドラフトの法務・行政書士最終確認 (`/terms`)
+- [x] 公開ドキュメントページ (`/docs`; 接続手順 + 動作例プロンプト3言語)
+- [x] ロゴ PNG ≥ 512×512 (A1 ✅: `assets/logo/ssw-compass-icon-512.png`; 自ドメイン配信 `/.well-known/icon-512.png`)
 - [x] スクリーンショット × 5 (A2 ✅: `docs/screenshots/*.png`, 1200px width)
-- [ ] デモ動画 ≤ 120 秒 (A3)
 - [x] ライセンス明示 (A5 ✅: Apache-2.0)
+
+デモ動画は現行ガイダンスでは不要（`docs/submission/human-submission-checklist.md` 参照:
+PNG カルーセルのみ受理、動画・GIF は Anthropic Directory 審査ではアップロードしない）。
 
 ### Screenshot prompts (Anthropic MCP Apps carousel)
 
@@ -130,6 +144,7 @@ Use these paired prompt texts:
 |---|---|---|
 | UX redesign deploy | 完了 | 完了 |
 | Screenshots 撮影 | UX redesign deploy + capture automation | 完了 |
-| 提出パケット完成 | privacy check + screenshots + demo video | 2026-06 第1週 |
-| **Anthropic 提出** | パケット完成 | 2026-06 第2週 |
-| **OpenAI 提出** | 同上 (parallel) | 2026-06 第2週 |
+| Docs/Terms/Icon 配信 | 本番デプロイ + 公開URL再検証 | 未完了 |
+| 提出パケット完成 | privacy + terms + docs + screenshots + host verification | 人間承認待ち |
+| **Anthropic 提出** | パケット完成 (`docs/submission/human-submission-checklist.md` 参照) | 人間による実施待ち |
+| **OpenAI 提出** | 同上 (parallel) | 人間による実施待ち |

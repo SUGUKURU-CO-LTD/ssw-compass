@@ -7,8 +7,25 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { sanitizeRetrievedSnippet } from "../../safety/output-sanitizer.js";
 import { vertexSearch } from "../../vertex.js";
+import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import { buildQuery, SearchVisaOutput } from "./schema.js";
+
+/**
+ * 検索結果をタイトル + 一次ソースリンクの箇条書き Markdown に整形する。
+ * スニペットは structuredContent 側にあるため、text content では省略し
+ * トークンを節約する (Anthropic Software Directory Policy B: token-frugal)。
+ * Formats search results as a bulleted Markdown list of title + primary-source
+ * link. Snippets live in structuredContent; text content omits them to stay
+ * token-frugal per the Anthropic Software Directory Policy (item B).
+ * Memformat hasil pencarian sebagai daftar Markdown berupa judul + tautan
+ * sumber utama, hemat token.
+ */
+function formatSearchResultsMarkdown(
+  results: readonly { title: string; sourceUrl: string }[],
+): string {
+  return results.map((r) => `- [${r.title}](${r.sourceUrl})`).join("\n");
+}
 
 export const searchVisa = instrumentTool(
   "search_visa",
@@ -38,6 +55,11 @@ export const searchVisa = instrumentTool(
               `一般的な質問のみ受け付けます。\n\n${disclaimer}`,
           },
         ],
+        structuredContent: errorStructuredContent(
+          "search_visa",
+          disclaimer,
+          "個人情報を含む入力は処理できません。",
+        ),
       };
     }
 
@@ -147,8 +169,8 @@ export const searchVisa = instrumentTool(
           {
             type: "text",
             text:
-              `${payload.results.length}件の公式情報源を検出 (${payload.asOf}時点)\n` +
-              payload.disclaimer,
+              `### ${payload.results.length}件の公式情報源 (${payload.asOf}時点)\n\n` +
+              `${formatSearchResultsMarkdown(payload.results)}\n\n${payload.disclaimer}`,
           },
         ],
         structuredContent: payload,
