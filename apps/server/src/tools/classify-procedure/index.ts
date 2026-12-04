@@ -37,8 +37,10 @@ export function registerClassifyProcedureTool(server: McpServer): void {
       annotations: toProtocolToolAnnotations(CLASSIFY_PROCEDURE_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "noauth" }],
         ui: {
           resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
         },
         "openai/outputTemplate": UI_RESOURCE_URI,
         "openai/toolInvocation/invoking": "申請種別を判定中…",

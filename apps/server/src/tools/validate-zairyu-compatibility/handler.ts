@@ -14,14 +14,19 @@
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
+  assertDispatchAllowed,
   DISCLAIMER_BY_LANG,
+  DispatchNotAllowedError,
+  type SswIndustry,
   type SupportedLanguage,
   ValidateZairyuCompatibilityInput,
 } from "@ssw/shared-types";
+import { buildValidateCompatibilityA2ui } from "../../a2ui/index.js";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 
 /** 就労が基本的に不可な在留資格 */
@@ -29,6 +34,46 @@ const WORK_INELIGIBLE_STATUSES = new Set([
   "ryugaku", // 留学 (資格外活動許可なしの就労は不可)
   "kazoku_taizai", // 家族滞在 (資格外活動許可なしの就労は不可)
 ]);
+
+const INDUSTRY_MATCH_KEYWORDS: Record<SswIndustry, readonly string[]> = {
+  nursing_care: ["nursing care", "nursing", "care", "介護"],
+  building_cleaning: ["building cleaning", "ビルクリーニング"],
+  linen_supply: ["linen supply", "linen", "リネンサプライ"],
+  industrial_products_manufacturing: [
+    "industrial products manufacturing",
+    "manufacturing",
+    "工業製品製造業",
+    "素形材",
+    "産業機械",
+    "電気電子",
+  ],
+  construction: ["construction", "建設"],
+  shipbuilding: ["shipbuilding", "造船", "舶用工業"],
+  automobile_maintenance: ["automobile maintenance", "automobile repair", "自動車整備"],
+  aviation: ["aviation", "航空"],
+  accommodation: ["accommodation", "lodging", "宿泊"],
+  agriculture: ["agriculture", "農業", "耕種", "畜産"],
+  fishery: ["fishery", "fishing", "漁業", "養殖"],
+  food_manufacturing: ["food manufacturing", "飲食料品製造業", "食品製造"],
+  food_service: ["food service", "restaurant", "外食業", "外食"],
+  automobile_transportation: [
+    "automobile transportation",
+    "transportation",
+    "自動車運送業",
+    "トラック",
+    "バス",
+    "タクシー",
+  ],
+  railway: ["railway", "鉄道"],
+  forestry: ["forestry", "林業"],
+  wood_products: ["wood products", "木材産業", "木材"],
+};
+
+function subcategoryMatchesIndustry(subcategory: string, industry: SswIndustry): boolean {
+  const normalizedHint = subcategory.toLowerCase().replace(/[_-]/g, " ");
+  const keywords = INDUSTRY_MATCH_KEYWORDS[industry];
+  return keywords.some((kw) => normalizedHint.includes(kw));
+}
 
 export const validateZairyuCompatibilityHandler = instrumentTool(
   "validate_zairyu_compatibility",
@@ -83,12 +128,20 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
     const daysUntilExpiry = Math.floor((expiryDate.getTime() - today.getTime()) / 86400000);
 
     if (daysUntilExpiry < 0) {
-      // 期限切れ — オーバーステイ
-      compatibility = "ILLEGAL";
-      legalBasis.push("入管法 §70-1-2", "入管法 §73-2");
-      issues.push(
-        "在留期限が切れています (オーバーステイ)。直ちに就労を停止し、入管に相談してください。",
-      );
+      if (args.renewal_application_accepted === true) {
+        if (compatibility === "OK") compatibility = "WARNING";
+        legalBasis.push("入管法 §20-6（特例期間）");
+        issues.push(
+          "在留期限は経過していますが、更新申請が受理済みの場合は特例期間（最大2ヶ月または処分の日まで）として適法に在留・就労継続できる場合があります。受理票・在留カード裏面の申請中記載を確認してください。",
+        );
+      } else {
+        // 期限切れ — オーバーステイ
+        compatibility = "ILLEGAL";
+        legalBasis.push("入管法 §70-1-2", "入管法 §73-2");
+        issues.push(
+          "在留期限が切れています (オーバーステイ)。直ちに就労を停止し、入管に相談してください。",
+        );
+      }
     } else if (daysUntilExpiry < 30) {
       // 30日以内の期限切れが迫っている — WARNING
       if (compatibility === "OK") compatibility = "WARNING";
@@ -97,12 +150,25 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
       );
     }
 
-    // 3. 特定技能と想定業務の整合
+    // 3. 労働者派遣形態の可否チェック (ADR-017: 農業・漁業のみ可)
+    if (args.employment_type === "dispatch") {
+      try {
+        assertDispatchAllowed(args.intended_industry);
+      } catch (err) {
+        if (err instanceof DispatchNotAllowedError) {
+          compatibility = "ILLEGAL";
+          legalBasis.push("入管法別表第1の2（特定技能）", "入管法 §73-2");
+          issues.push(err.message);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    // 4. 特定技能と想定業務の整合
     if (args.zairyu_status === "tokutei_ginou_1" || args.zairyu_status === "tokutei_ginou_2") {
-      // 技能実習の分野外就労チェック (簡易版: subcategory ヒント)
       if (args.zairyu_status_subcategory !== undefined) {
-        const hint = args.zairyu_status_subcategory.toLowerCase();
-        if (!hint.includes(args.intended_industry.replace(/_/g, " "))) {
+        if (!subcategoryMatchesIndustry(args.zairyu_status_subcategory, args.intended_industry)) {
           if (compatibility === "OK") compatibility = "WARNING";
           issues.push(
             `在留資格のサブカテゴリ「${args.zairyu_status_subcategory}」と` +
@@ -138,6 +204,14 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
       "validate_zairyu_compatibility_ok",
     );
 
+    const structured = {
+      compatibility,
+      legal_basis: legalBasis,
+      recommended_action: recommendedAction,
+      escalate_to_professional: escalate,
+      disclaimer,
+    };
+
     return withCacheMeta(
       {
         content: [
@@ -148,14 +222,14 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
               (issues.length > 0 ? `${issues.map((i) => `⚠️ ${i}`).join("\n")}\n` : "") +
               `\n推奨アクション: ${recommendedAction}\n\n${disclaimer}`,
           },
+          ...tryBuildA2uiContent(
+            "validate_zairyu_compatibility",
+            buildValidateCompatibilityA2ui,
+            structured,
+            args.language,
+          ),
         ],
-        structuredContent: {
-          compatibility,
-          legal_basis: legalBasis,
-          recommended_action: recommendedAction,
-          escalate_to_professional: escalate,
-          disclaimer,
-        },
+        structuredContent: structured,
       },
       CACHE_TIERS.C_PRIVATE_NO_STORE,
     );

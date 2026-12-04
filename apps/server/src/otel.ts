@@ -1,6 +1,6 @@
 import { context, propagation, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 
-const tracer = trace.getTracer("ssw-mcp", "1.0.0");
+const tracer = trace.getTracer("ssw-mcp", "2.2.0");
 
 interface ErrorLike {
   code: string | undefined;

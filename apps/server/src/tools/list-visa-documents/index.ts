@@ -40,9 +40,12 @@ export function registerListVisaDocumentsTool(server: McpServer): void {
       annotations: toProtocolToolAnnotations(LIST_VISA_DOCUMENTS_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "noauth" }],
         ui: {
           resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
         },
+        "com.google.antigravity/ui": { entrypoints: ["aux_pane", "global"] },
         "openai/outputTemplate": UI_RESOURCE_URI,
         "openai/toolInvocation/invoking": "必要書類を確認中…",
         "openai/toolInvocation/invoked": "チェックリストを表示しました",

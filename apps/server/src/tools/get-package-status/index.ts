@@ -4,6 +4,7 @@
  * Pendaftaran alat get_package_status
  */
 
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   GetPackageStatusInput,
@@ -12,6 +13,8 @@ import {
 } from "@ssw/shared-types";
 import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { getPackageStatusHandler } from "./handler.js";
+
+const UI_RESOURCE_URI = "ui://compass/package/1.0.0.html";
 
 export const GET_PACKAGE_STATUS_ANNOTATION: SswCompassToolAnnotation = {
   // 状態照会と署名 URL 再発行のみ。GCS/Supabase の状態を変更しないため read-only。
@@ -28,7 +31,8 @@ export const GET_PACKAGE_STATUS_ANNOTATION: SswCompassToolAnnotation = {
 };
 
 export function registerGetPackageStatusTool(server: McpServer): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "get_package_status",
     {
       title: GET_PACKAGE_STATUS_ANNOTATION.title,
@@ -39,11 +43,21 @@ export function registerGetPackageStatusTool(server: McpServer): void {
         "re-issuing a fresh signed URL when completed. Use only with the same Pro principal and idempotency_key. " +
         "Do not use to upload, mutate, or file documents. Information only — does not constitute legal advice. " +
         "Does not accept personal identifiers.",
-      inputSchema: GetPackageStatusInput,
+      inputSchema: GetPackageStatusInput.shape,
       outputSchema: GetPackageStatusOutput,
       annotations: toProtocolToolAnnotations(GET_PACKAGE_STATUS_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "oauth2", scopes: ["compass:draft"] }],
+        ui: {
+          resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
+        },
+        "openai/outputTemplate": UI_RESOURCE_URI,
+        "openai/toolInvocation/invoking": "パッケージ状態を確認中…",
+        "openai/toolInvocation/invoked": "パッケージ状態を表示しました",
+        "openai/widgetAccessible": true,
+        "openai/resultCanProduceWidget": true,
       },
     },
     getPackageStatusHandler,

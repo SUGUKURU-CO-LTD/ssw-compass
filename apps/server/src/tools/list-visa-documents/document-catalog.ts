@@ -5,6 +5,7 @@ import type {
   FormsCatalogEntryType,
   ListVisaDocumentsInput,
   ReceivingOrganizationProfileType,
+  SupportedLanguage,
 } from "@ssw/shared-types";
 import { buildFormBundle, loadFormsCatalog } from "../../forms-catalog.js";
 
@@ -258,11 +259,49 @@ const KAZOKU_DOCS: readonly DocumentEntry[] = [
   },
 ];
 
-export type DocumentLookupInput = ListVisaDocumentsInput & {
+export type DocumentLookupInput = Omit<ListVisaDocumentsInput, "language"> & {
+  language: SupportedLanguage;
+  employment_arrangement?: "direct" | "dispatch";
   procedure?: Exclude<FormProcedureType, "all">;
   receiving_organization_profile?: ReceivingOrganizationProfileType;
   applicant_profile?: ApplicantProfileType;
 };
+
+type TranslationLang = "en" | "vi" | "tl" | "id" | "th" | "my" | "km" | "mn" | "ne" | "zh";
+
+function toTranslationLang(lang: SupportedLanguage): TranslationLang | undefined {
+  if (lang === "zh-CN" || lang === "zh-TW") return "zh";
+  if (lang === "ja") return undefined;
+  if (
+    lang === "en" ||
+    lang === "vi" ||
+    lang === "tl" ||
+    lang === "id" ||
+    lang === "th" ||
+    lang === "my" ||
+    lang === "km"
+  ) {
+    return lang;
+  }
+  return undefined;
+}
+
+function resolveMultilingualUrl(
+  multilingual: Extract<FormsCatalogEntryType, { kind: "reference_form" }>["multilingual"],
+  lang: SupportedLanguage,
+): string | undefined {
+  if (multilingual === undefined) return undefined;
+  const tLang = toTranslationLang(lang);
+  if (tLang !== undefined) {
+    return (
+      multilingual.wordUrls?.[tLang] ??
+      multilingual.excelUrls?.[tLang] ??
+      multilingual.pdfUrls?.[tLang] ??
+      multilingual.sourcePage
+    );
+  }
+  return multilingual.sourcePage;
+}
 
 function catalogLabel(title: string): Record<Lang, string> {
   return { ja: title, en: `${title} (official form)`, id: `${title} (formulir resmi)` };
@@ -335,34 +374,80 @@ function relevantCatalogDocuments(
     );
 
   const applicability = new Set<string>([
+    "all_applicants",
     sswLevel === "i" ? "ssw_i" : "ssw_ii",
     ...(args.industry === undefined ? [] : [`industry:${args.industry}`]),
     ...(args.receiving_organization_profile === undefined
       ? []
       : [args.receiving_organization_profile]),
     ...(args.applicant_profile === undefined ? [] : [args.applicant_profile]),
+    ...(args.employment_arrangement === "dispatch" && args.industry === "agriculture"
+      ? ["dispatch_agriculture"]
+      : []),
+    ...(args.employment_arrangement === "dispatch" && args.industry === "fishery"
+      ? ["dispatch_fishery"]
+      : []),
   ]);
-  const references = entries
-    .filter((entry): entry is Extract<FormsCatalogEntryType, { kind: "reference_form" }> => {
+
+  const filteredRefs = entries.filter(
+    (entry): entry is Extract<FormsCatalogEntryType, { kind: "reference_form" }> => {
       if (entry.kind !== "reference_form") return false;
+      // Baseline already includes employment_contract (1-5) and support_plan (1-17)
+      if (entry.id === "ref-1-5-employment-contract") return false;
+      if (sswLevel === "i" && entry.id === "ref-1-17-support-plan") return false;
+
+      // SSW-1 vs SSW-2 separation (ignore form numbers like 第11－２号 / 第16-2号)
+      const mentionsSsw2 = /(?:^|[^\d０-９\-－第])[2２]号/.test(entry.title_ja);
+      const mentionsSsw1 = /(?:^|[^\d０-９\-－第])[1１]号/.test(entry.title_ja);
+      if (sswLevel === "i" && mentionsSsw2 && !mentionsSsw1) return false;
+      if (sswLevel === "ii" && (entry.appliesTo.includes("ssw_i") || (mentionsSsw1 && !mentionsSsw2))) {
+        return false;
+      }
+
+      // Employment arrangement filtering (direct vs dispatch)
+      if (args.employment_arrangement === "dispatch") {
+        if (entry.id.startsWith("ref-sector-agriculture-11-1-")) return false;
+      } else if (args.employment_arrangement === "direct") {
+        if (
+          entry.id.startsWith("ref-sector-agriculture-11-2-") ||
+          entry.id.startsWith("ref-sector-agriculture-11-3-") ||
+          entry.id === "ref-1-13-dispatch-working-conditions" ||
+          entry.id === "ref-1-14-agriculture-dispatch-outline"
+        ) {
+          return false;
+        }
+      }
+
       return entry.appliesTo.some((tag) => applicability.has(tag));
-    })
-    .map(
-      (entry): DocumentEntry => ({
-        id: `catalog:${entry.id}`,
-        label: catalogLabel(entry.title_ja),
-        description: entry.notes,
-        category: "conditional",
-        status: entry.id === "ref-1-29-omission-pledge" ? "omitted_due_to_category" : "required",
-        group: entry.id === "ref-1-29-omission-pledge" ? "omission" : "reference_form",
-        ministry: "出入国在留管理庁",
-        trustLevel: "primary_source",
-        sourceUrl: entry.url,
-        applicantUnderstandingRequired: entry.multilingual?.applicantUnderstandingRequired,
-        multilingualTemplateAvailable: entry.multilingual?.translationsAvailable,
-        multilingualSourceUrl: entry.multilingual?.sourcePage,
-      }),
-    );
+    },
+  );
+
+  // Dedupe PDF/Word pairs (prefer editable Word版 when both exist for the same form)
+  const docxBases = new Set(
+    filteredRefs
+      .filter((entry) => entry.id.endsWith("-docx"))
+      .map((entry) => entry.id.slice(0, -"-docx".length)),
+  );
+  const dedupedRefs = filteredRefs.filter(
+    (entry) => !(entry.id.endsWith("-pdf") && docxBases.has(entry.id.slice(0, -"-pdf".length))),
+  );
+
+  const references = dedupedRefs.map(
+    (entry): DocumentEntry => ({
+      id: `catalog:${entry.id}`,
+      label: catalogLabel(entry.title_ja),
+      description: entry.notes,
+      category: "conditional",
+      status: entry.id === "ref-1-29-omission-pledge" ? "omitted_due_to_category" : "required",
+      group: entry.id === "ref-1-29-omission-pledge" ? "omission" : "reference_form",
+      ministry: "出入国在留管理庁",
+      trustLevel: "primary_source",
+      sourceUrl: entry.url,
+      applicantUnderstandingRequired: entry.multilingual?.applicantUnderstandingRequired,
+      multilingualTemplateAvailable: entry.multilingual?.translationsAvailable,
+      multilingualSourceUrl: resolveMultilingualUrl(entry.multilingual, args.language),
+    }),
+  );
 
   const applicantProfile = entries.find(
     (entry): entry is Extract<FormsCatalogEntryType, { kind: "applicant_profile" }> =>
@@ -417,6 +502,30 @@ function applyApplicantProfile(
   });
 }
 
+function applyMultilingualBaselineUrls(
+  documents: readonly DocumentEntry[],
+  entries: readonly FormsCatalogEntryType[],
+  lang: SupportedLanguage,
+): DocumentEntry[] {
+  const byId = new Map(
+    entries
+      .filter((e): e is Extract<FormsCatalogEntryType, { kind: "reference_form" }> => e.kind === "reference_form")
+      .map((e) => [e.id, e]),
+  );
+  return documents.map((doc) => {
+    const refId =
+      doc.id === "employment_contract"
+        ? "ref-1-5-employment-contract"
+        : doc.id === "support_plan"
+          ? "ref-1-17-support-plan"
+          : undefined;
+    if (refId === undefined) return doc;
+    const refEntry = byId.get(refId);
+    const resolved = resolveMultilingualUrl(refEntry?.multilingual, lang);
+    return resolved === undefined ? doc : { ...doc, multilingualSourceUrl: resolved };
+  });
+}
+
 export async function lookupDocuments(
   args: DocumentLookupInput,
 ): Promise<readonly DocumentEntry[]> {
@@ -429,12 +538,20 @@ export async function lookupDocuments(
         entry.kind === "applicant_profile" && entry.profile === args.applicant_profile,
     );
     return [
-      ...applyApplicantProfile(baseline, applicantProfile),
+      ...applyMultilingualBaselineUrls(
+        applyApplicantProfile(baseline, applicantProfile),
+        entries,
+        args.language,
+      ),
       ...relevantCatalogDocuments(entries, args),
     ];
   }
   if (visaCategory === "tokutei_ginou_2") {
-    return [...GENERIC_SSW2, ...relevantCatalogDocuments(await loadFormsCatalog(), args)];
+    const entries = await loadFormsCatalog();
+    return [
+      ...applyMultilingualBaselineUrls(GENERIC_SSW2, entries, args.language),
+      ...relevantCatalogDocuments(entries, args),
+    ];
   }
   if (visaCategory === "ginou_jisshu") return GINOU_JISSHU_DOCS;
   if (visaCategory === "tokutei_katsudo") return BRIDGE_DOCS;

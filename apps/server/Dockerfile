@@ -27,8 +27,10 @@ COPY ui/ssw-timeline/package.json ./ui/ssw-timeline/package.json
 COPY ui/ssw-checklist/package.json ./ui/ssw-checklist/package.json
 COPY ui/ssw-validate/package.json ./ui/ssw-validate/package.json
 COPY ui/ssw-law-updates/package.json ./ui/ssw-law-updates/package.json
+COPY ui/ssw-package/package.json ./ui/ssw-package/package.json
+COPY ui/ssw-approval/package.json ./ui/ssw-approval/package.json
 
-# Install everything needed for server + 6 UI builds.
+# Install everything needed for server + 8 UI builds.
 # `...` includes transitive workspace deps (shared-types, ui-bridge).
 RUN pnpm install --frozen-lockfile \
   --filter=@ssw/server... \
@@ -37,7 +39,9 @@ RUN pnpm install --frozen-lockfile \
   --filter=@ssw/ui-ssw-timeline... \
   --filter=@ssw/ui-ssw-checklist... \
   --filter=@ssw/ui-ssw-validate... \
-  --filter=@ssw/ui-ssw-law-updates...
+  --filter=@ssw/ui-ssw-law-updates... \
+  --filter=@ssw/ui-ssw-package... \
+  --filter=@ssw/ui-ssw-approval...
 
 COPY packages/shared-types ./packages/shared-types
 COPY packages/ui-bridge ./packages/ui-bridge
@@ -50,7 +54,7 @@ COPY ui ./ui
 # CSP postbuild hook runs scripts/compute-csp-hashes.mjs per UI.
 COPY scripts ./scripts
 
-# Build server + 6 UIs (fan-out + fan-in via turbo's graph). UIs
+# Build server + 8 UIs (fan-out + fan-in via turbo's graph). UIs
 # depend on @ssw/shared-types and @ssw/ui-bridge, which turbo picks
 # up via `build.dependsOn: ["^build"]`. Each UI's postbuild hook
 # rewrites dist/mcp-app.html CSP to the hash-based Report-Only form
@@ -62,7 +66,9 @@ RUN pnpm exec turbo run build \
   --filter=@ssw/ui-ssw-timeline \
   --filter=@ssw/ui-ssw-checklist \
   --filter=@ssw/ui-ssw-validate \
-  --filter=@ssw/ui-ssw-law-updates
+  --filter=@ssw/ui-ssw-law-updates \
+  --filter=@ssw/ui-ssw-package \
+  --filter=@ssw/ui-ssw-approval
 
 # Guard against accidentally shipping an old server dist through pnpm deploy.
 # The production MCP transport must be stateless for Cloud Run multi-instance
@@ -94,7 +100,7 @@ COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/dist ./dist
 COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/assets ./assets
 COPY --from=builder --chown=nonroot:nonroot /workspace/data ./data
 # Ship the hardened single-file UI bundles so the server can serve
-# ui://ssw-<name>/mcp-app.html resources at runtime. UI_DIST_ROOT is
+# ui://compass/<name>/1.0.0.html resources at runtime. UI_DIST_ROOT is
 # read by [apps/server/src/ui-assets.ts](apps/server/src/ui-assets.ts).
 COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-search/dist ./ui/ssw-search/dist
 COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-classify/dist ./ui/ssw-classify/dist
@@ -102,6 +108,8 @@ COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-timeline/dist ./ui
 COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-checklist/dist ./ui/ssw-checklist/dist
 COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-validate/dist ./ui/ssw-validate/dist
 COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-law-updates/dist ./ui/ssw-law-updates/dist
+COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-package/dist ./ui/ssw-package/dist
+COPY --from=builder --chown=nonroot:nonroot /workspace/ui/ssw-approval/dist ./ui/ssw-approval/dist
 
 USER nonroot
 EXPOSE 8080

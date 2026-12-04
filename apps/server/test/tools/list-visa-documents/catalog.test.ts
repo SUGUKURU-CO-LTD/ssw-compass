@@ -1,6 +1,7 @@
-import type { ListVisaDocumentsInput } from "@ssw/shared-types";
+import { ListVisaDocumentsInputV4, type ListVisaDocumentsInput } from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
 import { lookupDocuments } from "../../../src/tools/list-visa-documents/document-catalog.js";
+import { listVisaDocumentsHandler } from "../../../src/tools/list-visa-documents/handler.js";
 
 function mk(overrides: Partial<ListVisaDocumentsInput>): ListVisaDocumentsInput {
   return {
@@ -98,5 +99,73 @@ describe("lookupDocuments — catalog", () => {
   it("other returns an empty array (handler will emit a general-information message)", async () => {
     const docs = await lookupDocuments(mk({ visaCategory: "other" }));
     expect(docs.length).toBe(0);
+  });
+
+  it("surfaces all_applicants forms, deduplicates PDF/Word pairs, and separates SSW-1 vs SSW-2", async () => {
+    const ssw1Docs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "construction",
+      language: "en",
+    });
+    const ssw1Ids = ssw1Docs.map((d) => d.id);
+    expect(ssw1Ids).toContain("catalog:ref-1-3-medical-certificate");
+    expect(ssw1Ids).toContain("catalog:ref-1-6-employment-conditions");
+    // Word版 preferred over duplicate PDF版
+    expect(ssw1Ids).toContain("catalog:ref-sector-construction-6-1-docx");
+    expect(ssw1Ids).not.toContain("catalog:ref-sector-construction-6-1-pdf");
+    // SSW-2 forms excluded from SSW-1
+    expect(ssw1Ids).not.toContain("catalog:ref-sector-construction-6-2-docx");
+    expect(ssw1Ids).not.toContain("catalog:ref-sector-construction-6-3-docx");
+    // Multilingual URL resolved for language: "en"
+    const contract = ssw1Docs.find((d) => d.id === "employment_contract");
+    expect(contract?.multilingualSourceUrl).toBe("https://www.moj.go.jp/isa/content/001339716.docx");
+
+    const ssw2Docs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_2",
+      industry: "construction",
+      language: "ja",
+    });
+    const ssw2Ids = ssw2Docs.map((d) => d.id);
+    expect(ssw2Ids).toContain("catalog:ref-sector-construction-6-2-docx");
+    expect(ssw2Ids).toContain("catalog:ref-sector-construction-6-3-docx");
+    expect(ssw2Ids).not.toContain("support_plan");
+    expect(ssw2Ids).not.toContain("catalog:ref-1-17-support-plan");
+  });
+
+  it("surfaces dispatch forms (1-13, 1-14, 11-2, 11-3) for agriculture dispatch and 1-13 for fishery dispatch", async () => {
+    const agriDispatch = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "agriculture",
+      employment_arrangement: "dispatch",
+      language: "ja",
+    });
+    const agriIds = agriDispatch.map((d) => d.id);
+    expect(agriIds).toContain("catalog:ref-1-13-dispatch-working-conditions");
+    expect(agriIds).toContain("catalog:ref-1-14-agriculture-dispatch-outline");
+    expect(agriIds).toContain("catalog:ref-sector-agriculture-11-2-docx");
+    expect(agriIds).toContain("catalog:ref-sector-agriculture-11-3-docx");
+    expect(agriIds).not.toContain("catalog:ref-sector-agriculture-11-1-docx");
+
+    const fisheryDispatch = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "fishery",
+      employment_arrangement: "dispatch",
+      language: "ja",
+    });
+    expect(fisheryDispatch.map((d) => d.id)).toContain(
+      "catalog:ref-1-13-dispatch-working-conditions",
+    );
+  });
+
+  it("defaults visaCategory to tokutei_ginou_1 for {} and attaches A2UI content[1]", async () => {
+    const parsed = ListVisaDocumentsInputV4.parse({});
+    expect(parsed.visaCategory).toBe("tokutei_ginou_1");
+    const result = await listVisaDocumentsHandler({});
+    expect(result.isError).toBeFalsy();
+    expect(result.content[1]).toMatchObject({
+      type: "resource",
+      resource: { mimeType: "application/a2ui+json" },
+      annotations: { audience: ["user"] },
+    });
   });
 });

@@ -70,26 +70,59 @@ describe("GET /docs (public documentation page)", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
     const html = await res.text();
     expect(html).toContain("mcp.ssw-compass.jp/mcp");
+    expect(html).toContain("agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass");
+    expect(html).toContain("info@sugu-kuru.co.jp");
     expect(html).toContain("classify_procedure");
     expect(html).toContain("/privacy");
     expect(html).toContain("/terms");
   });
 });
 
-describe("GET /terms (draft Terms of Service)", () => {
-  it("returns 200 plain text covering information-only / no-warranty / governing law", async () => {
+describe("GET /terms (finalized Terms of Service)", () => {
+  it("returns 200 plain text covering information-only / no-warranty / governing law without draft markers", async () => {
     const res = await fetch(`${baseUrl}/terms`);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/plain");
     const text = await res.text();
-    expect(text).toContain("DRAFT");
+    expect(text).not.toContain("DRAFT");
+    expect(text).not.toContain("ドラフト");
+    expect(text).not.toContain("行政書士レビュー要");
+    expect(text).not.toContain("Pending gyoseishoshi review");
     expect(text).toContain("Governing Law");
-    expect(text).toContain("Sugukuru Inc.");
+    expect(text).toContain("SUGUKURU CO., LTD.");
+    expect(text).toContain("info@sugu-kuru.co.jp");
+    expect(text).toContain("2026-12-04");
   });
 
-  it("matches the Server Card termsOfService URL", () => {
+  it("supports Accept: text/html with strict CSP", async () => {
+    const res = await fetch(`${baseUrl}/terms`, { headers: { Accept: "text/html" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+    const html = await res.text();
+    expect(html).toContain("SUGUKURU CO., LTD.");
+  });
+
+  it("matches the Server Card termsOfService URL and SEP-2127 metadata", () => {
     const card = buildServerCard();
     expect(card.termsOfService).toBe("https://mcp.ssw-compass.jp/terms");
+    expect(card.title).toBe("SSW Compass");
+    expect(card.repository).toEqual({
+      url: "https://github.com/SUGUKURU-CO-LTD/ssw-compass",
+      source: "github",
+    });
+    expect(card.remotes).toEqual([
+      {
+        type: "streamable-http",
+        url: "https://mcp.ssw-compass.jp/mcp",
+        supportedProtocolVersions: ["2025-11-25", "2026-07-28"],
+      },
+    ]);
+    expect(card.maintainer).toEqual({
+      name: "SUGUKURU CO., LTD.",
+      email: "info@sugu-kuru.co.jp",
+      location: "Kagoshima, Japan",
+    });
     expect(card.tools).toEqual([
       "search_visa",
       "classify_procedure",
@@ -102,14 +135,14 @@ describe("GET /terms (draft Terms of Service)", () => {
 });
 
 describe("GET /.well-known/openapi.json", () => {
-  it("documents every public reviewer route", async () => {
+  it("documents every public reviewer route at version 2.2.0", async () => {
     const res = await fetch(`${baseUrl}/.well-known/openapi.json`);
     expect(res.status).toBe(200);
     const document = (await res.json()) as {
       info: { version: string };
       paths: Record<string, unknown>;
     };
-    expect(document.info.version).toBe("2.1.0");
+    expect(document.info.version).toBe("2.2.0");
     expect(Object.keys(document.paths)).toEqual(
       expect.arrayContaining([
         "/health",
@@ -120,5 +153,51 @@ describe("GET /.well-known/openapi.json", () => {
         "/docs",
       ]),
     );
+  });
+});
+
+describe("discovery CORS, ai-catalog.json, and openai-apps-challenge", () => {
+  it("sets public CORS headers on /health and /.well-known/mcp.json", async () => {
+    for (const path of ["/health", "/.well-known/mcp.json", "/.well-known/ai-catalog.json"]) {
+      const getRes = await fetch(`${baseUrl}${path}`);
+      expect(getRes.status, path).toBe(200);
+      expect(getRes.headers.get("access-control-allow-origin"), path).toBe("*");
+
+      const optRes = await fetch(`${baseUrl}${path}`, { method: "OPTIONS" });
+      expect(optRes.status, `OPTIONS ${path}`).toBe(204);
+      expect(optRes.headers.get("access-control-allow-origin"), `OPTIONS ${path}`).toBe("*");
+      expect(optRes.headers.get("access-control-allow-methods"), `OPTIONS ${path}`).toContain(
+        "GET, HEAD, OPTIONS",
+      );
+    }
+  });
+
+  it("serves /.well-known/ai-catalog.json pointing to the server card", async () => {
+    const res = await fetch(`${baseUrl}/.well-known/ai-catalog.json`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { entries: Array<{ url: string; type: string }> };
+    expect(body.entries[0]?.type).toBe("application/mcp-server-card+json");
+    expect(body.entries[0]?.url).toBe("https://mcp.ssw-compass.jp/.well-known/mcp.json");
+  });
+
+  it("serves /.well-known/openai-apps-challenge 404 when unset and 200 trimmed token when set", async () => {
+    const prev = process.env["OPENAI_APPS_CHALLENGE_TOKEN"];
+    delete process.env["OPENAI_APPS_CHALLENGE_TOKEN"];
+    try {
+      const missingRes = await fetch(`${baseUrl}/.well-known/openai-apps-challenge`);
+      expect(missingRes.status).toBe(404);
+
+      process.env["OPENAI_APPS_CHALLENGE_TOKEN"] = "  challenge-token-123  \n";
+      const okRes = await fetch(`${baseUrl}/.well-known/openai-apps-challenge`);
+      expect(okRes.status).toBe(200);
+      expect(okRes.headers.get("content-type")).toContain("text/plain");
+      expect(await okRes.text()).toBe("challenge-token-123");
+    } finally {
+      if (prev === undefined) {
+        delete process.env["OPENAI_APPS_CHALLENGE_TOKEN"];
+      } else {
+        process.env["OPENAI_APPS_CHALLENGE_TOKEN"] = prev;
+      }
+    }
   });
 });

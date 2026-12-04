@@ -1,32 +1,32 @@
 /**
- * 利用規約ドラフト本文 (3言語: 日本語 / English / Bahasa Indonesia)。
- * Terms of Service draft body (trilingual: Japanese / English / Bahasa Indonesia).
- * Isi draf Ketentuan Layanan (tiga bahasa: Jepang / Inggris / Indonesia).
+ * 利用規約本文 (3言語: 日本語 / English / Bahasa Indonesia)。
+ * Terms of Service body (trilingual: Japanese / English / Bahasa Indonesia).
+ * Isi Ketentuan Layanan (tiga bahasa: Jepang / Inggris / Indonesia).
  *
- * ステータス: ドラフト。免責境界 (AGENTS.md §4 / DISCLAIMER_BY_LANG) に関わるため、
- * 本文の確定は壁・行政書士の人間レビューを必須とする。既存の DISCLAIMER_BY_LANG
+ * 免責境界 (AGENTS.md §4 / DISCLAIMER_BY_LANG) を遵守し、既存の DISCLAIMER_BY_LANG
  * は削除・弱体化しない (src/disclaimers.ts の正本は不変)。
- * Status: DRAFT. Touches the disclaimer boundary (AGENTS.md §4 /
- * DISCLAIMER_BY_LANG), so finalizing this text requires human (owner +
- * gyoseishoshi) review before it is treated as binding. This file does not
- * remove or weaken the canonical DISCLAIMER_BY_LANG in src/disclaimers.ts.
- * Status: DRAFT. Menyentuh batas penafian (AGENTS.md §4), sehingga finalisasi
- * teks ini memerlukan tinjauan manusia (pemilik + gyoseishoshi) sebelum
- * dianggap mengikat.
+ * Respects the disclaimer boundary (AGENTS.md §4 / DISCLAIMER_BY_LANG) and does
+ * not remove or weaken the canonical DISCLAIMER_BY_LANG in src/disclaimers.ts.
  */
 
 /** 最終更新日 / Last updated / Terakhir diperbarui (ISO 8601). */
-export const TERMS_OF_SERVICE_LAST_UPDATED = "2026-07-22";
+export const TERMS_OF_SERVICE_LAST_UPDATED = "2026-12-04";
 
 /** 問い合わせ先 / Contact / Kontak. */
-export const TERMS_OF_SERVICE_CONTACT = "a_kabe@sugu-kuru.co.jp";
+export const TERMS_OF_SERVICE_CONTACT = "info@sugu-kuru.co.jp";
 
-const JA = `SSW Compass 利用規約（ドラフト）
+/** 運営事業者 / Service operator. */
+export const TERMS_OF_SERVICE_OPERATOR = "スグクル株式会社 (SUGUKURU CO., LTD.)";
+
+/** 所在地 / Address. */
+export const TERMS_OF_SERVICE_ADDRESS =
+  "〒899-4332 鹿児島県霧島市国分中央１丁目２−３２ ポーラビル３階";
+
+const JA = `SSW Compass 利用規約
 ================================================
 
-【本文はドラフトです。法務・行政書士レビュー完了前は参考情報としてのみご利用ください。】
-
-事業者: スグクル株式会社 (Sugukuru Inc.)
+事業者: ${TERMS_OF_SERVICE_OPERATOR}
+所在地: ${TERMS_OF_SERVICE_ADDRESS}
 問い合わせ: ${TERMS_OF_SERVICE_CONTACT}
 最終更新日: ${TERMS_OF_SERVICE_LAST_UPDATED}
 
@@ -43,7 +43,7 @@ const JA = `SSW Compass 利用規約（ドラフト）
 3. 保証の否認
    本サービスは「現状有姿」で提供されます。情報の正確性・完全性・最新性について、
    明示または黙示を問わずいかなる保証も行いません。一次情報源の改正が本サービスの
-   反映に先行する場合があります。【行政書士レビュー要: 保証否認の記載範囲】
+   反映に先行する場合があります。
 
 4. 禁止事項
    - 個人情報（氏名・在留カード番号・パスポート番号・マイナンバー・完全な生年月日）の入力
@@ -52,7 +52,7 @@ const JA = `SSW Compass 利用規約（ドラフト）
 
 5. 責任の制限
    法令上許容される最大限の範囲で、本サービスの利用または利用不能により生じた損害について、
-   スグクル株式会社は責任を負いません。【行政書士レビュー要: 責任制限の記載範囲】
+   ${TERMS_OF_SERVICE_OPERATOR}は、当社の故意または重大な過失による場合を除き責任を負いません。
 
 6. Pro（有料）ワークフローの取扱い
    Pro tier の書類パッケージ生成・行政書士承認記録は、OAuth 認証と Human-in-the-Loop
@@ -71,12 +71,11 @@ const JA = `SSW Compass 利用規約（ドラフト）
 
 関連: プライバシーポリシー（/privacy）、免責事項は各ツールの応答に含まれます。`;
 
-const EN = `SSW Compass Terms of Service (Draft)
+const EN = `SSW Compass Terms of Service
 ================================================
 
-[THIS TEXT IS A DRAFT. Treat as informational only until legal / gyoseishoshi review is complete.]
-
-Operator: Sugukuru Inc. (スグクル株式会社)
+Operator: ${TERMS_OF_SERVICE_OPERATOR}
+Address: ${TERMS_OF_SERVICE_ADDRESS}
 Contact: ${TERMS_OF_SERVICE_CONTACT}
 Last Updated: ${TERMS_OF_SERVICE_LAST_UPDATED}
 
@@ -98,7 +97,6 @@ Last Updated: ${TERMS_OF_SERVICE_LAST_UPDATED}
    The Service is provided "as is." We make no warranty, express or implied,
    as to the accuracy, completeness, or currency of any information. Primary
    source amendments may precede their reflection in the Service.
-   [Pending gyoseishoshi review: scope of warranty disclaimer language]
 
 4. Prohibited Uses
    - Submitting personal identifiers (names, residence card numbers, passport
@@ -109,9 +107,9 @@ Last Updated: ${TERMS_OF_SERVICE_LAST_UPDATED}
      misuse
 
 5. Limitation of Liability
-   To the maximum extent permitted by law, Sugukuru Inc. is not liable for
-   damages arising from use of or inability to use the Service.
-   [Pending gyoseishoshi review: scope of liability limitation language]
+   To the maximum extent permitted by law, ${TERMS_OF_SERVICE_OPERATOR} is not liable for
+   damages arising from use of or inability to use the Service, except in cases of
+   willful misconduct or gross negligence.
 
 6. Pro (Paid) Workflows
    Pro-tier document package generation and gyoseishoshi approval recording
@@ -133,12 +131,11 @@ Last Updated: ${TERMS_OF_SERVICE_LAST_UPDATED}
 
 Related: Privacy Policy (/privacy). Disclaimers are included in every tool response.`;
 
-const ID = `Ketentuan Layanan SSW Compass (Draf)
+const ID = `Ketentuan Layanan SSW Compass
 ================================================
 
-[TEKS INI ADALAH DRAF. Anggap hanya sebagai informasi sampai tinjauan hukum / gyoseishoshi selesai.]
-
-Pengelola: Sugukuru Inc. (スグクル株式会社)
+Pengelola: ${TERMS_OF_SERVICE_OPERATOR}
+Alamat: ${TERMS_OF_SERVICE_ADDRESS}
 Kontak: ${TERMS_OF_SERVICE_CONTACT}
 Terakhir Diperbarui: ${TERMS_OF_SERVICE_LAST_UPDATED}
 
@@ -160,7 +157,6 @@ Terakhir Diperbarui: ${TERMS_OF_SERVICE_LAST_UPDATED}
    tersurat maupun tersirat, atas keakuratan, kelengkapan, atau kemutakhiran
    informasi apa pun. Perubahan sumber resmi dapat terjadi sebelum tercermin
    dalam Layanan.
-   [Menunggu tinjauan gyoseishoshi: lingkup bahasa penafian garansi]
 
 4. Penggunaan yang Dilarang
    - Mengirimkan identitas pribadi (nama, nomor kartu izin tinggal, nomor
@@ -171,10 +167,9 @@ Terakhir Diperbarui: ${TERMS_OF_SERVICE_LAST_UPDATED}
      penyalahgunaannya
 
 5. Batasan Tanggung Jawab
-   Sejauh diizinkan oleh hukum, Sugukuru Inc. tidak bertanggung jawab atas
+   Sejauh diizinkan oleh hukum, ${TERMS_OF_SERVICE_OPERATOR} tidak bertanggung jawab atas
    kerugian yang timbul dari penggunaan atau ketidakmampuan menggunakan
-   Layanan.
-   [Menunggu tinjauan gyoseishoshi: lingkup bahasa batasan tanggung jawab]
+   Layanan, kecuali dalam kasus kesengajaan atau kelalaian berat.
 
 6. Alur Kerja Pro (Berbayar)
    Pembuatan paket dokumen tingkat Pro dan pencatatan persetujuan gyoseishoshi
@@ -197,9 +192,9 @@ Terakhir Diperbarui: ${TERMS_OF_SERVICE_LAST_UPDATED}
 Terkait: Kebijakan Privasi (/privacy). Penafian disertakan dalam setiap respons alat.`;
 
 /**
- * /terms で配信するドラフト全文 (3言語連結)。
- * Full draft text served at /terms (trilingual).
- * Teks draf lengkap yang disajikan di /terms (tiga bahasa).
+ * /terms で配信する全文 (3言語連結)。
+ * Full text served at /terms (trilingual).
+ * Teks lengkap yang disajikan di /terms (tiga bahasa).
  */
 export const TERMS_OF_SERVICE_TEXT = [JA, EN, ID].join(
   "\n\n------------------------------------------------\n\n",

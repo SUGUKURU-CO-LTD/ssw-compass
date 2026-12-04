@@ -161,8 +161,30 @@ describe("response minimization — Pro success path keeps functional IDs, drops
     // 機能契約 ID (ポーリング/再開) は保持されること。
     expect(typeof structured?.["task_id"]).toBe("string");
     expect(structured?.["task_id"]).toMatch(/^task_[A-Za-z0-9_-]{22}$/);
+    expect(result.content[1]).toMatchObject({
+      type: "resource",
+      resource: { mimeType: "application/a2ui+json" },
+      annotations: { audience: ["user"] },
+    });
+    expect(result.content[2]).toMatchObject({ type: "resource_link" });
     // 非機能的内部 ID は漏れないこと。
     assertNoInternalIds(result);
+  });
+
+  it("prepare_document_package & get_package_status: anonymous HITL denial returns isError with UpgradeNotice and leaks no internal IDs", async () => {
+    const prepDenial = await prepareDocumentPackageHandler(PREPARE_INPUT);
+    expect(prepDenial.isError).toBe(true);
+    expect((prepDenial.content[0] as { text: string }).text).toContain(
+      "https://mcp.ssw-compass.jp/pro",
+    );
+    assertNoInternalIds(prepDenial);
+
+    const statusDenial = await getPackageStatusHandler({
+      idempotency_key: "idem-response-min-1",
+      language: "ja",
+    });
+    expect(statusDenial.isError).toBe(true);
+    assertNoInternalIds(statusDenial);
   });
 });
 

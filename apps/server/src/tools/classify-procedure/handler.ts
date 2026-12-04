@@ -5,6 +5,7 @@ import {
   toUILanguage,
 } from "@ssw/shared-types";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
+import { buildClassifyProcedureA2ui } from "../../a2ui/index.js";
 import { buildFormBundle } from "../../forms-catalog.js";
 import { routeForIndustry } from "../../industry-routing.js";
 import { logger } from "../../logger.js";
@@ -12,6 +13,7 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { sanitizeRetrievedSnippet } from "../../safety/output-sanitizer.js";
 import { vertexSearch } from "../../vertex.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import {
@@ -166,6 +168,12 @@ export const classifyProcedureHandler = instrumentTool(
               "\n\n" +
               payload.disclaimer,
           },
+          ...tryBuildA2uiContent(
+            "classify_procedure",
+            buildClassifyProcedureA2ui,
+            payload,
+            args.language,
+          ),
         ],
         structuredContent: payload,
       },

@@ -99,6 +99,39 @@ describe("JwtTokenVerifier.verify", () => {
     expect(ctx).toBeNull();
   });
 
+  it("missing or non-numeric exp → null", async () => {
+    const missingExp = makeJwt({
+      sub: "user-1",
+      tier: "pro",
+      gyoseishoshi_verified: true,
+      auth_source: "jwt",
+      iat: nowSeconds(),
+    });
+    expect(await verifier.verify(missingExp)).toBeNull();
+
+    const stringExp = makeJwt({
+      sub: "user-1",
+      tier: "pro",
+      gyoseishoshi_verified: true,
+      auth_source: "jwt",
+      iat: nowSeconds(),
+      exp: "9999999999",
+    });
+    expect(await verifier.verify(stringExp)).toBeNull();
+  });
+
+  it("missing or empty sub → null", async () => {
+    const emptySub = makeJwt({
+      sub: "   ",
+      tier: "pro",
+      gyoseishoshi_verified: true,
+      auth_source: "jwt",
+      iat: nowSeconds(),
+      exp: futureExp(),
+    });
+    expect(await verifier.verify(emptySub)).toBeNull();
+  });
+
   it("wrong signature → null", async () => {
     const token = makeJwt(
       {

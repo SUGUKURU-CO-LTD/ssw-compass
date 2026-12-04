@@ -4,12 +4,15 @@
  */
 
 import {
+  type AuthContextType,
   FREE_TIER_CASES_LIMIT,
   GetDeadlineTimelineInputV4,
   PRO_TIER_CASES_LIMIT,
   TierLimitError,
 } from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
+import { runWithAuthContext } from "../../../src/auth/auth-store.js";
+import { getDeadlineTimelineHandler } from "../../../src/tools/get-deadline-timeline/handler.js";
 
 const BASE_ARGS = {
   visaCategory: "tokutei_ginou_1" as const,
@@ -32,6 +35,14 @@ describe("GetDeadlineTimelineInputV4 — schema", () => {
     if (parsed.success) {
       expect(parsed.data.alert_thresholds_days).toEqual([14, 30, 60, 90]); // defaults
       expect(parsed.data.visualization).toBe("gantt_svg");
+    }
+  });
+
+  it("defaults visaCategory to tokutei_ginou_1 for empty {} entrypoint calls", () => {
+    const parsed = GetDeadlineTimelineInputV4.safeParse({});
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.visaCategory).toBe("tokutei_ginou_1");
     }
   });
 
@@ -88,5 +99,37 @@ describe("TierLimitError", () => {
       }
     };
     expect(maybeThrow).not.toThrow();
+  });
+});
+
+describe("getDeadlineTimelineHandler — auth context, computed_cases, A2UI", () => {
+  it("allows 4 cases for Pro authContext via AsyncLocalStorage and returns computed_cases + A2UI", async () => {
+    const proAuth: AuthContextType = {
+      user_id: "pro-timeline-user",
+      tier: "pro",
+      gyoseishoshi_verified: true,
+      auth_source: "jwt",
+      issued_at: 1000,
+    };
+    const result = await runWithAuthContext(proAuth, () =>
+      getDeadlineTimelineHandler({ cases: makeCases(4), language: "en" }),
+    );
+    expect(result.isError).toBeFalsy();
+    const sc = result.structuredContent as {
+      computed_cases?: Array<{ case_id: string }>;
+      deadlines: Array<{ description: string }>;
+    };
+    expect(sc.computed_cases).toHaveLength(4);
+    expect(sc.deadlines[0]?.description).toContain("Immigration Services Agency");
+    expect(result.content[1]).toMatchObject({
+      type: "resource",
+      resource: { mimeType: "application/a2ui+json" },
+      annotations: { audience: ["user"] },
+    });
+  });
+
+  it("rejects 4 cases for anonymous Free tier via TierLimitError", async () => {
+    const result = await getDeadlineTimelineHandler({ cases: makeCases(4) });
+    expect(result.isError).toBe(true);
   });
 });

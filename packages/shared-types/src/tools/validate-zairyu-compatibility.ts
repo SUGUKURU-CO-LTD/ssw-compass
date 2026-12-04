@@ -33,6 +33,10 @@ export const ValidateZairyuCompatibilityInput = z
     intended_task: z.string().min(1).max(200),
     /** 在留期限 (YYYY-MM-DD) */
     expiry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    /** 雇用形態 (直接雇用 / 労働者派遣) */
+    employment_type: z.enum(["direct", "dispatch"]).optional(),
+    /** 在留期間更新許可申請が受理済みで特例期間 (§20-6) に該当するか */
+    renewal_application_accepted: z.boolean().optional(),
     /** 出力言語 */
     language: z.enum(SUPPORTED_LANGUAGES).default("ja"),
   })

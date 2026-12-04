@@ -30,28 +30,30 @@ import {
   PREPARE_DOCUMENT_PACKAGE_ANNOTATION,
   registerPrepareDocumentPackageTool,
 } from "./tools/prepare-document-package/index.js";
+import { registerPrepareDocumentPackageUiResource } from "./tools/prepare-document-package/ui.js";
 import { registerSearchVisaTool, SEARCH_VISA_ANNOTATION } from "./tools/search-visa/index.js";
 import { registerSearchVisaUiResource } from "./tools/search-visa/ui.js";
 import {
   registerSubmitGyoseishoshiApprovalTool,
   SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION,
 } from "./tools/submit-gyoseishoshi-approval/index.js";
+import { registerSubmitGyoseishoshiApprovalUiResource } from "./tools/submit-gyoseishoshi-approval/ui.js";
 import {
   registerValidateZairyuCompatibilityTool,
   VALIDATE_ZAIRYU_COMPATIBILITY_ANNOTATION,
 } from "./tools/validate-zairyu-compatibility/index.js";
 import { registerValidateZairyuCompatibilityUiResource } from "./tools/validate-zairyu-compatibility/ui.js";
 
-// T10 ③: serverInfo.version を Server Card の `version` (2.1.0) に統一する。
+// T10 ③: serverInfo.version を Server Card の `version` (2.2.0) に統一する。
 // クライアントによっては initialize の serverInfo.version と Server Card version の
-// 不一致を検証エラー扱いにするため、製品現行版 2.1.0 に揃える
+// 不一致を検証エラー扱いにするため、製品現行版 2.2.0 に揃える
 // (apps/server/package.json と server/discover の serverInfo も同値)。
 // openapi.json の info.version (4.0.0) は OpenAPI ドキュメント版として別管理 (役割が異なる)。
-// T10 ③: unify serverInfo.version with the Server Card `version` (2.1.0).
-// T10 ③: samakan serverInfo.version dengan `version` Server Card (2.1.0).
+// T10 ③: unify serverInfo.version with the Server Card `version` (2.2.0).
+// T10 ③: samakan serverInfo.version dengan `version` Server Card (2.2.0).
 const SERVER_INFO = {
   name: "ssw-mcp",
-  version: "2.1.0",
+  version: "2.2.0",
 } as const;
 
 export interface CreateMcpServerOptions {
@@ -81,7 +83,9 @@ export function createMcpServer(options: CreateMcpServerOptions = {}): McpServer
   registerListLawUpdatesUiResource(server);
   if (options.includeProTools === true) {
     registerSubmitGyoseishoshiApprovalTool(server);
+    registerSubmitGyoseishoshiApprovalUiResource(server);
     registerPrepareDocumentPackageTool(server);
+    registerPrepareDocumentPackageUiResource(server);
     registerGetPackageStatusTool(server);
   }
   registerWorkflowPrompts(server);

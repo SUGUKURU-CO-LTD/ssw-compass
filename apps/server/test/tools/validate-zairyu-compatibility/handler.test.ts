@@ -90,7 +90,7 @@ describe("validate_zairyu_compatibility", () => {
     expect(sc.disclaimer).toContain("moj.go.jp/isa");
   });
 
-  it("response content text includes compatibility result", async () => {
+  it("response content text includes compatibility result and A2UI EmbeddedResource", async () => {
     const result = await validateZairyuCompatibilityHandler({
       zairyu_status: "tokutei_ginou_1",
       intended_industry: "agriculture",
@@ -98,5 +98,67 @@ describe("validate_zairyu_compatibility", () => {
       expiry_date: FUTURE,
     });
     expect((result.content[0] as { text: string }).text).toContain("OK");
+    expect(result.content[1]).toMatchObject({
+      type: "resource",
+      resource: { mimeType: "application/a2ui+json" },
+      annotations: { audience: ["user"] },
+    });
+  });
+
+  it("matches Japanese subcategory hints like 農業/耕種 without false-positive warning", async () => {
+    const result = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      zairyu_status_subcategory: "農業/耕種",
+      intended_industry: "agriculture",
+      intended_task: "野菜の栽培",
+      expiry_date: FUTURE,
+    });
+    const sc = result.structuredContent as { compatibility: string };
+    expect(sc.compatibility).toBe("OK");
+  });
+
+  it("treats past expiry_date with renewal_application_accepted=true as WARNING (特例期間 §20-6)", async () => {
+    const result = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "agriculture",
+      intended_task: "農業",
+      expiry_date: PAST,
+      renewal_application_accepted: true,
+    });
+    const sc = result.structuredContent as {
+      compatibility: string;
+      legal_basis: string[];
+      escalate_to_professional: boolean;
+    };
+    expect(sc.compatibility).toBe("WARNING");
+    expect(sc.escalate_to_professional).toBe(true);
+    expect(sc.legal_basis).toContain("入管法 §20-6（特例期間）");
+  });
+
+  it("flags dispatch employment in non-agriculture/fishery industries as ILLEGAL", async () => {
+    const okDispatch = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "agriculture",
+      intended_task: "農作業",
+      expiry_date: FUTURE,
+      employment_type: "dispatch",
+    });
+    expect((okDispatch.structuredContent as { compatibility: string }).compatibility).toBe("OK");
+
+    const badDispatch = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "construction",
+      intended_task: "建設作業",
+      expiry_date: FUTURE,
+      employment_type: "dispatch",
+    });
+    const sc = badDispatch.structuredContent as {
+      compatibility: string;
+      legal_basis: string[];
+      escalate_to_professional: boolean;
+    };
+    expect(sc.compatibility).toBe("ILLEGAL");
+    expect(sc.escalate_to_professional).toBe(true);
+    expect(sc.legal_basis).toContain("入管法 §73-2");
   });
 });

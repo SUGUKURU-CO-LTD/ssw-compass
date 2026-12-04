@@ -64,6 +64,18 @@ describe("submit_gyoseishoshi_approval — outer wrapper error conversion", () =
     expect(text).toContain("Pro 以上の行政書士アカウント");
     expect(text).toContain(DISCLAIMER_BY_LANG.ja);
   });
+
+  it("handles esign approval_method gracefully as ToolErrorResult with disclaimer", async () => {
+    const result = await _submitGyoseishoshiApprovalInner(
+      { ...BASE_INPUT, approval_method: "esign" as const },
+      PRO_GYO,
+    );
+    expect(result.isError).toBe(true);
+    const block = result.content[0];
+    const text = block !== undefined && block.type === "text" ? block.text : "";
+    expect(text).toContain("esign");
+    expect(text).toContain(DISCLAIMER_BY_LANG.ja);
+  });
 });
 
 describe("submit_gyoseishoshi_approval — audit event written BEFORE return", () => {

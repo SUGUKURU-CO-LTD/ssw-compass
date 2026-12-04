@@ -12,12 +12,15 @@ import {
   GetPackageStatusOutput,
   type SupportedLanguage,
 } from "@ssw/shared-types";
+import { buildDocumentPackageA2ui } from "../../a2ui/index.js";
+import { emitAuditEvent, sha256Hex } from "../../audit/writer.js";
 import { getRequestAuthContext } from "../../auth/auth-store.js";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { lookupPackageStatus } from "../prepare-document-package/service.js";
 import { toToolErrorResult } from "../tool-error.js";
@@ -54,12 +57,26 @@ export const getPackageStatusHandler = instrumentTool(
     }
 
     const authContext = getRequestAuthContext();
-    assertHitlGate(authContext, "get_package_status", "L2");
 
     try {
+      assertHitlGate(authContext, "get_package_status", "L2");
       const lookup = await lookupPackageStatus({
         authSubject: authContext.user_id,
         idempotencyKey: args.idempotency_key,
+      });
+      emitAuditEvent({
+        timestamp: new Date().toISOString(),
+        actor: {
+          user_id_hash: sha256Hex(authContext.user_id),
+          tier: authContext.tier,
+          gyoseishoshi_number: authContext.gyoseishoshi_number,
+        },
+        action: "tool_invoked",
+        tool_id: "get_package_status",
+        legal_level: "L2",
+        input_hash: sha256Hex({ idempotency_key: args.idempotency_key }),
+        output_hash: sha256Hex({ found: lookup.found, status: lookup.status ?? null }),
+        schema_version: "v1",
       });
 
       if (!lookup.found) {
@@ -72,6 +89,7 @@ export const getPackageStatusHandler = instrumentTool(
                 // この principal が当該 idempotency_key でパッケージを発行していない。
                 text: `指定された idempotency_key のパッケージは見つかりませんでした。\n\n${disclaimer}`,
               },
+              ...tryBuildA2uiContent("get_package_status", buildDocumentPackageA2ui, payload, lang),
             ],
             structuredContent: payload,
           },
@@ -100,6 +118,7 @@ export const getPackageStatusHandler = instrumentTool(
                   `task_id: ${lookup.taskId}\n` +
                   `署名付きURLの有効期限: ${lookup.signedUrlExpiresAt}\n\n${disclaimer}`,
               },
+              ...tryBuildA2uiContent("get_package_status", buildDocumentPackageA2ui, payload, lang),
               // resource_link: 新署名 URL をホストがダウンロードリンクとして
               // 描画できるようにする (Part B3)。structuredContent / annotations /
               // HITL ゲート / 監査は変更しない。
@@ -141,6 +160,7 @@ export const getPackageStatusHandler = instrumentTool(
               type: "text",
               text: `${waitingText}\ntask_id: ${lookup.taskId}\n\n${disclaimer}`,
             },
+            ...tryBuildA2uiContent("get_package_status", buildDocumentPackageA2ui, payload, lang),
           ],
           structuredContent: payload,
         },

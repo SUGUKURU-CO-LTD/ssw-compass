@@ -44,7 +44,7 @@ export function sanitizeRetrievedSnippet(raw: string): SanitizeResult {
   }
 
   const reasons: string[] = [];
-  let safe = raw;
+  let safe = raw.replace(CONTROL_CHARS, "");
 
   if (CODE_FENCE.test(safe)) {
     safe = safe.replace(CODE_FENCE, "[コードブロック削除]");
@@ -63,8 +63,6 @@ export function sanitizeRetrievedSnippet(raw: string): SanitizeResult {
     safe = safe.replace(SUSPICIOUS_URL, (m) => `[external_url:${new URL(m).hostname}]`);
     reasons.push(`external_urls_neutralized:${urlMatches.length}`);
   }
-
-  safe = safe.replace(CONTROL_CHARS, "");
 
   return { safe, flagged: reasons.length > 0, reasons };
 }

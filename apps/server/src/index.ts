@@ -30,9 +30,61 @@ const MAX_BODY_BYTES = 1024 * 1024;
 const RC_PROTOCOL_VERSION = "2026-07-28";
 const ALLOWED_MCP_ORIGINS = new Set([
   "https://claude.ai",
+  "https://claude.com",
   "https://chatgpt.com",
   "https://chat.openai.com",
 ]);
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderPolicyHtml(title: string, bodyText: string): string {
+  return `<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+</head>
+<body>
+  <main>
+    <h1>${escapeHtml(title)}</h1>
+    <pre>${escapeHtml(bodyText)}</pre>
+  </main>
+</body>
+</html>`;
+}
+
+function publicDiscoveryCors(_req: Request, res: Response, next: NextFunction): void {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (_req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+  next();
+}
+
+export function buildAiCatalog(): Record<string, unknown> {
+  const card = buildServerCard();
+  return {
+    entries: [
+      {
+        type: "application/mcp-server-card+json",
+        name: card.name,
+        title: card.title ?? card.name,
+        description: card.description,
+        url: "https://mcp.ssw-compass.jp/.well-known/mcp.json",
+      },
+    ],
+  };
+}
 
 function recordBody(body: unknown): Record<string, unknown> | null {
   return typeof body === "object" && body !== null ? (body as Record<string, unknown>) : null;
@@ -276,8 +328,8 @@ export function handleServerDiscover(req: Request, res: Response): boolean {
     id,
     result: {
       protocolVersions: ["2025-11-25", RC_PROTOCOL_VERSION],
-      // T10 ③: serverInfo.version は server.ts SERVER_INFO / Server Card と統一 (2.1.0)。
-      serverInfo: { name: "ssw-mcp", version: "2.1.0" },
+      // T10 ③: serverInfo.version は server.ts SERVER_INFO / Server Card と統一 (2.2.0)。
+      serverInfo: { name: "ssw-mcp", version: "2.2.0" },
       capabilities: { tools: {}, resources: {}, prompts: {} },
     },
   });
@@ -290,8 +342,32 @@ export function createApp(): Express {
   app.use(express.json({ limit: MAX_BODY_BYTES }));
   app.use(express.urlencoded({ extended: false, limit: MAX_BODY_BYTES }));
 
-  app.get("/health", (_req: Request, res: Response) => {
+  app.options("/health", publicDiscoveryCors);
+  app.get("/health", publicDiscoveryCors, (_req: Request, res: Response) => {
     res.status(200).json({ status: "ok", service: "ssw-mcp" });
+  });
+
+  app.use("/.well-known", publicDiscoveryCors);
+
+  // OpenAI Apps SDK domain verification endpoint
+  app.options("/.well-known/openai-apps-challenge", publicDiscoveryCors);
+  app.get("/.well-known/openai-apps-challenge", publicDiscoveryCors, (_req: Request, res: Response) => {
+    const trimmedToken = (process.env["OPENAI_APPS_CHALLENGE_TOKEN"] ?? "").trim();
+    if (trimmedToken === "") {
+      res.status(404).type("text/plain; charset=utf-8").send("Not Found");
+      return;
+    }
+    res.status(200).type("text/plain; charset=utf-8").send(trimmedToken);
+  });
+
+  // SEP-2127 AI Catalog discovery endpoint
+  app.options("/.well-known/ai-catalog.json", publicDiscoveryCors);
+  app.get("/.well-known/ai-catalog.json", publicDiscoveryCors, (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=3600")
+      .type("application/json")
+      .json(buildAiCatalog());
   });
 
   // Tool `_meta.icons` and the Server Card `icons` field reference these
@@ -317,7 +393,13 @@ export function createApp(): Express {
   app.get("/.well-known/icon-192.png", serveIcon("icon-192.png"));
   app.get("/.well-known/icon-512.png", serveIcon("icon-512.png"));
 
-  installProRoutes(app);
+  if (process.env["SSW_PRO_ROUTES_ENABLED"] === "true") {
+    installProRoutes(app);
+  } else {
+    app.get("/", (_req: Request, res: Response) => {
+      res.redirect(302, "/docs");
+    });
+  }
 
   // OpenAI Apps SDK: ai-plugin.json manifest
   app.get("/.well-known/ai-plugin.json", (_req: Request, res: Response) => {
@@ -343,7 +425,7 @@ export function createApp(): Express {
           url: "https://mcp.ssw-compass.jp/.well-known/openapi.json",
         },
         logo_url: "https://mcp.ssw-compass.jp/.well-known/icon-512.png",
-        contact_email: "a_kabe@sugu-kuru.co.jp",
+        contact_email: "info@sugu-kuru.co.jp",
         legal_info_url: "https://mcp.ssw-compass.jp/terms",
       });
   });
@@ -360,7 +442,7 @@ export function createApp(): Express {
         openapi: "3.1.0",
         info: {
           title: "SSW Compass Japan MCP API",
-          version: "2.1.0",
+          version: "2.2.0",
           description:
             "Streamable HTTP MCP endpoint for Japanese Specified Skilled Worker (SSW) visa procedural information. Information only — not legal advice.",
           license: { name: "Apache-2.0", url: "https://www.apache.org/licenses/LICENSE-2.0" },
@@ -440,7 +522,19 @@ export function createApp(): Express {
   // placeholder, no external link for the body). The canonical text lives in
   // src/privacy/policy.ts; docs/privacy/*.md is the human-facing mirror.
   // 文面の確定は行政書士・人間レビューが必須 (AGENTS.md の免責境界)。
-  app.get("/privacy", (_req: Request, res: Response) => {
+  app.get("/privacy", (req: Request, res: Response) => {
+    if (req.accepts(["text/plain", "text/html"]) === "text/html") {
+      res
+        .status(200)
+        .set("Cache-Control", "public, max-age=86400")
+        .set(
+          "Content-Security-Policy",
+          "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
+        )
+        .type("text/html; charset=utf-8")
+        .send(renderPolicyHtml("SSW Compass — プライバシーポリシー / Privacy Policy", PRIVACY_POLICY_TEXT));
+      return;
+    }
     res
       .status(200)
       .set("Cache-Control", "public, max-age=86400")
@@ -463,11 +557,21 @@ export function createApp(): Express {
       .send(renderDocsPage());
   });
 
-  // Terms of Service — DRAFT text (see src/terms/policy.ts). Distinct from
-  // /privacy per directory submission guidance; termsOfService in the Server
-  // Card points here. Finalizing the wording requires human/gyoseishoshi
-  // review before treating it as binding (AGENTS.md §4 disclaimer boundary).
-  app.get("/terms", (_req: Request, res: Response) => {
+  // Terms of Service (see src/terms/policy.ts). Distinct from /privacy per
+  // directory submission guidance; termsOfService in the Server Card points here.
+  app.get("/terms", (req: Request, res: Response) => {
+    if (req.accepts(["text/plain", "text/html"]) === "text/html") {
+      res
+        .status(200)
+        .set("Cache-Control", "public, max-age=86400")
+        .set(
+          "Content-Security-Policy",
+          "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
+        )
+        .type("text/html; charset=utf-8")
+        .send(renderPolicyHtml("SSW Compass — 利用規約 / Terms of Service", TERMS_OF_SERVICE_TEXT));
+      return;
+    }
     res
       .status(200)
       .set("Cache-Control", "public, max-age=86400")
@@ -551,7 +655,39 @@ export function createApp(): Express {
       }
     }
   };
-  app.post(MCP_PATHS, validateMcpOrigin, resolveAuth, handleMcpPost);
+  const applyMcpCorsHeaders = (req: Request, res: Response): void => {
+    const origin = req.header("Origin");
+    if (origin !== undefined && ALLOWED_MCP_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
+    res.setHeader(
+      "Access-Control-Expose-Headers",
+      "MCP-Protocol-Version, Mcp-Session-Id, Retry-After",
+    );
+  };
+  app.options(MCP_PATHS, validateMcpOrigin, (req: Request, res: Response) => {
+    applyMcpCorsHeaders(req, res);
+    res
+      .status(204)
+      .set("Allow", "POST, OPTIONS")
+      .set("Access-Control-Allow-Methods", "POST, OPTIONS")
+      .set(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name",
+      )
+      .end();
+  });
+  app.post(
+    MCP_PATHS,
+    validateMcpOrigin,
+    (req: Request, res: Response, next: NextFunction) => {
+      applyMcpCorsHeaders(req, res);
+      next();
+    },
+    resolveAuth,
+    handleMcpPost,
+  );
 
   // Stateless mode does not maintain server-initiated SSE streams or sessions,
   // so GET (stream) and DELETE (session teardown) are not applicable.
