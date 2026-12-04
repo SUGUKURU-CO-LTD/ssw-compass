@@ -50,8 +50,8 @@ const PRO_AUTH_CONTEXT: AuthContextType = {
 
 /**
  * SSE または素の JSON のどちらでも JSON-RPC ペイロードを取り出す。
- * StreamableHTTP (enableJsonResponse=false) は initialize を SSE で返すため、
- * `data:` 行から JSON を抽出する。server/discover は res.json の素 JSON。
+ * StreamableHTTP (enableJsonResponse=true) は素の JSON を返し、
+ * SSE 応答の場合は `data:` 行から JSON を抽出する。server/discover も素 JSON。
  */
 function parseJsonRpc(text: string): JsonRpcResponse {
   const trimmed = text.trim();
@@ -408,6 +408,7 @@ describe("stateless transport (no hidden per-connection state)", () => {
   it("does not issue an mcp-session-id on initialize (stateless)", async () => {
     const { headers } = await postMcp(baseUrl, initializeRequest(STABLE_VERSION));
     expect(headers.get("mcp-session-id")).toBeNull();
+    expect(headers.get("content-type")).toContain("application/json");
   });
 
   it("treats each POST as self-contained — two independent initialize calls both succeed", async () => {

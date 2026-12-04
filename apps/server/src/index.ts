@@ -644,6 +644,7 @@ export function createApp(): Express {
     // option shape rather than weakening app code types.
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
+      enableJsonResponse: true,
     } as unknown as ConstructorParameters<typeof StreamableHTTPServerTransport>[0]);
     res.on("close", () => {
       void transport.close();
