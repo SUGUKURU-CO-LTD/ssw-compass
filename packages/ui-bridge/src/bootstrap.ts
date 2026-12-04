@@ -1,14 +1,10 @@
-import { App, applyDocumentTheme, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import type { SupportedLanguage, UILanguage } from "@ssw/shared-types";
 import { pickSupportedLanguage, renderLocalizedErrorNotice } from "./error-i18n.js";
+import { applyHostThemeAndStyles, type HostContextLike } from "./host-context.js";
 import { pickUiLanguage } from "./language.js";
 import { extractToolResultText } from "./notice.js";
 import { setInnerHTML } from "./trusted-html.js";
-
-type HostContextChangedParams = {
-  theme?: Parameters<typeof applyDocumentTheme>[0];
-  locale?: string;
-};
 
 export interface WidgetBootstrapOptions<TStructured> {
   appName: string;
@@ -19,6 +15,8 @@ export interface WidgetBootstrapOptions<TStructured> {
   renderSkeleton: (lang: UILanguage) => string;
   renderResult: (result: TStructured, lang: UILanguage) => void;
   onLanguageChanged?: (lang: UILanguage) => void;
+  onToolInput?: (args: Record<string, unknown> | undefined) => void;
+  onHostContextChanged?: (ctx: HostContextLike) => void;
 }
 
 export interface WidgetBootstrapController {
@@ -38,18 +36,20 @@ export async function bootstrapWidget<TStructured>(
 
   const app = new App({ name: options.appName, version: options.appVersion }, {});
 
-  app.onhostcontextchanged = (params: HostContextChangedParams) => {
-    if (params.theme !== undefined) {
-      applyDocumentTheme(params.theme);
-    }
-    if (!langOverridden) {
+  app.onhostcontextchanged = (params: HostContextLike) => {
+    applyHostThemeAndStyles(params);
+    if (!langOverridden && params.locale !== undefined) {
       currentLang = pickUiLanguage(params.locale);
       options.onLanguageChanged?.(currentLang);
     }
-    currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+    if (params.locale !== undefined) {
+      currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+    }
+    options.onHostContextChanged?.(params);
   };
 
-  app.ontoolinput = () => {
+  app.ontoolinput = (params) => {
+    options.onToolInput?.(params.arguments);
     setInnerHTML(options.rootEl, options.renderSkeleton(currentLang));
   };
 
@@ -75,6 +75,12 @@ export async function bootstrapWidget<TStructured>(
   };
 
   await app.connect(new PostMessageTransport(window.parent, window.parent));
+  const initialCtx = app.getHostContext();
+  applyHostThemeAndStyles(initialCtx);
+  if (!langOverridden && initialCtx?.locale !== undefined) {
+    currentLang = pickUiLanguage(initialCtx.locale);
+  }
+  currentErrorLang = pickSupportedLanguage(initialCtx?.locale, navigator.language);
 
   return {
     app,

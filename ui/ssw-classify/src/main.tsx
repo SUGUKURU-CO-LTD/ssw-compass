@@ -1,25 +1,33 @@
-import { App, applyDocumentTheme, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
-import type { ClassifyProcedureOutput, SupportedLanguage, UILanguage } from "@ssw/shared-types";
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
+import type {
+  ClassifyProcedureOutput,
+  ListVisaDocumentsOutput,
+  SupportedLanguage,
+  UILanguage,
+} from "@ssw/shared-types";
 import {
+  applyHostThemeAndStyles,
+  canCallServerTools,
+  canSendChatPrompt,
+  canUpdateContext,
   extractToolResultText,
   getElement,
+  type HostContextLike,
   pickSupportedLanguage,
   pickUiLanguage,
   renderLocalizedErrorNotice,
+  runWithViewTransition,
   setInnerHTML,
 } from "@ssw/ui-bridge";
 import { type ClassifierState, render } from "./render.js";
 import { renderSkeleton } from "./skeleton.js";
 
-type HostContextChangedParams = {
-  theme?: Parameters<typeof applyDocumentTheme>[0];
-  locale?: string;
-};
-
 let currentLang: UILanguage = "ja";
 let currentErrorLang: SupportedLanguage = "ja";
 let langOverridden = false;
 let currentResult: ClassifyProcedureOutput | null = null;
+let inlineDocs: ListVisaDocumentsOutput | null = null;
+let targetStatusArg = "tokutei_ginou_1";
 let currentState: ClassifierState = {
   procedure: "change",
   receivingOrganizationProfile: "corporation",
@@ -29,75 +37,120 @@ let currentState: ClassifierState = {
 };
 
 const root = getElement("root", HTMLDivElement);
-
 setInnerHTML(root, renderSkeleton(currentLang));
 
 const app = new App({ name: "SSW", version: "1.0.0" }, {});
 
-app.onhostcontextchanged = (params: HostContextChangedParams) => {
-  if (params.theme !== undefined) {
-    applyDocumentTheme(params.theme);
-  }
-  if (!langOverridden) {
+app.onhostcontextchanged = (params: HostContextLike) => {
+  applyHostThemeAndStyles(params);
+  if (!langOverridden && params.locale !== undefined) {
     currentLang = pickUiLanguage(params.locale);
   }
-  currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  if (params.locale !== undefined) {
+    currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  }
+  if (currentResult !== null) rerender();
 };
 
-app.ontoolinput = () => {
+app.ontoolinput = (params) => {
+  const args = params.arguments;
+  if (args && typeof args["targetStatus"] === "string") {
+    targetStatusArg = args["targetStatus"];
+  }
   setInnerHTML(root, renderSkeleton(currentLang));
 };
 
+async function fetchDocumentsInline(): Promise<void> {
+  if (!canCallServerTools(app)) return;
+  const visaCategory =
+    targetStatusArg === "tokutei_ginou_2" ? "tokutei_ginou_2" : "tokutei_ginou_1";
+  try {
+    const res = await app.callServerTool({
+      name: "list_visa_documents",
+      arguments: {
+        visaCategory,
+        procedure: currentState.procedure,
+        industry: currentState.industry,
+        receiving_organization_profile: currentState.receivingOrganizationProfile,
+        applicant_profile: currentState.applicantProfile,
+        include_omission_conditions: true,
+        language: currentLang,
+      },
+    });
+    if (!res.isError && res.structuredContent !== undefined) {
+      inlineDocs = res.structuredContent as ListVisaDocumentsOutput;
+      rerender();
+    }
+  } catch {
+    // Keep classifier visible if tool call fails.
+  }
+}
+
 function rerender(): void {
   if (currentResult === null) return;
-  render(currentResult, currentLang, root, currentState, {
-    onProcedureChange: (procedure) => {
-      currentState = {
-        ...currentState,
-        procedure,
-        receivingOrganizationProfile:
-          procedure === "renewal" ? "not_applicable" : currentState.receivingOrganizationProfile,
-      };
-      rerender();
-    },
-    onOrganizationChange: (receivingOrganizationProfile) => {
-      currentState = { ...currentState, receivingOrganizationProfile };
-      rerender();
-    },
-    onApplicantChange: (applicantProfile) => {
-      currentState = { ...currentState, applicantProfile };
-      rerender();
-    },
-    onIndustryChange: (industry) => {
-      currentState = { ...currentState, industry };
-      rerender();
-    },
-    onToggleSources: () => {
-      currentState = { ...currentState, showSources: !currentState.showSources };
-      rerender();
-    },
-    onLangChange: (lang) => {
-      langOverridden = true;
-      currentLang = lang;
-      rerender();
-    },
-    onCommit: () => {
-      void app.updateModelContext({
-        content: [
-          {
-            type: "text",
-            text:
-              "SSW Compass classifier selection: " +
-              JSON.stringify({
-                procedure: currentState.procedure,
-                receivingOrganizationProfile: currentState.receivingOrganizationProfile,
-                applicantProfile: currentState.applicantProfile,
-                industry: currentState.industry,
-              }),
-          },
-        ],
-      });
-    },
+  const result = currentResult;
+  const canSendChat = canSendChatPrompt(app);
+  const canCtx = canUpdateContext(app);
+
+  runWithViewTransition(() => {
+    render(result, currentLang, root, currentState, {
+      app,
+      inlineDocs,
+      canFetchDocs: canCallServerTools(app),
+      canSendOrUpdate: canSendChat || canCtx,
+      onProcedureChange: (procedure) => {
+        inlineDocs = null;
+        currentState = {
+          ...currentState,
+          procedure,
+          receivingOrganizationProfile:
+            procedure === "renewal" ? "not_applicable" : currentState.receivingOrganizationProfile,
+        };
+        rerender();
+      },
+      onOrganizationChange: (receivingOrganizationProfile) => {
+        inlineDocs = null;
+        currentState = { ...currentState, receivingOrganizationProfile };
+        rerender();
+      },
+      onApplicantChange: (applicantProfile) => {
+        inlineDocs = null;
+        currentState = { ...currentState, applicantProfile };
+        rerender();
+      },
+      onIndustryChange: (industry) => {
+        inlineDocs = null;
+        currentState = { ...currentState, industry };
+        rerender();
+      },
+      onToggleSources: () => {
+        currentState = { ...currentState, showSources: !currentState.showSources };
+        rerender();
+      },
+      onLangChange: (lang) => {
+        langOverridden = true;
+        currentLang = lang;
+        rerender();
+      },
+      onFetchDocuments: () => {
+        void fetchDocumentsInline();
+      },
+      onCommit: () => {
+        const promptText =
+          "SSW Compass classifier selection — please list required documents for: " +
+          JSON.stringify({
+            procedure: currentState.procedure,
+            receivingOrganizationProfile: currentState.receivingOrganizationProfile,
+            applicantProfile: currentState.applicantProfile,
+            industry: currentState.industry,
+          });
+        if (canSendChat) {
+          void app.sendMessage({ role: "user", content: [{ type: "text", text: promptText }] });
+        } else if (canCtx) {
+          void app.updateModelContext({ content: [{ type: "text", text: promptText }] });
+        }
+      },
+    });
   });
 }
 
@@ -110,14 +163,17 @@ app.ontoolresult = (params) => {
       kind: "error.communication_failed",
       detail: extractToolResultText(params),
       onRetry: () => {
-        void app.updateModelContext({
-          content: [{ type: "text", text: "Retry classify_procedure with the same arguments." }],
-        });
+        if (canUpdateContext(app)) {
+          void app.updateModelContext({
+            content: [{ type: "text", text: "Retry classify_procedure with the same arguments." }],
+          });
+        }
       },
     });
     return;
   }
   currentResult = structured as ClassifyProcedureOutput;
+  inlineDocs = null;
   const formBundle = currentResult.formBundle;
   if (formBundle !== undefined) {
     currentState = {
@@ -132,3 +188,9 @@ app.ontoolresult = (params) => {
 };
 
 await app.connect(new PostMessageTransport(window.parent, window.parent));
+const initialCtx = app.getHostContext();
+applyHostThemeAndStyles(initialCtx);
+if (!langOverridden && initialCtx?.locale !== undefined) {
+  currentLang = pickUiLanguage(initialCtx.locale);
+}
+currentErrorLang = pickSupportedLanguage(initialCtx?.locale, navigator.language);

@@ -4,9 +4,20 @@ export {
   type WidgetBootstrapOptions,
 } from "./bootstrap.js";
 export {
+  type AttachCopyOptions,
   attachCopyButton,
+  attemptClipboardCopy,
+  type ClipboardCopyEnv,
+  type ClipboardCopyOutcome,
+  type ClipboardHostCapabilities,
   type CopyButtonLabels,
+  closeManualCopyPanel,
   copyTextToClipboard,
+  isClipboardAllowedByPolicy,
+  isClipboardDisallowedByHost,
+  MANUAL_COPY_GUIDANCE,
+  type ManualCopyPanelOptions,
+  openManualCopyPanel,
 } from "./clipboard.js";
 export {
   ElementNotFoundError,
@@ -16,11 +27,45 @@ export {
 } from "./dom.js";
 export { pickSupportedLanguage, renderLocalizedErrorNotice } from "./error-i18n.js";
 export { escapeAttr, escapeHtml } from "./escape.js";
-export { escapeCsvCell, toCsv } from "./export-text.js";
+export {
+  escapeCsvCell,
+  escapeMarkdownCell,
+  escapeTsvCell,
+  toCsv,
+  toMarkdownTable,
+  toTsv,
+} from "./export-text.js";
+export {
+  applyHostThemeAndStyles,
+  type CapabilityAppLike,
+  canCallServerTools,
+  canOpenLinks,
+  canSendChatPrompt,
+  canUpdateContext,
+  type HostCapabilitiesLike,
+  type HostContextLike,
+  type HostStyleVariables,
+  type HostTheme,
+  isReducedMotionPreferred,
+  runWithViewTransition,
+} from "./host-context.js";
 export { renderLanguageToggle, wireLanguageToggle } from "./lang-toggle.js";
 export { pickUiLanguage } from "./language.js";
 export { L1_NOTICE_BY_LANG, renderDisclaimerNote, renderL1Notice } from "./legal-notice.js";
-export { PRIMARY_SOURCE_URL_REGEXP, safePrimaryHref } from "./links.js";
+export {
+  ALLOWED_PRIMARY_URI_REGEXP,
+  formatNeutralizedUrl,
+  type OpenExternalResult,
+  type OpenLinkAppLike,
+  openExternalGovLink,
+  openExternalSignedLink,
+  PRIMARY_SOURCE_URL_REGEXP,
+  SIGNED_DOWNLOAD_URL_REGEXP,
+  safePrimaryHref,
+  safeSignedDownloadHref,
+  wireExternalGovLinks,
+} from "./links.js";
 export { extractToolResultText, renderNotice } from "./notice.js";
+export { type ProgressBarOptions, renderProgressBar } from "./progress.js";
 export { DEFAULT_LOADING_LABEL_BY_LANG, renderSkeletonBlock } from "./skeleton.js";
 export { setInnerHTML } from "./trusted-html.js";

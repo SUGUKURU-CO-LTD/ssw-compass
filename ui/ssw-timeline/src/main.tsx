@@ -1,55 +1,118 @@
-import { App, applyDocumentTheme, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
-import type { GetDeadlineTimelineOutput, SupportedLanguage, UILanguage } from "@ssw/shared-types";
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
+import type {
+  GetDeadlineTimelineInput,
+  GetDeadlineTimelineOutput,
+  SupportedLanguage,
+  UILanguage,
+} from "@ssw/shared-types";
 import {
+  applyHostThemeAndStyles,
+  canCallServerTools,
+  canUpdateContext,
   extractToolResultText,
   getElement,
+  type HostContextLike,
   pickSupportedLanguage,
   pickUiLanguage,
   renderLocalizedErrorNotice,
+  runWithViewTransition,
   setInnerHTML,
 } from "@ssw/ui-bridge";
-import { render } from "./render.js";
+import { type ExtendedTimelineOutput, render } from "./render.js";
 import { renderSkeleton } from "./skeleton.js";
 
-type HostContextChangedParams = {
-  theme?: Parameters<typeof applyDocumentTheme>[0];
-  locale?: string;
-};
+const root = getElement("root", HTMLDivElement);
 
 let currentLang: UILanguage = "ja";
 let currentErrorLang: SupportedLanguage = "ja";
 let langOverridden = false;
-let currentResult: GetDeadlineTimelineOutput | null = null;
-
-const root = getElement("root", HTMLDivElement);
+let currentResult: ExtendedTimelineOutput | null = null;
+let visaCategory: GetDeadlineTimelineInput["visaCategory"] = "tokutei_ginou_1";
+let eventContext: GetDeadlineTimelineInput["eventContext"] = "general";
+let referenceYearMonth = "";
 
 setInnerHTML(root, renderSkeleton(currentLang));
 
 const app = new App({ name: "SSW", version: "1.0.0" }, {});
 
+async function recalculateTimeline(
+  nextEventContext: GetDeadlineTimelineInput["eventContext"],
+  nextRefYearMonth: string,
+): Promise<void> {
+  eventContext = nextEventContext;
+  referenceYearMonth = nextRefYearMonth;
+  if (!canCallServerTools(app)) {
+    rerender();
+    return;
+  }
+  const args: Record<string, unknown> = {
+    visaCategory,
+    eventContext: nextEventContext,
+    language: currentLang,
+  };
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(nextRefYearMonth)) {
+    args["referenceYearMonth"] = nextRefYearMonth;
+  }
+  try {
+    const res = await app.callServerTool({
+      name: "get_deadline_timeline",
+      arguments: args,
+    });
+    if (!res.isError && res.structuredContent !== undefined) {
+      currentResult = res.structuredContent as ExtendedTimelineOutput;
+      rerender();
+    }
+  } catch {
+    // Keep existing timeline rendered if recalculation fails.
+  }
+}
+
 function rerender(): void {
   if (currentResult === null) return;
-  render(currentResult, currentLang, root, {
-    onLangChange: (lang) => {
-      langOverridden = true;
-      currentLang = lang;
-      rerender();
-    },
+  const result = currentResult;
+  runWithViewTransition(() => {
+    render(result, currentLang, root, {
+      app,
+      hostCapabilities: app.getHostCapabilities(),
+      eventContext,
+      referenceYearMonth,
+      canRecalculate: canCallServerTools(app),
+      onRecalculate: (nextContext, nextMonth) => {
+        void recalculateTimeline(nextContext, nextMonth);
+      },
+      onLangChange: (lang) => {
+        langOverridden = true;
+        currentLang = lang;
+        rerender();
+      },
+    });
   });
 }
 
-app.onhostcontextchanged = (params: HostContextChangedParams) => {
-  if (params.theme !== undefined) {
-    applyDocumentTheme(params.theme);
-  }
-  if (!langOverridden) {
+app.onhostcontextchanged = (params: HostContextLike) => {
+  applyHostThemeAndStyles(params);
+  if (!langOverridden && params.locale !== undefined) {
     currentLang = pickUiLanguage(params.locale);
   }
-  currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  if (params.locale !== undefined) {
+    currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  }
   if (currentResult !== null) rerender();
 };
 
-app.ontoolinput = () => {
+app.ontoolinput = (params) => {
+  const args = params.arguments;
+  if (args) {
+    if (typeof args["visaCategory"] === "string") {
+      visaCategory = args["visaCategory"] as GetDeadlineTimelineInput["visaCategory"];
+    }
+    if (typeof args["eventContext"] === "string") {
+      eventContext = args["eventContext"] as GetDeadlineTimelineInput["eventContext"];
+    }
+    if (typeof args["referenceYearMonth"] === "string") {
+      referenceYearMonth = args["referenceYearMonth"];
+    }
+  }
   setInnerHTML(root, renderSkeleton(currentLang));
 };
 
@@ -62,17 +125,25 @@ app.ontoolresult = (params) => {
       kind: "error.communication_failed",
       detail: extractToolResultText(params),
       onRetry: () => {
-        (app as unknown as { updateModelContext?: (ctx: unknown) => void }).updateModelContext?.({
-          error_kind: "communication_failed",
-          tool: "get_deadline_timeline",
-          retriable: true,
-        });
+        if (canCallServerTools(app)) {
+          void recalculateTimeline(eventContext, referenceYearMonth);
+        } else if (canUpdateContext(app)) {
+          void app.updateModelContext({
+            content: [{ type: "text", text: "Retry get_deadline_timeline." }],
+          });
+        }
       },
     });
     return;
   }
-  currentResult = structured as GetDeadlineTimelineOutput;
+  currentResult = structured as GetDeadlineTimelineOutput & ExtendedTimelineOutput;
   rerender();
 };
 
 await app.connect(new PostMessageTransport(window.parent, window.parent));
+const initialCtx = app.getHostContext();
+applyHostThemeAndStyles(initialCtx);
+if (!langOverridden && initialCtx?.locale !== undefined) {
+  currentLang = pickUiLanguage(initialCtx.locale);
+}
+currentErrorLang = pickSupportedLanguage(initialCtx?.locale, navigator.language);

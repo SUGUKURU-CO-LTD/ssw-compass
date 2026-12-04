@@ -2,16 +2,20 @@ import type {
   ApplicantProfile,
   ClassifyProcedureOutput,
   FormBundle,
+  ListVisaDocumentsOutput,
   ReceivingOrganizationProfile,
   UILanguage,
 } from "@ssw/shared-types";
 import {
+  ALLOWED_PRIMARY_URI_REGEXP,
   escapeAttr,
+  type OpenLinkAppLike,
   renderDisclaimerNote,
   renderL1Notice,
   renderLanguageToggle,
   safePrimaryHref,
   setInnerHTML,
+  wireExternalGovLinks,
   wireLanguageToggle,
 } from "@ssw/ui-bridge";
 import DOMPurify from "dompurify";
@@ -24,7 +28,11 @@ const I18N = {
     applicant: "3. 申請人の状況",
     industry: "4. 分野",
     result: "必要になる表",
-    followUp: "この内容で必要書類チェックリストへ進む",
+    omissionPrefix: "省略候補",
+    fetchDocs: "必要書類チェックリストを取得",
+    followUp: "この条件をAIチャットへ送る",
+    inlineDocsHeading: "取得した必要書類プレビュー",
+    openSource: "原典",
     sources: "出典を確認",
     internCheck: "技能実習の職種・作業と特定技能分野の対応を公式資料で確認してください。",
     internSameField: "同一分野として扱える場合のみ技能試験・日本語試験の両方が免除候補になります。",
@@ -32,6 +40,56 @@ const I18N = {
     asOf: "情報基準日",
     confidence: "判定の信頼度",
     assumptions: "前提条件",
+    procedures: { coe: "認定 (COE)", change: "変更", renewal: "更新" },
+    sections: {
+      table1: "第1表 (申請人)",
+      table2_1: "第2表の1 (省略対象機関)",
+      table2_2: "第2表の2 (法人)",
+      table2_3: "第2表の3 (個人事業主)",
+      table3: "第3表 (分野)",
+    },
+    orgLabels: {
+      same_fiscal_year_repeat: "同年度2人目以降",
+      table2_1_eligible: "第2表の1 該当",
+      listed_company: "上場企業",
+      mutual_company: "相互会社",
+      innovation_company: "イノベーション創出企業等",
+      withholding_tax_10m: "源泉徴収税額1000万円以上",
+      continuous_acceptance_3y: "3年継続受入実績",
+      corporation: "法人",
+      sole_proprietor: "個人事業主",
+      not_applicable: "第2表不要",
+    },
+    applicantLabels: {
+      technical_intern_2_same_field: "技能実習2号・同分野",
+      technical_intern_2_different_field: "技能実習2号・異分野",
+      no_exemption: "試験免除なし",
+      sector_exception: "分野固有例外",
+    },
+    industryLabels: {
+      agriculture: "農業",
+      fishery: "漁業",
+      food_manufacturing: "飲食料品製造",
+      food_service: "外食",
+      manufacturing: "工業製品製造",
+      industrial_products_manufacturing: "工業製品製造",
+      construction: "建設",
+      nursing_care: "介護",
+      building_cleaning: "ビルクリーニング",
+      linen_supply: "リネンサプライ",
+      automobile_repair: "自動車整備",
+      automobile_maintenance: "自動車整備",
+      aviation: "航空",
+      lodging: "宿泊",
+      accommodation: "宿泊",
+      shipbuilding: "造船・舶用工業",
+      electronics: "電子電気",
+      automobile_transportation: "自動車運送",
+      railway: "鉄道",
+      forestry: "林業",
+      wood_products: "木材産業",
+      other: "その他",
+    },
   },
   en: {
     title: "Procedure route",
@@ -40,17 +98,68 @@ const I18N = {
     applicant: "3. Applicant profile",
     industry: "4. Industry",
     result: "Required tables",
-    followUp: "Continue to document checklist",
+    omissionPrefix: "Omission candidates",
+    fetchDocs: "Fetch document checklist",
+    followUp: "Send selection to chat",
+    inlineDocsHeading: "Fetched document checklist preview",
+    openSource: "Source",
     sources: "Show sources",
-    internCheck:
-      "Confirm the official mapping between the technical-intern occupation/work type and the SSW industry.",
-    internSameField:
-      "Both skills and Japanese tests may be exempt only when the field is officially treated as the same.",
-    internDifferentField:
-      "For a different field, only the Japanese test may be exempt; the sector skills test is still required.",
+    internCheck: "Confirm the official mapping between the technical-intern occupation/work type and the SSW industry.",
+    internSameField: "Both skills and Japanese tests may be exempt only when the field is officially treated as the same.",
+    internDifferentField: "For a different field, only the Japanese test may be exempt; the sector skills test is still required.",
     asOf: "As of",
     confidence: "Classification confidence",
     assumptions: "Assumptions",
+    procedures: { coe: "COE (Entry)", change: "Change", renewal: "Renewal" },
+    sections: {
+      table1: "Table 1 (Applicant)",
+      table2_1: "Table 2-1 (Omission-eligible org)",
+      table2_2: "Table 2-2 (Corporation)",
+      table2_3: "Table 2-3 (Sole proprietor)",
+      table3: "Table 3 (Industry)",
+    },
+    orgLabels: {
+      same_fiscal_year_repeat: "2nd+ applicant in same FY",
+      table2_1_eligible: "Table 2-1 eligible",
+      listed_company: "Listed company",
+      mutual_company: "Mutual company",
+      innovation_company: "Innovation-creating company",
+      withholding_tax_10m: "Withholding tax >= 10M JPY",
+      continuous_acceptance_3y: "3+ yrs continuous acceptance",
+      corporation: "Corporation",
+      sole_proprietor: "Sole proprietor",
+      not_applicable: "Table 2 N/A",
+    },
+    applicantLabels: {
+      technical_intern_2_same_field: "TITP II (Same field)",
+      technical_intern_2_different_field: "TITP II (Different field)",
+      no_exemption: "No test exemption",
+      sector_exception: "Sector exception",
+    },
+    industryLabels: {
+      agriculture: "Agriculture",
+      fishery: "Fishery",
+      food_manufacturing: "Food & beverage mfg",
+      food_service: "Food service",
+      manufacturing: "Industrial products mfg",
+      industrial_products_manufacturing: "Industrial products mfg",
+      construction: "Construction",
+      nursing_care: "Nursing care",
+      building_cleaning: "Building cleaning",
+      linen_supply: "Linen supply",
+      automobile_repair: "Auto maintenance",
+      automobile_maintenance: "Auto maintenance",
+      aviation: "Aviation",
+      lodging: "Accommodation",
+      accommodation: "Accommodation",
+      shipbuilding: "Shipbuilding",
+      electronics: "Electronics",
+      automobile_transportation: "Auto transport",
+      railway: "Railway",
+      forestry: "Forestry",
+      wood_products: "Wood products",
+      other: "Other",
+    },
   },
   id: {
     title: "Rute prosedur",
@@ -59,20 +168,70 @@ const I18N = {
     applicant: "3. Profil pemohon",
     industry: "4. Bidang",
     result: "Tabel yang diperlukan",
-    followUp: "Lanjut ke daftar dokumen",
+    omissionPrefix: "Kandidat penghilangan",
+    fetchDocs: "Ambil daftar dokumen",
+    followUp: "Kirim pilihan ke chat",
+    inlineDocsHeading: "Pratinjau daftar dokumen",
+    openSource: "Sumber",
     sources: "Tampilkan sumber",
     internCheck: "Pastikan pemetaan resmi antara jenis pekerjaan pemagangan teknis dan bidang SSW.",
-    internSameField:
-      "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
-    internDifferentField:
-      "Jika bidang berbeda, hanya ujian bahasa Jepang yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
+    internSameField: "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
+    internDifferentField: "Jika bidang berbeda, hanya ujian bahasa Jepang yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
     asOf: "Per tanggal",
     confidence: "Keyakinan klasifikasi",
     assumptions: "Asumsi",
+    procedures: { coe: "COE (Masuk)", change: "Perubahan", renewal: "Perpanjangan" },
+    sections: {
+      table1: "Tabel 1 (Pemohon)",
+      table2_1: "Tabel 2-1 (Organisasi bebas syarat)",
+      table2_2: "Tabel 2-2 (Badan hukum)",
+      table2_3: "Tabel 2-3 (Perorangan)",
+      table3: "Tabel 3 (Bidang)",
+    },
+    orgLabels: {
+      same_fiscal_year_repeat: "Pemohon ke-2+ tahun fiskal sama",
+      table2_1_eligible: "Memenuhi Tabel 2-1",
+      listed_company: "Perusahaan terbuka",
+      mutual_company: "Perusahaan mutual",
+      innovation_company: "Perusahaan inovatif",
+      withholding_tax_10m: "Pajak >= 10 jt JPY",
+      continuous_acceptance_3y: "Penerimaan berkelanjutan 3 tahun",
+      corporation: "Badan hukum",
+      sole_proprietor: "Usaha perorangan",
+      not_applicable: "Tabel 2 tidak perlu",
+    },
+    applicantLabels: {
+      technical_intern_2_same_field: "TITP II (Bidang sama)",
+      technical_intern_2_different_field: "TITP II (Bidang berbeda)",
+      no_exemption: "Tanpa pengecualian ujian",
+      sector_exception: "Pengecualian sektor",
+    },
+    industryLabels: {
+      agriculture: "Pertanian",
+      fishery: "Perikanan",
+      food_manufacturing: "Manufaktur makanan",
+      food_service: "Layanan makanan",
+      manufacturing: "Manufaktur industri",
+      industrial_products_manufacturing: "Manufaktur industri",
+      construction: "Konstruksi",
+      nursing_care: "Keperawatan",
+      building_cleaning: "Pembersihan gedung",
+      linen_supply: "Linen supply",
+      automobile_repair: "Perawatan mobil",
+      automobile_maintenance: "Perawatan mobil",
+      aviation: "Penerbangan",
+      lodging: "Akomodasi",
+      accommodation: "Akomodasi",
+      shipbuilding: "Perkapalan",
+      electronics: "Elektronik",
+      automobile_transportation: "Transportasi mobil",
+      railway: "Perkeretaapian",
+      forestry: "Kehutanan",
+      wood_products: "Industri kayu",
+      other: "Lainnya",
+    },
   },
 } as const;
-
-const ALLOWED_HREF = /^https:\/\/(www\.)?(moj|mhlw|soumu|cao|maff|mlit)\.go\.jp\//;
 
 type Procedure = FormBundle["procedure"];
 
@@ -85,59 +244,19 @@ export interface ClassifierState {
 }
 
 export interface RenderCallbacks {
+  app?: OpenLinkAppLike;
+  inlineDocs: ListVisaDocumentsOutput | null;
+  canFetchDocs: boolean;
+  canSendOrUpdate: boolean;
   onProcedureChange: (value: Procedure) => void;
   onOrganizationChange: (value: ReceivingOrganizationProfile) => void;
   onApplicantChange: (value: ApplicantProfile) => void;
   onIndustryChange: (value: FormBundle["industry"]) => void;
   onToggleSources: () => void;
+  onFetchDocuments: () => void;
   onCommit: () => void;
   onLangChange: (lang: UILanguage) => void;
 }
-
-const ORG_LABEL: Record<ReceivingOrganizationProfile, string> = {
-  same_fiscal_year_repeat: "同年度2人目以降",
-  table2_1_eligible: "第2表の1 該当",
-  listed_company: "上場企業",
-  mutual_company: "相互会社",
-  innovation_company: "イノベーション創出企業等",
-  withholding_tax_10m: "源泉徴収税額1000万円以上",
-  continuous_acceptance_3y: "3年継続受入実績",
-  corporation: "法人",
-  sole_proprietor: "個人事業主",
-  not_applicable: "第2表不要",
-};
-
-const APPLICANT_LABEL: Record<ApplicantProfile, string> = {
-  technical_intern_2_same_field: "技能実習2号・同分野",
-  technical_intern_2_different_field: "技能実習2号・異分野",
-  no_exemption: "試験免除なし",
-  sector_exception: "分野固有例外",
-};
-
-const INDUSTRY_LABEL: Record<FormBundle["industry"], string> = {
-  agriculture: "農業",
-  fishery: "漁業",
-  food_manufacturing: "飲食料品製造",
-  food_service: "外食",
-  manufacturing: "工業製品製造",
-  industrial_products_manufacturing: "工業製品製造",
-  construction: "建設",
-  nursing_care: "介護",
-  building_cleaning: "ビルクリーニング",
-  linen_supply: "リネンサプライ",
-  automobile_repair: "自動車整備",
-  automobile_maintenance: "自動車整備",
-  aviation: "航空",
-  lodging: "宿泊",
-  accommodation: "宿泊",
-  shipbuilding: "造船・舶用工業",
-  electronics: "電子電気",
-  automobile_transportation: "自動車運送",
-  railway: "鉄道",
-  forestry: "林業",
-  wood_products: "木材産業",
-  other: "その他",
-};
 
 export function render(
   result: ClassifyProcedureOutput,
@@ -157,13 +276,34 @@ export function render(
   const referencesHtml = result.references
     .map((r) => {
       const safeHref = safePrimaryHref(r.sourceUrl);
+      if (safeHref === "#") return "";
       return `<article class="card" tabindex="0" aria-label="${escapeAttr(r.title)}">
         <h5>${escapeAttr(r.title)}</h5>
-        <a href="${escapeAttr(safeHref)}" rel="noopener noreferrer" target="_blank">${escapeAttr(r.sourceUrl)}</a>
+        <a data-ssw-external="true" href="${escapeAttr(safeHref)}" rel="noopener noreferrer" target="_blank">${escapeAttr(r.sourceUrl)}</a>
         <small>${escapeAttr(t.asOf)}: ${escapeAttr(r.sourceDate)}</small>
       </article>`;
     })
+    .filter(Boolean)
     .join("");
+
+  const inlineDocsHtml =
+    cb.inlineDocs !== null
+      ? `<section class="inline-docs" aria-label="${escapeAttr(t.inlineDocsHeading)}">
+          <h4>${escapeAttr(t.inlineDocsHeading)} (${cb.inlineDocs.documents.length})</h4>
+          <ul>
+            ${cb.inlineDocs.documents
+              .map((doc) => {
+                const safeUrl = doc.sourceUrl ? safePrimaryHref(doc.sourceUrl) : "#";
+                const link =
+                  safeUrl !== "#"
+                    ? ` — <a data-ssw-external="true" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeAttr(t.openSource)}</a>`
+                    : "";
+                return `<li><strong>${escapeAttr(doc.label[lang])}</strong>${link}</li>`;
+              })
+              .join("")}
+          </ul>
+        </section>`
+      : "";
 
   const confPct = Math.round(result.confidence * 100);
   const confTier = result.confidence >= 0.8 ? "high" : result.confidence >= 0.5 ? "mid" : "low";
@@ -187,9 +327,9 @@ export function render(
         t.procedure,
         "procedure",
         [
-          ["coe", "認定"],
-          ["change", "変更"],
-          ["renewal", "更新"],
+          ["coe", t.procedures.coe],
+          ["change", t.procedures.change],
+          ["renewal", t.procedures.renewal],
         ],
         state.procedure,
       )}
@@ -197,15 +337,15 @@ export function render(
         t.organization,
         "organization",
         [
-          ["same_fiscal_year_repeat", ORG_LABEL.same_fiscal_year_repeat],
-          ["table2_1_eligible", ORG_LABEL.table2_1_eligible],
-          ["listed_company", ORG_LABEL.listed_company],
-          ["mutual_company", ORG_LABEL.mutual_company],
-          ["innovation_company", ORG_LABEL.innovation_company],
-          ["withholding_tax_10m", ORG_LABEL.withholding_tax_10m],
-          ["continuous_acceptance_3y", ORG_LABEL.continuous_acceptance_3y],
-          ["corporation", ORG_LABEL.corporation],
-          ["sole_proprietor", ORG_LABEL.sole_proprietor],
+          ["same_fiscal_year_repeat", t.orgLabels.same_fiscal_year_repeat],
+          ["table2_1_eligible", t.orgLabels.table2_1_eligible],
+          ["listed_company", t.orgLabels.listed_company],
+          ["mutual_company", t.orgLabels.mutual_company],
+          ["innovation_company", t.orgLabels.innovation_company],
+          ["withholding_tax_10m", t.orgLabels.withholding_tax_10m],
+          ["continuous_acceptance_3y", t.orgLabels.continuous_acceptance_3y],
+          ["corporation", t.orgLabels.corporation],
+          ["sole_proprietor", t.orgLabels.sole_proprietor],
         ],
         orgDisabled ? "not_applicable" : state.receivingOrganizationProfile,
         orgDisabled,
@@ -214,13 +354,13 @@ export function render(
         t.applicant,
         "applicant",
         [
-          ["technical_intern_2_same_field", APPLICANT_LABEL.technical_intern_2_same_field],
+          ["technical_intern_2_same_field", t.applicantLabels.technical_intern_2_same_field],
           [
             "technical_intern_2_different_field",
-            APPLICANT_LABEL.technical_intern_2_different_field,
+            t.applicantLabels.technical_intern_2_different_field,
           ],
-          ["no_exemption", APPLICANT_LABEL.no_exemption],
-          ["sector_exception", APPLICANT_LABEL.sector_exception],
+          ["no_exemption", t.applicantLabels.no_exemption],
+          ["sector_exception", t.applicantLabels.sector_exception],
         ],
         state.applicantProfile,
       )}
@@ -229,42 +369,44 @@ export function render(
         t.industry,
         "industry",
         [
-          ["agriculture", INDUSTRY_LABEL.agriculture],
-          ["fishery", INDUSTRY_LABEL.fishery],
-          ["construction", INDUSTRY_LABEL.construction],
-          ["nursing_care", INDUSTRY_LABEL.nursing_care],
-          ["industrial_products_manufacturing", INDUSTRY_LABEL.industrial_products_manufacturing],
-          ["building_cleaning", INDUSTRY_LABEL.building_cleaning],
-          ["linen_supply", INDUSTRY_LABEL.linen_supply],
-          ["automobile_maintenance", INDUSTRY_LABEL.automobile_maintenance],
-          ["aviation", INDUSTRY_LABEL.aviation],
-          ["accommodation", INDUSTRY_LABEL.accommodation],
-          ["food_service", INDUSTRY_LABEL.food_service],
-          ["food_manufacturing", INDUSTRY_LABEL.food_manufacturing],
-          ["shipbuilding", INDUSTRY_LABEL.shipbuilding],
-          ["automobile_transportation", INDUSTRY_LABEL.automobile_transportation],
-          ["railway", INDUSTRY_LABEL.railway],
-          ["forestry", INDUSTRY_LABEL.forestry],
-          ["wood_products", INDUSTRY_LABEL.wood_products],
-          ["other", INDUSTRY_LABEL.other],
+          ["agriculture", t.industryLabels.agriculture],
+          ["fishery", t.industryLabels.fishery],
+          ["construction", t.industryLabels.construction],
+          ["nursing_care", t.industryLabels.nursing_care],
+          ["industrial_products_manufacturing", t.industryLabels.industrial_products_manufacturing],
+          ["building_cleaning", t.industryLabels.building_cleaning],
+          ["linen_supply", t.industryLabels.linen_supply],
+          ["automobile_maintenance", t.industryLabels.automobile_maintenance],
+          ["aviation", t.industryLabels.aviation],
+          ["accommodation", t.industryLabels.accommodation],
+          ["food_service", t.industryLabels.food_service],
+          ["food_manufacturing", t.industryLabels.food_manufacturing],
+          ["shipbuilding", t.industryLabels.shipbuilding],
+          ["automobile_transportation", t.industryLabels.automobile_transportation],
+          ["railway", t.industryLabels.railway],
+          ["forestry", t.industryLabels.forestry],
+          ["wood_products", t.industryLabels.wood_products],
+          ["other", t.industryLabels.other],
         ],
         state.industry,
       )}
       <section class="result-panel" aria-label="${escapeAttr(t.result)}">
         <h4>${escapeAttr(t.result)}</h4>
         <ul>
-          ${requiredSections.map((s) => `<li><strong>${escapeAttr(sectionLabel(s))}</strong></li>`).join("")}
+          ${requiredSections.map((s) => `<li><strong>${escapeAttr(t.sections[s])}</strong></li>`).join("")}
         </ul>
         ${
           omittedSections.length > 0
-            ? `<p class="omission">省略候補: ${escapeAttr(omittedSections.map(sectionLabel).join(" / "))}</p>`
+            ? `<p class="omission">${escapeAttr(t.omissionPrefix)}: ${escapeAttr(omittedSections.map((s) => t.sections[s]).join(" / "))}</p>`
             : ""
         }
       </section>
       <div class="action-row">
-        <button type="button" id="ssw-classify-commit" class="primary-action">${escapeAttr(t.followUp)}</button>
+        ${cb.canFetchDocs ? `<button type="button" id="ssw-classify-fetch-docs" class="primary-action">${escapeAttr(t.fetchDocs)}</button>` : ""}
+        ${cb.canSendOrUpdate ? `<button type="button" id="ssw-classify-commit" class="${cb.canFetchDocs ? "secondary-action" : "primary-action"}">${escapeAttr(t.followUp)}</button>` : ""}
         <button type="button" id="ssw-toggle-sources" class="secondary-action">${escapeAttr(t.sources)} (${result.references.length})</button>
       </div>
+      ${inlineDocsHtml}
     </article>
     ${state.showSources ? `<section class="refs">${referencesHtml}</section>` : ""}
     ${renderDisclaimerNote(result.disclaimer)}
@@ -272,10 +414,13 @@ export function render(
   `;
 
   const sanitized = DOMPurify.sanitize(fullHtml, {
-    ALLOWED_URI_REGEXP: ALLOWED_HREF,
+    ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
   });
 
   setInnerHTML(rootEl, sanitized);
+  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireExternalGovLinks(rootEl, cb.app);
+
   rootEl.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((button) => {
     button.addEventListener("click", () => {
       const step = button.getAttribute("data-step");
@@ -287,16 +432,8 @@ export function render(
     });
   });
   rootEl.querySelector("#ssw-toggle-sources")?.addEventListener("click", cb.onToggleSources);
+  rootEl.querySelector("#ssw-classify-fetch-docs")?.addEventListener("click", cb.onFetchDocuments);
   rootEl.querySelector("#ssw-classify-commit")?.addEventListener("click", cb.onCommit);
-  wireLanguageToggle(rootEl, cb.onLangChange);
-
-  requestAnimationFrame(() => {
-    const decision = rootEl.querySelector<HTMLElement>(".decision");
-    if (decision !== null) {
-      decision.classList.add("entering");
-      setTimeout(() => decision.classList.replace("entering", "entered"), 20);
-    }
-  });
 }
 
 function stepHtml(
@@ -312,25 +449,17 @@ function stepHtml(
       ${options
         .map(([value, label]) => {
           const selected = value === active;
-          return `<button type="button" class="chip${selected ? " chip--selected" : ""}" data-step="${escapeAttr(
-            step,
-          )}" data-value="${escapeAttr(value)}"${disabled ? " disabled" : ""}>${escapeAttr(label)}</button>`;
+          return `<button type="button" class="chip${selected ? " chip--selected" : ""}" data-step="${escapeAttr(step)}" data-value="${escapeAttr(value)}" aria-pressed="${selected ? "true" : "false"}"${disabled ? " disabled" : ""}>${escapeAttr(label)}</button>`;
         })
         .join("")}
     </div>
   </section>`;
 }
 
-function sectionLabel(section: string): string {
-  if (section === "table1") return "第1表 (申請人)";
-  if (section === "table2_1") return "第2表の1 (省略対象機関)";
-  if (section === "table2_2") return "第2表の2 (法人)";
-  if (section === "table2_3") return "第2表の3 (個人事業主)";
-  return "第3表 (分野)";
-}
+type SectionKey = "table1" | "table2_1" | "table2_2" | "table2_3" | "table3";
 
-function requiredSectionsForState(state: ClassifierState): string[] {
-  const sections = ["table1"];
+function requiredSectionsForState(state: ClassifierState): SectionKey[] {
+  const sections: SectionKey[] = ["table1"];
   if (state.procedure !== "renewal") {
     if (isTable21EligibleProfile(state.receivingOrganizationProfile)) sections.push("table2_1");
     if (state.receivingOrganizationProfile === "corporation") sections.push("table2_2");
@@ -340,7 +469,7 @@ function requiredSectionsForState(state: ClassifierState): string[] {
   return sections;
 }
 
-function omittedSectionsForState(state: ClassifierState): string[] {
+function omittedSectionsForState(state: ClassifierState): SectionKey[] {
   if (
     state.procedure === "renewal" ||
     state.receivingOrganizationProfile === "same_fiscal_year_repeat"
@@ -412,6 +541,7 @@ function isIndustry(value: string | null): value is FormBundle["industry"] {
     value === "construction" ||
     value === "nursing_care" ||
     value === "building_cleaning" ||
+    value === "linen_supply" ||
     value === "automobile_repair" ||
     value === "automobile_maintenance" ||
     value === "aviation" ||
