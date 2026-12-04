@@ -4,6 +4,7 @@
  * Pendaftaran alat prepare_document_package
  */
 
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   PrepareDocumentPackageInput,
@@ -12,6 +13,8 @@ import {
 } from "@ssw/shared-types";
 import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { prepareDocumentPackageHandler } from "./handler.js";
+
+const UI_RESOURCE_URI = "ui://compass/package/1.0.0.html";
 
 export const PREPARE_DOCUMENT_PACKAGE_ANNOTATION: SswCompassToolAnnotation = {
   readOnlyHint: false,
@@ -26,7 +29,8 @@ export const PREPARE_DOCUMENT_PACKAGE_ANNOTATION: SswCompassToolAnnotation = {
 };
 
 export function registerPrepareDocumentPackageTool(server: McpServer): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "prepare_document_package",
     {
       title: PREPARE_DOCUMENT_PACKAGE_ANNOTATION.title,
@@ -35,11 +39,21 @@ export function registerPrepareDocumentPackageTool(server: McpServer): void {
         "Use when a contracted Pro reviewer asks to prepare SSW document package values for a non-PII case_handle. " +
         "Do not use for anonymous Free users, direct filing, or modified immigration PDFs. " +
         "Information only — does not constitute legal advice. Does not accept personal identifiers.",
-      inputSchema: PrepareDocumentPackageInput,
+      inputSchema: PrepareDocumentPackageInput.shape,
       outputSchema: PrepareDocumentPackageOutput,
       annotations: toProtocolToolAnnotations(PREPARE_DOCUMENT_PACKAGE_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "oauth2", scopes: ["compass:draft"] }],
+        ui: {
+          resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
+        },
+        "openai/outputTemplate": UI_RESOURCE_URI,
+        "openai/toolInvocation/invoking": "書類パッケージを生成中…",
+        "openai/toolInvocation/invoked": "書類パッケージを用意しました",
+        "openai/widgetAccessible": true,
+        "openai/resultCanProduceWidget": true,
       },
     },
     prepareDocumentPackageHandler,

@@ -1,52 +1,48 @@
-import { App, applyDocumentTheme, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import type { SearchVisaOutput, SupportedLanguage, UILanguage } from "@ssw/shared-types";
 import {
+  applyHostThemeAndStyles,
+  canCallServerTools,
+  canSendChatPrompt,
+  canUpdateContext,
   extractToolResultText,
   getElement,
+  type HostContextLike,
   pickSupportedLanguage,
   pickUiLanguage,
   renderLocalizedErrorNotice,
+  runWithViewTransition,
   setInnerHTML,
 } from "@ssw/ui-bridge";
-import { render } from "./render.js";
+import { type MinistryFilter, render } from "./render.js";
 import { renderSkeleton } from "./skeleton.js";
-
-type HostContextChangedParams = {
-  theme?: Parameters<typeof applyDocumentTheme>[0];
-  locale?: string;
-};
 
 let currentLang: UILanguage = "ja";
 let currentErrorLang: SupportedLanguage = "ja";
 let currentResult: SearchVisaOutput | null = null;
-let showSources = false;
-// 利用者がウィジェット内で言語を選んだら、以後ホスト locale で上書きしない。
+let showSources = true;
+let activeMinistry: MinistryFilter = "all";
+let lastSearchArgs: Record<string, unknown> | undefined;
 let langOverridden = false;
 
 const root = getElement("root", HTMLDivElement);
-
-// connect() 完了を待たず即 skeleton を描画する。これにより iframe が最低限の
-// 高さを持つので、ResizeObserver (ext-apps autoResize) が iframe 高さを
-// 0/32px から skeleton の実寸まで伸ばせる。
 setInnerHTML(root, renderSkeleton(currentLang));
 
 const app = new App({ name: "SSW", version: "1.0.0" }, {});
 
-// ホストが注入する動的 <style> (applyHostFonts) と documentElement への
-// style.setProperty (applyHostStyleVariables) は、Claude Web が課す strict CSP
-// で拒否されるためスキップする。applyDocumentTheme は data-theme 属性を
-// 付けるだけなので安全。
-app.onhostcontextchanged = (params: HostContextChangedParams) => {
-  if (params.theme !== undefined) {
-    applyDocumentTheme(params.theme);
-  }
-  if (!langOverridden) {
+app.onhostcontextchanged = (params: HostContextLike) => {
+  applyHostThemeAndStyles(params);
+  if (!langOverridden && params.locale !== undefined) {
     currentLang = pickUiLanguage(params.locale);
   }
-  currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  if (params.locale !== undefined) {
+    currentErrorLang = pickSupportedLanguage(params.locale, navigator.language);
+  }
+  if (currentResult !== null) rerender();
 };
 
-app.ontoolinput = () => {
+app.ontoolinput = (params) => {
+  lastSearchArgs = params.arguments;
   setInnerHTML(root, renderSkeleton(currentLang));
 };
 
@@ -59,38 +55,80 @@ app.ontoolresult = (params) => {
       kind: "error.communication_failed",
       detail: extractToolResultText(params),
       onRetry: () => {
-        (app as unknown as { updateModelContext?: (ctx: unknown) => void }).updateModelContext?.({
-          error_kind: "communication_failed",
-          tool: "search_visa",
-          retriable: true,
-        });
+        if (canCallServerTools(app) && lastSearchArgs !== undefined) {
+          void app.callServerTool({ name: "search_visa", arguments: lastSearchArgs });
+        } else if (canUpdateContext(app)) {
+          void app.updateModelContext({
+            content: [{ type: "text", text: "Retry search_visa with the same arguments." }],
+          });
+        }
       },
     });
     return;
   }
   currentResult = structured as SearchVisaOutput;
-  showSources = false;
+  activeMinistry = "all";
+  showSources = true;
   rerender();
 };
 
 function rerender(): void {
   if (currentResult === null) return;
-  render(currentResult, currentLang, root, showSources, {
-    onToggleSources: () => {
-      showSources = !showSources;
-      rerender();
-    },
-    onFollowup: (label) => {
-      (app as unknown as { updateModelContext?: (ctx: unknown) => void }).updateModelContext?.({
-        content: [{ type: "text", text: label }],
-      });
-    },
-    onLangChange: (lang) => {
-      langOverridden = true;
-      currentLang = lang;
-      rerender();
-    },
+  const result = currentResult;
+  const caps = app.getHostCapabilities();
+  const canSendChat = canSendChatPrompt(app);
+  const canCtx = canUpdateContext(app);
+
+  runWithViewTransition(() => {
+    render(result, currentLang, root, showSources, activeMinistry, {
+      app,
+      hostCapabilities: caps,
+      canFollowup: canSendChat || canCtx,
+      canRefresh: canCallServerTools(app) && lastSearchArgs !== undefined,
+      onToggleSources: () => {
+        showSources = !showSources;
+        rerender();
+      },
+      onMinistryFilter: (ministry) => {
+        activeMinistry = ministry;
+        rerender();
+      },
+      onRefresh: async () => {
+        if (!canCallServerTools(app) || lastSearchArgs === undefined) return;
+        const res = await app.callServerTool({
+          name: "search_visa",
+          arguments: { ...lastSearchArgs, language: currentLang },
+        });
+        if (!res.isError && res.structuredContent !== undefined) {
+          currentResult = res.structuredContent as SearchVisaOutput;
+          rerender();
+        }
+      },
+      onFollowup: (label) => {
+        if (canSendChat) {
+          void app.sendMessage({
+            role: "user",
+            content: [{ type: "text", text: label }],
+          });
+        } else if (canCtx) {
+          void app.updateModelContext({
+            content: [{ type: "text", text: label }],
+          });
+        }
+      },
+      onLangChange: (lang) => {
+        langOverridden = true;
+        currentLang = lang;
+        rerender();
+      },
+    });
   });
 }
 
 await app.connect(new PostMessageTransport(window.parent, window.parent));
+const initialCtx = app.getHostContext();
+applyHostThemeAndStyles(initialCtx);
+if (!langOverridden && initialCtx?.locale !== undefined) {
+  currentLang = pickUiLanguage(initialCtx.locale);
+}
+currentErrorLang = pickSupportedLanguage(initialCtx?.locale, navigator.language);

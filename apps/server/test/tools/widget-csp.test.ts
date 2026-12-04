@@ -13,7 +13,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_PRO_UPGRADE_URL, proRedirectDomains } from "../../src/auth/upgrade-notice.js";
-import { buildOpenAiWidgetCsp, buildWidgetResourceMeta } from "../../src/tools/widget-csp.js";
+import {
+  buildOpenAiWidgetCsp,
+  buildWidgetResourceMeta,
+  OFFICIAL_GO_JP_REDIRECT_DOMAINS,
+} from "../../src/tools/widget-csp.js";
 
 // loadUiHtml はビルド済み dist を読むため、unit test では固定文字列にモックする。
 // loadUiHtml reads the built dist, so it is mocked with a fixed string in unit tests.
@@ -60,7 +64,7 @@ import { registerListVisaDocumentsUiResource } from "../../src/tools/list-visa-d
 import { registerSearchVisaUiResource } from "../../src/tools/search-visa/ui.js";
 import { registerValidateZairyuCompatibilityUiResource } from "../../src/tools/validate-zairyu-compatibility/ui.js";
 
-const ALLOWED_REDIRECT_DOMAINS = [new URL(DEFAULT_PRO_UPGRADE_URL).origin];
+const ALLOWED_REDIRECT_DOMAINS = [...proRedirectDomains(), ...OFFICIAL_GO_JP_REDIRECT_DOMAINS];
 
 function isHttpsOrigin(value: string): boolean {
   try {
@@ -71,10 +75,11 @@ function isHttpsOrigin(value: string): boolean {
 }
 
 describe("buildOpenAiWidgetCsp / buildWidgetResourceMeta (T12)", () => {
-  it("declares only the external Pro origin in redirect_domains (within allowlist, https)", () => {
+  it("declares only the external Pro origin and official *.go.jp origins in redirect_domains (within allowlist, https)", () => {
     const csp = buildOpenAiWidgetCsp();
     expect(csp.redirect_domains).toEqual(ALLOWED_REDIRECT_DOMAINS);
-    expect(csp.redirect_domains).toEqual(proRedirectDomains());
+    expect(csp.redirect_domains).toContain(new URL(DEFAULT_PRO_UPGRADE_URL).origin);
+    expect(csp.redirect_domains).toContain("https://www.moj.go.jp");
     for (const domain of csp.redirect_domains) {
       expect(ALLOWED_REDIRECT_DOMAINS).toContain(domain);
       expect(isHttpsOrigin(domain)).toBe(true);

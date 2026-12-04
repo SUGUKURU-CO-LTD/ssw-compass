@@ -1,17 +1,18 @@
 # 審査フォーム要件チェックリスト / Review Submission Checklist / Daftar Periksa Pengajuan
 
-> Anthropic Connectors Directory と OpenAI Apps の提出フォームで確認する項目。
+> Anthropic Connectors Directory、OpenAI Apps、Google Antigravity Marketplace、Cursor Marketplace 提出確認項目（`v2.2.0`）。
 > 本番エンドポイント / Production endpoint: `https://mcp.ssw-compass.jp/mcp`
-> サポート / Support: `a_kabe@sugu-kuru.co.jp`
+> サポート / Support: `info@sugu-kuru.co.jp`
 
 ---
 
-## 0. 二大却下要因への対応 / Top rejection causes
+## 0. 主要審査要件への対応 / Core Readiness
 
-| 却下要因 | 状況 | 備考 |
+| 要件 | 状況 | 備考 |
 |---|---|---|
-| プライバシーポリシー欠如 | Human review pending | `/privacy` 実装済み。提出前に責任者が本文を最終承認する。 |
-| ツールアノテーション欠如 | Ready | 全9ツールの公開 wire annotations は MCP 標準5項目のみ。法務レベル・tier・HITL情報は内部メタデータとして分離し、起動時に検証する。読み取り6ツールは `readOnlyHint: true`。 |
+| プライバシーポリシー & 利用規約 | Ready | `/privacy`・`/terms` ともに最終確定文面（`2026-12-04`, `SUGUKURU CO., LTD.`, `info@sugu-kuru.co.jp`）。HTML・プレーンテキスト両対応。 |
+| ツールアノテーション | Ready | 全9ツールの公開 wire annotations は MCP 標準項目のみ。読み取り6ツール + `get_package_status` は `readOnlyHint: true`。 |
+| 公開 UI 6 画面 + Pro UI 2 画面 + A2UI v1.0 | Ready | 公開 6 ツールは `ui://compass/<feature>/1.0.0.html`（SHA-256 CSP, `<= 512 KB`）＋ `application/a2ui+json` 出力に対応。 |
 
 ---
 
@@ -19,21 +20,16 @@
 
 | 要件 | 状況 | 備考 |
 |---|---|---|
-| `/.well-known/mcp.json` で発見可能 | Ready | Server Card 公開済み。`auth.type` は `none`。 |
-| HTTPS 有効 | Ready | Google-managed certificate 前提の本番 URL。 |
-| 匿名アクセス可能 | Ready | `tools/list` は匿名で 6 個の読み取り専用ツールのみ返す。 |
-| Pro ツールの露出 | Ready | 認証済み Pro コンテキストで 3 個の Pro ツールが表示される。匿名では非表示。 |
+| `/.well-known/mcp.json` / `mcp-server-card.json` / `ai-catalog.json` | Ready | Server Card 公開済み。`auth.type: "none"`, `version: "2.2.0"`, `protocolVersions: ["2025-11-25", "2026-07-28"]`。 |
+| CORS & Origin | Ready | `ALLOWED_MCP_ORIGINS` に `https://claude.ai`, `https://claude.com`, `https://chatgpt.com`, `https://chat.openai.com`。`/.well-known/*` は `Origin: *`。 |
+| 匿名アクセス可能 | Ready | `tools/list` は匿名で 6 個の読み取り専用ツールのみ返す（Pro 3 ツールは非表示）。 |
 | health check が 200 | Ready | `/health`。 |
-| 全レスポンスに免責事項 | Ready | `DISCLAIMER_BY_LANG`。 |
-| ツールアノテーション | Ready | 上記 0 参照。 |
-| プライバシーポリシー URL | Ready | `https://mcp.ssw-compass.jp/privacy`。 |
-| Terms of Service URL | Human review pending | `https://mcp.ssw-compass.jp/terms`。ドラフト文言の法務・行政書士確認が必要。 |
+| 全レスポンスに免責事項 | Ready | `DISCLAIMER_BY_LANG`（改変・弱体化なし）。 |
+| プライバシーポリシー / 利用規約 URL | Ready | `https://mcp.ssw-compass.jp/privacy`, `https://mcp.ssw-compass.jp/terms`。 |
 | ライセンス明示 | Ready | Apache-2.0。 |
-| ロゴ PNG（≥ 512×512） | Ready | `assets/logo/ssw-compass-icon-512.png`。 |
-| スクリーンショット 3〜5 枚 | Ready | `docs/screenshots/` に 5 PNG。取得・確認手順は `docs/submission/screenshots-guide.md`。 |
-| デモ動画 | Not required | 現行の Anthropic 提出ガイダンスは3〜5枚の PNG カルーセルを使用する。動画・GIFは提出しない。 |
-| 6 ホスト検証 | Human action | 提出直前に `docs/deploy-runbook.md` とテスト端末で確認する。 |
-| Allowed link URIs | Ready | moj/mhlw/mlit/maff 等の一次情報源に限定。 |
+| ロゴ PNG（≥ 512×512） & SVG | Ready | `assets/logo/ssw-compass-icon-512.png` (`/.well-known/icon-512.png`) + `assets/logo.svg`。 |
+| スクリーンショット 3〜5 枚 | Ready | `docs/screenshots/` に 5 PNG (`pnpm run check:submission:strict` 合格)。 |
+| デモ動画 | Not required | 現行の Anthropic 提出ガイダンスは 3〜5 枚の PNG カルーセルを使用。 |
 
 ---
 
@@ -41,44 +37,27 @@
 
 | 要件 | 状況 | 備考 |
 |---|---|---|
-| `/.well-known/ai-plugin.json` が 200 JSON | Ready | `auth.type` は `none`。 |
-| `/.well-known/openapi.json` が 200 JSON | Ready | MCP Streamable HTTP endpoint を記載。 |
-| `name_for_human` / `name_for_model` | Ready | SSW Compass Japan / ssw_compass_japan。 |
-| `description_for_model` | Ready | 情報提供のみ・法的助言ではない旨を明記。 |
-| `contact_email` | Ready | `a_kabe@sugu-kuru.co.jp`。 |
-| `openai/outputTemplate` | Ready | 5 ツールで dual-key（`_meta.ui.resourceUri` + `openai/outputTemplate`）設定済み。 |
-| Widget CSP | Ready | `ui.csp` と `openai/widgetCSP` を共有ヘルパで宣言。外部 fetch はなし。 |
-| プライバシーポリシー URL | Ready | `https://mcp.ssw-compass.jp/privacy`。 |
-| スクリーンショット | Ready | 静止画は `docs/screenshots/`。 |
+| `/.well-known/openai-apps-challenge` | Ready | `OPENAI_APPS_CHALLENGE_TOKEN` 設定時に `200 text/plain` を返却。 |
+| `/.well-known/ai-plugin.json` / `openapi.json` | Ready | `auth.type: "none"`, `contact_email: "info@sugu-kuru.co.jp"`, `legal_info_url: "https://mcp.ssw-compass.jp/terms"`。 |
+| `openai/outputTemplate` | Ready | 公開 6 ツールすべてで dual-key（`_meta.ui.resourceUri` + `openai/outputTemplate`）設定済み。 |
+| Widget CSP & `redirect_domains` | Ready | `ui.csp` と `openai/widgetCSP` に `*.go.jp` ドメインを設定。外部 fetch なし。 |
+| `securitySchemes` | Ready | 公開 6 ツールに `[{ type: "noauth" }]` を宣言。 |
 
 ---
 
-## 3. コンテンツ / コンプライアンス共通
+## 3. Google Antigravity / Cursor / Official MCP Registry 要件
 
-| 項目 | 状況 | 備考 |
+| 要件 | 状況 | 備考 |
 |---|---|---|
-| 情報提供のみ（法律行為なし）の明示 | ✅ | 行政書士法§19 準拠。 |
-| PII 非取扱い | ✅ | `scrubInputForPII` + Cloud DLP 二段 + 出力サニタイザ。 |
-| 一次情報のみ（信頼度 ≥ 0.7） | ✅ | Vertex AI Search、primary_source フィルタ。 |
-| 越境移転なし | ✅ | asia-northeast1。 |
-| 監査ログ 7 年保持 | ✅ | GCS WORM（ADR-015）。 |
+| Google Antigravity Plugin | Ready | `plugin.json`, `mcp_config.json`（公開 6 ツール `"eager": true`）, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/AGENTS.md`。 |
+| Antigravity UI Entrypoints | Ready | `list_visa_documents` (`aux_pane`, `global`), `get_deadline_timeline` (`aux_pane`), `list_law_updates` (`aux_pane`)。 |
+| Cursor Marketplace | Ready | `.cursor-plugin/plugin.json` (`publisher: "sugukuru"`, `./mcp.json`)。 |
+| Official MCP Registry | Ready | `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.0"`)。 |
 
 ---
 
 ## 4. 人間が行う提出前作業 / Human Submission Actions
 
-- Anthropic / OpenAI のポータルにログインし、最新の必須フィールドを確認する。
-- `docs/screenshots/` の 5 PNG をアップロードする。別名が必要な場合は内容を変えずにコピーする。
-- 現行要件が変わっていないことを提出画面で確認し、3〜5枚の PNG のみアップロードする。
-- Claude Desktop / Claude Web / ChatGPT など、対象ホストで本番 URL の接続確認を行う。
-- 最終送信ボタンは認証済みの人間アカウントで押す。
-
----
-
-## 参考 / References
-
-- `docs/submission/screenshots-guide.md` — スクリーンショット取得手順・命名規則。
-- `docs/submission/example-prompts.md` — 動作例プロンプト（3 シナリオ × 3 言語）。
-- `docs/submission/public-doc-draft.md` — 公開ドキュメント草案。
-- `docs/connectors-directory-submission.md` — 既存の提出パケット。
-- `docs/submission-readiness-audit.md` — 提出準備監査（ブロッカー一覧）。
+- `v2.2.0` を本番環境へデプロイし、Cloudflare Bot Fight Mode が **OFF** であることを確認する。
+- Claude Web / Desktop、ChatGPT、Google Antigravity で本番 URL の接続・UI 表示を確認する。
+- Anthropic / OpenAI / Antigravity / Cursor のポータルから最終送信を行う。

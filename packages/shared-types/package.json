@@ -1,6 +1,6 @@
 {
   "name": "@ssw/shared-types",
-  "version": "0.0.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Shared zod schemas and constants for SSW",

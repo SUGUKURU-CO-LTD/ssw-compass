@@ -50,6 +50,14 @@ describe("computeTimeline — deadline calculation", () => {
     expect(out[0]?.kind).toBe("notification_14days");
   });
 
+  it("contract_start → 参考様式第3-1-2号 (001378824.xlsx) を参照する", () => {
+    const out = computeTimeline(mkArgs({ eventContext: "contract_start" }));
+    const forms = out[0]?.relatedForms ?? [];
+    expect(forms[0]?.id).toBe("ref-3-1-2-employment-contract-start");
+    expect(forms[0]?.title).toContain("参考様式第3-1-2号");
+    expect(forms[0]?.sourceUrl).toBe("https://www.moj.go.jp/isa/content/001378824.xlsx");
+  });
+
   it("support_plan_change → 14日以内届出 + 関連様式", () => {
     const out = computeTimeline(mkArgs({ eventContext: "support_plan_change" }));
     expect(out.map((d) => d.kind)).toEqual(["notification_14days"]);

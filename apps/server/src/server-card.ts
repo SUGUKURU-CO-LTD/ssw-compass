@@ -42,11 +42,32 @@ export interface ServerCardCompliance {
   regulatoryFramework: readonly string[];
 }
 
+export interface ServerCardRepository {
+  url: string;
+  source: string;
+}
+
+export interface ServerCardRemote {
+  type: string;
+  url: string;
+  supportedProtocolVersions: readonly string[];
+}
+
+export interface ServerCardMaintainer {
+  name: string;
+  email: string;
+  location: string;
+}
+
 export interface ServerCard {
   name: string;
+  title?: string;
   version: string;
   description: string;
   publisher: ServerCardPublisher;
+  maintainer?: ServerCardMaintainer;
+  repository?: ServerCardRepository;
+  remotes?: readonly ServerCardRemote[];
   capabilities: ServerCardCapabilities;
   auth: ServerCardAuth;
   compliance: ServerCardCompliance;
@@ -73,9 +94,10 @@ const TOOL_NAMES = [
 
 const SERVER_CARD: ServerCard = {
   name: "SSW Compass",
+  title: "SSW Compass",
   // T10 ③: 製品現行版。serverInfo.version (server.ts) / server/discover / package.json も
-  // 同値 (2.1.0) に統一。openapi.json の info.version (4.0.0) は OpenAPI 文書版で役割が別。
-  version: "2.1.0",
+  // 同値 (2.2.0) に統一。openapi.json の info.version (4.0.0) は OpenAPI 文書版で役割が別。
+  version: "2.2.0",
   description:
     "Official-source-grounded informational app for Japanese specified-skilled-worker (SSW / 特定技能) and related visa procedures. " +
     "Six anonymous read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. " +
@@ -84,6 +106,22 @@ const SERVER_CARD: ServerCard = {
     name: "スグクル株式会社",
     url: "https://mcp.ssw-compass.jp", // ADR-012: prod URL (Batch 11)
   },
+  maintainer: {
+    name: "SUGUKURU CO., LTD.",
+    email: "info@sugu-kuru.co.jp",
+    location: "Kagoshima, Japan",
+  },
+  repository: {
+    url: "https://github.com/SUGUKURU-CO-LTD/ssw-compass",
+    source: "github",
+  },
+  remotes: [
+    {
+      type: "streamable-http",
+      url: "https://mcp.ssw-compass.jp/mcp",
+      supportedProtocolVersions: ["2025-11-25", "2026-07-28"],
+    },
+  ],
   capabilities: {
     tools: true,
     resources: true,
@@ -120,8 +158,7 @@ const SERVER_CARD: ServerCard = {
   ],
   license: "Apache-2.0",
   privacyPolicy: "https://mcp.ssw-compass.jp/privacy",
-  // T?: dedicated Terms of Service page (draft text pending human/gyoseishoshi
-  // review; see src/terms/policy.ts). Previously aliased to /privacy.
+  // Dedicated Terms of Service page (see src/terms/policy.ts). Previously aliased to /privacy.
   termsOfService: "https://mcp.ssw-compass.jp/terms",
   websiteUrl: "https://mcp.ssw-compass.jp",
   documentation: "https://mcp.ssw-compass.jp/docs",

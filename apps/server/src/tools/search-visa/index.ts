@@ -40,8 +40,10 @@ export function registerSearchVisaTool(server: McpServer): void {
       annotations: toProtocolToolAnnotations(SEARCH_VISA_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "noauth" }],
         ui: {
           resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
         },
         "openai/outputTemplate": UI_RESOURCE_URI,
         "openai/toolInvocation/invoking": "公式情報源を確認中…",

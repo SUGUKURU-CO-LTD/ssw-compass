@@ -34,7 +34,9 @@ export async function loadUiHtml(
     | "ssw-timeline"
     | "ssw-checklist"
     | "ssw-validate"
-    | "ssw-law-updates",
+    | "ssw-law-updates"
+    | "ssw-package"
+    | "ssw-approval",
 ): Promise<string> {
   const cached = cache.get(uiName);
   if (cached !== undefined) {

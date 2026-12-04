@@ -46,10 +46,13 @@ describe("list_law_updates handler — basic", () => {
     expect((result.content[0] as { text: string }).text).toContain("手数料");
   });
 
-  it("does not publish the future 2027 penalty increase as active", async () => {
+  it("publishes active 2026 Gyoseishoshi Act 19 amendment but not future 2027 entries", async () => {
     const result = await listLawUpdatesHandler({ category: "immigration_act" });
-    const content = result.structuredContent as { updates: { impact_severity: string }[] };
-    expect(content.updates).toHaveLength(0);
+    const content = result.structuredContent as { updates: { id: string }[] };
+    const ids = content.updates.map((u) => u.id);
+    expect(ids).toContain("FY2026-gyoseishoshi-act-19-amendment");
+    expect(ids).not.toContain("FY2027-immigration-act-73-2-stricter");
+    expect(ids).not.toContain("FY2027-ikusei-shuro-launch");
   });
 
   it("output shape matches ListLawUpdatesOutput structure", async () => {
@@ -64,6 +67,6 @@ describe("list_law_updates handler — basic", () => {
     const result = await listLawUpdatesHandler({});
     expect(result._meta?.["cacheScope"]).toBe("public");
     expect(result._meta?.["ttlMs"]).toBe(3_600_000);
-    expect(result._meta?.["cacheGeneration"]).toBe("law-updates-2026-07-22");
+    expect(result._meta?.["cacheGeneration"]).toBe("law-updates-2026-12-05");
   });
 });

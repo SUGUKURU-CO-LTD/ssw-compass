@@ -36,13 +36,30 @@ export function renderDocsPage(): string {
   <main>
     <section aria-labelledby="connect">
       <h2 id="connect">接続方法 / How to connect / Cara menghubungkan</h2>
+      <p>MCP エンドポイント / Endpoint: <code>${MCP_ENDPOINT}</code>（認証不要・匿名アクセス、<code>auth.type: none</code>）</p>
+      <h3>Antigravity</h3>
+      <pre><code>agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass</code></pre>
+      <h3>Claude</h3>
       <ol>
         <li>Claude の設定を開く: <code>Settings → Connectors → Add custom connector</code></li>
         <li>MCP エンドポイントを入力: <code>${MCP_ENDPOINT}</code></li>
-        <li><code>Connect</code> をクリック（認証不要・匿名アクセス、<code>auth.type: none</code>）。</li>
-        <li>接続後、下記の動作例プロンプトをそのまま入力して動作を確認できます。</li>
+        <li><code>Connect</code> をクリック（認証不要・匿名アクセス）。</li>
       </ol>
-      <p>Server Card: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a> ／ Health check: <a href="/health">/health</a></p>
+      <h3>ChatGPT</h3>
+      <ol>
+        <li>ChatGPT の設定を開く: <code>Settings → Apps &amp; Connectors → Create</code></li>
+        <li>MCP エンドポイントを入力: <code>${MCP_ENDPOINT}</code></li>
+        <li>認証なしで接続します。</li>
+      </ol>
+      <h3>Claude Code</h3>
+      <pre><code>claude mcp add --transport http ssw-compass ${MCP_ENDPOINT}</code></pre>
+      <h3>Cursor</h3>
+      <p><code>.cursor/mcp.json</code> に以下を追加します:</p>
+      <pre><code>{"mcpServers":{"ssw-compass":{"url":"${MCP_ENDPOINT}"}}}</code></pre>
+      <h3>VS Code</h3>
+      <p><code>.vscode/mcp.json</code> に以下を追加します:</p>
+      <pre><code>{"servers":{"ssw-compass":{"type":"http","url":"${MCP_ENDPOINT}"}}}</code></pre>
+      <p>Server Card: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a> ／ AI Catalog: <a href="/.well-known/ai-catalog.json">/.well-known/ai-catalog.json</a> ／ Health check: <a href="/health">/health</a></p>
     </section>
 
     <section aria-labelledby="tools">
@@ -103,7 +120,7 @@ export function renderDocsPage(): string {
     <p>
       <a href="/privacy">Privacy Policy</a> ·
       <a href="/terms">Terms of Service</a> ·
-      <a href="mailto:a_kabe@sugu-kuru.co.jp">Support: a_kabe@sugu-kuru.co.jp</a>
+      <a href="mailto:info@sugu-kuru.co.jp">Support: info@sugu-kuru.co.jp</a>
     </p>
   </footer>
 </body>

@@ -11,18 +11,24 @@
  *   not depend on container path resolution (consistent with the stateless model).
  *   docs/privacy/*.md is the human-facing mirror; this constant is the canonical text
  *   served at /privacy.
- * - 法的に断定できない項目は本文中で「行政書士レビュー要 / pending gyoseishoshi review」
- *   と注記する。文面確定は人間 (行政書士) レビューを必須とする (AGENTS.md 境界)。
+ * - 文面の変更は内容レビューおよび AGENTS.md §4 の免責境界を遵守すること。
  *
- * NOTE: 文面の確定は行政書士・人間レビューが必須 (AGENTS.md の免責境界)。
+ * NOTE: AGENTS.md §4 の免責境界を遵守すること。
  *       本ファイルの編集は内容レビューを伴うこと。
  */
 
 /** 最終更新日 / Last updated / Terakhir diperbarui (ISO 8601). */
-export const PRIVACY_POLICY_LAST_UPDATED = "2026-06-26";
+export const PRIVACY_POLICY_LAST_UPDATED = "2026-12-04";
 
 /** 問い合わせ先 / Contact / Kontak. */
-export const PRIVACY_POLICY_CONTACT = "a_kabe@sugu-kuru.co.jp";
+export const PRIVACY_POLICY_CONTACT = "info@sugu-kuru.co.jp";
+
+/** 運営事業者 / Service operator. */
+export const PRIVACY_POLICY_OPERATOR = "スグクル株式会社 (SUGUKURU CO., LTD.)";
+
+/** 所在地 / Address. */
+export const PRIVACY_POLICY_ADDRESS =
+  "〒899-4332 鹿児島県霧島市国分中央１丁目２−３２ ポーラビル３階";
 
 /**
  * 完全版が必ず含むべき節の見出しキー。テストの placeholder ゼロ検証に使用する。
@@ -74,13 +80,13 @@ export const REQUIRED_PRIVACY_SECTIONS = [
 const JA = `SSW Compass プライバシーポリシー（完全版）
 ================================================
 
-事業者: スグクル株式会社 (Sugukuru Inc.)
-所在地: 日本・鹿児島県（詳細は法人登記情報をご確認ください）
+事業者: ${PRIVACY_POLICY_OPERATOR}
+所在地: ${PRIVACY_POLICY_ADDRESS}
 問い合わせ: ${PRIVACY_POLICY_CONTACT}
 最終更新日: ${PRIVACY_POLICY_LAST_UPDATED}
 
 1. 事業者情報
-   本サービス「SSW Compass」は、スグクル株式会社が運営する、日本の特定技能（SSW）
+   本サービス「SSW Compass」は、${PRIVACY_POLICY_OPERATOR}が運営する、日本の特定技能（SSW）
    ビザ手続きに関する公的・匿名・読み取り中心の情報提供サービスです。
 
 2. 収集する情報
@@ -106,11 +112,13 @@ const JA = `SSW Compass プライバシーポリシー（完全版）
      （改ざん防止・追記専用。ADR-015）。監査ログには個人情報を含めません。
    - 運用メタデータは目的達成に必要な期間のみ保持し、その後は削除します。
 
-5. 第三者提供
+5. 第三者提供および AI ホスト環境の取扱い
    収集した運用メタデータを第三者に販売・提供することはありません。個人情報は保有しない
    ため第三者と共有しません。次の場合に限り、法令の範囲で対応することがあります:
    - 法令に基づく開示請求があった場合
    - 人の生命・身体・財産の保護に必要な場合
+   なお、本 MCP サーバーを呼び出す AI ホスト（Claude、ChatGPT、Antigravity 等）における
+   会話コンテキストの保存・取扱いは、各 AI ホスト提供事業者のプライバシーポリシーに従います。
 
 6. データの所在と越境移転
    - アプリケーション実行・ログ収集・情報検索は日本（asia-northeast1）で行います。
@@ -121,8 +129,8 @@ const JA = `SSW Compass プライバシーポリシー（完全版）
 7. 利用者の権利
    本サービスは匿名・無料の情報提供であり、原則として個人情報を保有しません。そのため
    特定個人に紐づく開示・訂正・削除の対象データは通常存在しません。プライバシーに関する
-   ご質問・ご要望は ${PRIVACY_POLICY_CONTACT} へご連絡ください。適用法令に基づき適切に
-   対応します。【行政書士レビュー要: 個人情報保護法上の請求対応手続の具体化】
+   ご質問・ご要望（個人情報保護法に基づく開示・訂正・利用停止等の請求を含む）は
+   ${PRIVACY_POLICY_CONTACT} へご連絡ください。本人確認のうえ、適用法令に基づき適切に対応します。
 
 8. セキュリティ
    - TLS 1.2/1.3 による通信暗号化
@@ -135,7 +143,6 @@ const JA = `SSW Compass プライバシーポリシー（完全版）
    本サービスは一般情報の提供のみを目的とします。法律相談・行政書士業務には該当しません。
    改正行政書士法第19条（情報提供の範囲）を遵守し、申請書類の作成代行は行いません。
    個別の手続きについては、行政書士・弁護士・登録支援機関などの専門家にご相談ください。
-   【行政書士レビュー要: 個別法令の断定的記述は専門家監修後に確定】
 
 10. ポリシーの変更
     本ポリシーを変更する場合、本ページに最終更新日を記載します。重要な変更は可能な範囲で
@@ -151,14 +158,14 @@ const JA = `SSW Compass プライバシーポリシー（完全版）
 const EN = `SSW Compass Privacy Policy (Full Version)
 ================================================
 
-Operator: Sugukuru Inc. (スグクル株式会社)
-Address: Kagoshima Prefecture, Japan (see corporate registry for details)
+Operator: ${PRIVACY_POLICY_OPERATOR}
+Address: ${PRIVACY_POLICY_ADDRESS}
 Contact: ${PRIVACY_POLICY_CONTACT}
 Last Updated: ${PRIVACY_POLICY_LAST_UPDATED}
 
 1. Service Operator
    "SSW Compass" is a public, anonymous, read-only informational service operated by
-   Sugukuru Inc., covering Japanese Specified Skilled Worker (SSW / 特定技能) visa
+   ${PRIVACY_POLICY_OPERATOR}, covering Japanese Specified Skilled Worker (SSW / 特定技能) visa
    procedures.
 
 2. Information We Collect
@@ -186,12 +193,14 @@ Last Updated: ${PRIVACY_POLICY_LAST_UPDATED}
      for 7 years (tamper-resistant, append-only; ADR-015). Audit logs contain no PII.
    - Operational metadata is retained only as long as necessary, then deleted.
 
-5. Third-Party Disclosure
+5. Third-Party Disclosure and AI Host Context
    We do not sell or provide collected operational metadata to third parties. Because we
    hold no personal information, no PII is shared with third parties. We may respond, only
    within the scope of law, in the following cases:
    - When disclosure is required by law
    - When necessary to protect life, body, or property
+   Conversation context retained by the AI host invoking this MCP server (such as Claude,
+   ChatGPT, or Antigravity) is governed by that AI host provider's privacy policy.
 
 6. Data Location and Cross-Border Transfer
    - Application execution, log collection, and information retrieval are performed in
@@ -203,9 +212,10 @@ Last Updated: ${PRIVACY_POLICY_LAST_UPDATED}
 7. Your Rights
    This is an anonymous, free informational service that, as a rule, holds no personal
    information. Accordingly, there is normally no data tied to a specific individual that
-   is subject to disclosure, correction, or deletion. For privacy questions or requests,
-   contact ${PRIVACY_POLICY_CONTACT}; we will respond appropriately under applicable law.
-   [Pending gyoseishoshi review: concrete request-handling procedures under APPI]
+   is subject to disclosure, correction, or deletion. For privacy questions or requests
+   (including APPI requests for disclosure, correction, or cessation of use), contact
+   ${PRIVACY_POLICY_CONTACT}; after identity verification where applicable, we will respond
+   appropriately under applicable law.
 
 8. Security
    - TLS 1.2/1.3 encryption for all communications
@@ -220,8 +230,6 @@ Last Updated: ${PRIVACY_POLICY_LAST_UPDATED}
    of information provision) and does not prepare official application documents on your
    behalf. For individual procedures, consult a certified gyoseishoshi, attorney, or
    registered support organization.
-   [Pending gyoseishoshi review: definitive statements on specific statutes to be
-   finalized after professional review]
 
 10. Policy Changes
     When this policy is updated, the last-updated date on this page will be revised.
@@ -238,14 +246,14 @@ Last Updated: ${PRIVACY_POLICY_LAST_UPDATED}
 const ID = `Kebijakan Privasi SSW Compass (Versi Lengkap)
 ================================================
 
-Pengelola: Sugukuru Inc. (スグクル株式会社)
-Alamat: Prefektur Kagoshima, Jepang (lihat registri perusahaan untuk detail)
+Pengelola: ${PRIVACY_POLICY_OPERATOR}
+Alamat: ${PRIVACY_POLICY_ADDRESS}
 Kontak: ${PRIVACY_POLICY_CONTACT}
 Terakhir Diperbarui: ${PRIVACY_POLICY_LAST_UPDATED}
 
 1. Pengelola Layanan
    "SSW Compass" adalah layanan informasi publik, anonim, dan hanya-baca yang dikelola
-   oleh Sugukuru Inc., mencakup prosedur visa Pekerja Berketerampilan Spesifik
+   oleh ${PRIVACY_POLICY_OPERATOR}, mencakup prosedur visa Pekerja Berketerampilan Spesifik
    (SSW / 特定技能) Jepang.
 
 2. Informasi yang Kami Kumpulkan
@@ -273,12 +281,14 @@ Terakhir Diperbarui: ${PRIVACY_POLICY_LAST_UPDATED}
      selama 7 tahun (tahan-rusak, hanya-tambah; ADR-015). Log audit tidak memuat PII.
    - Metadata operasional disimpan hanya selama diperlukan, lalu dihapus.
 
-5. Pengungkapan kepada Pihak Ketiga
+5. Pengungkapan kepada Pihak Ketiga dan Konteks Host AI
    Kami tidak menjual atau memberikan metadata operasional kepada pihak ketiga. Karena
    kami tidak menyimpan informasi pribadi, tidak ada PII yang dibagikan kepada pihak
    ketiga. Kami dapat menanggapi, hanya dalam batas hukum, dalam hal berikut:
    - Bila diwajibkan oleh hukum
    - Bila perlu untuk melindungi jiwa, raga, atau harta benda
+   Konteks percakapan yang disimpan oleh host AI yang memanggil server MCP ini (seperti
+   Claude, ChatGPT, atau Antigravity) diatur oleh kebijakan privasi penyedia host AI tersebut.
 
 6. Lokasi Data dan Transfer Lintas Negara
    - Eksekusi aplikasi, pengumpulan log, dan pencarian informasi dilakukan di Jepang
@@ -291,9 +301,9 @@ Terakhir Diperbarui: ${PRIVACY_POLICY_LAST_UPDATED}
    Ini adalah layanan informasi anonim dan gratis yang, sebagai aturan, tidak menyimpan
    informasi pribadi. Oleh karena itu, biasanya tidak ada data yang terkait dengan
    individu tertentu yang dapat diungkapkan, dikoreksi, atau dihapus. Untuk pertanyaan
-   atau permintaan privasi, hubungi ${PRIVACY_POLICY_CONTACT}; kami akan menanggapi secara
+   atau permintaan privasi (termasuk permintaan pengungkapan, koreksi, atau penghentian
+   penggunaan berdasarkan APPI), hubungi ${PRIVACY_POLICY_CONTACT}; kami akan menanggapi secara
    tepat sesuai hukum yang berlaku.
-   [Menunggu tinjauan gyoseishoshi: prosedur penanganan permintaan konkret berdasarkan APPI]
 
 8. Keamanan
    - Enkripsi TLS 1.2/1.3 untuk semua komunikasi
@@ -308,8 +318,6 @@ Terakhir Diperbarui: ${PRIVACY_POLICY_LAST_UPDATED}
    penyediaan informasi) dan tidak menyiapkan dokumen permohonan resmi atas nama Anda.
    Untuk kasus individu, konsultasikan dengan gyoseishoshi bersertifikat, pengacara, atau
    organisasi dukungan terdaftar.
-   [Menunggu tinjauan gyoseishoshi: pernyataan definitif tentang undang-undang tertentu
-   akan difinalkan setelah tinjauan profesional]
 
 10. Perubahan Kebijakan
     Ketika kebijakan ini diperbarui, tanggal pembaruan terakhir di halaman ini akan

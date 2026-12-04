@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { ApplicantProfile, FormProcedure, ReceivingOrganizationProfile } from "../forms-catalog.js";
 import { SUPPORTED_LANGUAGES } from "../i18n/supported-languages.js";
-import { ListVisaDocumentsInput } from "../list-visa-documents.js";
+import { DOCUMENTS_VISA_CATEGORY, ListVisaDocumentsInput } from "../list-visa-documents.js";
 
 /**
  * 出力形式
@@ -23,6 +23,18 @@ export const DocumentOutputFormat = z.enum([
 export type DocumentOutputFormat = z.infer<typeof DocumentOutputFormat>;
 
 export const ListVisaDocumentsInputV4 = ListVisaDocumentsInput.extend({
+  /** 対象の在留資格 (エントリポイント空引数 `{}` 呼び出し時は特定技能1号を既定とする) */
+  visaCategory: z
+    .enum(DOCUMENTS_VISA_CATEGORY)
+    .default("tokutei_ginou_1")
+    .describe("対象の在留資格"),
+
+  /** 雇用形態 (直接雇用 / 労働者派遣。農業・漁業での派遣様式 1-13/1-14/11-2/11-3 の出し分けに使用) */
+  employment_arrangement: z
+    .enum(["direct", "dispatch"])
+    .optional()
+    .describe("雇用形態 (direct = 直接雇用, dispatch = 労働者派遣)"),
+
   /** 申請種別。未指定時は共通・全手続用の様式のみを返す。 */
   procedure: FormProcedure.exclude(["all"]).optional(),
 

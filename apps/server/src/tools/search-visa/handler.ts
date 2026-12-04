@@ -1,5 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { DISCLAIMER_BY_LANG, isVertexGrounded, SearchVisaInputV4 } from "@ssw/shared-types";
+import { buildSearchVisaA2ui } from "../../a2ui/index.js";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { routeForIndustry } from "../../industry-routing.js";
 import { logger } from "../../logger.js";
@@ -7,6 +8,7 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { sanitizeRetrievedSnippet } from "../../safety/output-sanitizer.js";
 import { vertexSearch } from "../../vertex.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import { buildQuery, SearchVisaOutput } from "./schema.js";
@@ -97,6 +99,11 @@ export const searchVisa = instrumentTool(
         { tool: "search_visa", duration_ms: performance.now() - t0, result_count: 0 },
         "search_visa_empty",
       );
+      const emptyPayload = SearchVisaOutput.parse({
+        results: [],
+        disclaimer,
+        asOf: new Date().toISOString().slice(0, 10),
+      });
       return withCacheMeta(
         {
           content: [
@@ -110,15 +117,12 @@ export const searchVisa = instrumentTool(
                 "出入国在留管理庁公式サイト (https://www.moj.go.jp/isa/) をご確認ください。" +
                 `\n\n${disclaimer}`,
             },
+            ...tryBuildA2uiContent("search_visa", buildSearchVisaA2ui, emptyPayload, args.language),
           ],
           // outputSchema 検証 (SDK validateToolOutput) のため空結果でも structuredContent を返す。
           // Empty results still need structuredContent because the SDK validates it against outputSchema.
           // Hasil kosong tetap memerlukan structuredContent karena SDK memvalidasinya terhadap outputSchema.
-          structuredContent: SearchVisaOutput.parse({
-            results: [],
-            disclaimer,
-            asOf: new Date().toISOString().slice(0, 10),
-          }),
+          structuredContent: emptyPayload,
         },
         CACHE_TIERS.A_PUBLIC_DAY,
       );
@@ -172,6 +176,7 @@ export const searchVisa = instrumentTool(
               `### ${payload.results.length}件の公式情報源 (${payload.asOf}時点)\n\n` +
               `${formatSearchResultsMarkdown(payload.results)}\n\n${payload.disclaimer}`,
           },
+          ...tryBuildA2uiContent("search_visa", buildSearchVisaA2ui, payload, args.language),
         ],
         structuredContent: payload,
       },

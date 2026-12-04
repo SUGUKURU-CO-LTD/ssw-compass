@@ -90,8 +90,20 @@ export const DeadlineEntry = z.object({
 });
 export type DeadlineEntry = z.infer<typeof DeadlineEntry>;
 
+export const ComputedDeadlineCase = z.object({
+  case_id: z.string(),
+  expiry_date: z.string(),
+  application_type: z.string(),
+  days_remaining: z.number().int(),
+  renewal_earliest_date: z.string(),
+  triggered_thresholds: z.array(z.number().int()),
+  status: z.enum(["expired", "urgent", "window_open", "upcoming"]),
+});
+export type ComputedDeadlineCase = z.infer<typeof ComputedDeadlineCase>;
+
 export const GetDeadlineTimelineOutput = z.object({
   deadlines: z.array(DeadlineEntry),
+  computed_cases: z.array(ComputedDeadlineCase).optional(),
   references: z.array(
     z.object({
       title: z.string(),

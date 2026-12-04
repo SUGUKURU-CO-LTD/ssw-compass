@@ -25,9 +25,10 @@ module "cloud_run" {
   # Claude のコネクタ接続/ツール読み込みがタイムアウトするのを防ぐ。
   min_instances = 1
   concurrency   = 80
-  ingress       = "INGRESS_TRAFFIC_ALL"
-  # MCP セッションはメモリ保持のため、スケール時のセッション喪失を防ぐ。
-  session_affinity = true
+  ingress       = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+  # /mcp はステートレス Streamable HTTP (sessionIdGenerator: undefined) のため、
+  # インスタンス単位のセッション固定は不要（Global HTTPS LB 経由の水平スケールに対応）。
+  session_affinity = false
   # allow_unauthenticated=true: LB + Cloud Armor (ssw-waf-policy-prod) protect the service.
   # Application-layer auth (SSW_AUTH_MODE=jwt) distinguishes Free/Pro tiers.
   # See ADR-013 §Cloud Run ingress for the auth layering rationale.
@@ -58,8 +59,8 @@ module "cloud_run" {
     # が空のとき起動時例外を throw して処理を止める（ハンドラ層で catch）。
     PACKAGE_ARTIFACT_BUCKET = "ssw-compass-packages-prod"
     # Phase 2a: Pro ツール未認可時の外部アップグレード導線。
-    # DNS/HTTPS は module.lb + root_domain_cert で ssw-compass.jp を受ける。
-    COMPASS_PRO_UPGRADE_URL = "https://ssw-compass.jp/pro"
+    # DNS/HTTPS は module.lb + root_domain_cert で mcp.ssw-compass.jp を受ける。
+    COMPASS_PRO_UPGRADE_URL = "https://mcp.ssw-compass.jp/pro"
   }
   # ADR-013: SSW_JWT_SECRET from Secret Manager.
   # gcloud secrets create ssw-jwt-secret --project=PROJECT_ID

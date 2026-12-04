@@ -26,7 +26,7 @@ import type { CompassScope } from "./scopes.js";
  * 外部 Pro ランディング URL。
  * 環境変数 COMPASS_PRO_UPGRADE_URL で上書き可能 (許可ドメインのみ)。
  */
-export const DEFAULT_PRO_UPGRADE_URL = "https://ssw-compass.jp/pro";
+export const DEFAULT_PRO_UPGRADE_URL = "https://mcp.ssw-compass.jp/pro";
 
 /**
  * 設定可能な外部 Pro URL を返す (env > 既定定数)。

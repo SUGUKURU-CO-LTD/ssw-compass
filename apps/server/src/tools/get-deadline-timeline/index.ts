@@ -42,9 +42,12 @@ export function registerGetDeadlineTimelineTool(server: McpServer): void {
       annotations: toProtocolToolAnnotations(GET_DEADLINE_TIMELINE_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "noauth" }],
         ui: {
           resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
         },
+        "com.google.antigravity/ui": { entrypoints: ["aux_pane"] },
         "openai/outputTemplate": UI_RESOURCE_URI,
         "openai/toolInvocation/invoking": "期限タイムラインを確認中…",
         "openai/toolInvocation/invoked": "タイムラインを表示しました",

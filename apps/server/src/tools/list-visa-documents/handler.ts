@@ -6,10 +6,12 @@ import {
   ListVisaDocumentsInputV4,
   type SupportedLanguage,
 } from "@ssw/shared-types";
+import { buildVisaDocumentsA2ui } from "../../a2ui/index.js";
 import { CACHE_TIERS, withCacheMeta } from "../../cache.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { lookupDocuments } from "./document-catalog.js";
 import { ListVisaDocumentsOutput } from "./schema.js";
@@ -85,7 +87,10 @@ export const listVisaDocumentsHandler = instrumentTool(
       ...(await lookupDocuments({
         visaCategory: args.visaCategory,
         industry: args.industry,
-        language: "ja",
+        language: lang,
+        ...(args.employment_arrangement === undefined
+          ? {}
+          : { employment_arrangement: args.employment_arrangement }),
         ...(args.procedure === undefined ? {} : { procedure: args.procedure }),
         ...(args.include_omission_conditions && args.receiving_organization_profile !== undefined
           ? { receiving_organization_profile: args.receiving_organization_profile }
@@ -101,6 +106,11 @@ export const listVisaDocumentsHandler = instrumentTool(
         { tool: "list_visa_documents", visa_category: args.visaCategory, result: "empty" },
         "list_visa_documents_empty",
       );
+      const emptyPayload = ListVisaDocumentsOutput.parse({
+        documents: [],
+        disclaimer,
+        asOf: new Date().toISOString().slice(0, 10),
+      });
       return withCacheMeta(
         {
           content: [
@@ -114,15 +124,17 @@ export const listVisaDocumentsHandler = instrumentTool(
                 "出入国在留管理庁公式サイト (https://www.moj.go.jp/isa/) をご確認ください。" +
                 `\n\n${disclaimer}`,
             },
+            ...tryBuildA2uiContent(
+              "list_visa_documents",
+              buildVisaDocumentsA2ui,
+              emptyPayload,
+              args.language,
+            ),
           ],
           // outputSchema 検証 (SDK validateToolOutput) のため空結果でも structuredContent を返す。
           // Empty results still need structuredContent because the SDK validates it against outputSchema.
           // Hasil kosong tetap memerlukan structuredContent karena SDK memvalidasinya terhadap outputSchema.
-          structuredContent: ListVisaDocumentsOutput.parse({
-            documents: [],
-            disclaimer,
-            asOf: new Date().toISOString().slice(0, 10),
-          }),
+          structuredContent: emptyPayload,
         },
         args.industry === undefined ? CACHE_TIERS.A_PUBLIC_DAY : CACHE_TIERS.B_PUBLIC_HOUR,
       );
@@ -168,6 +180,12 @@ export const listVisaDocumentsHandler = instrumentTool(
             type: "text",
             text: `${summary}\n\n${payload.disclaimer}`,
           },
+          ...tryBuildA2uiContent(
+            "list_visa_documents",
+            buildVisaDocumentsA2ui,
+            payload,
+            args.language,
+          ),
         ],
         structuredContent: { ...payload, ...extraContent },
       },

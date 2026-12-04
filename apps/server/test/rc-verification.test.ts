@@ -179,12 +179,12 @@ describe("initialize negotiation (SDK-default fallback, current behavior locked)
     expect(capabilities?.["prompts"]).toBeDefined();
   });
 
-  it("reports serverInfo.version unified to the Server Card version (2.1.0)", async () => {
+  it("reports serverInfo.version unified to the Server Card version (2.2.0)", async () => {
     const { body } = await postMcp(baseUrl, initializeRequest(STABLE_VERSION));
     const serverInfo = body.result?.["serverInfo"] as Record<string, unknown> | undefined;
     expect(serverInfo?.["name"]).toBe("ssw-mcp");
     expect(serverInfo?.["version"]).toBe(buildServerCard().version);
-    expect(serverInfo?.["version"]).toBe("2.1.0");
+    expect(serverInfo?.["version"]).toBe("2.2.0");
   });
 });
 
@@ -236,7 +236,7 @@ describe("dual advertisement consistency (server/discover ↔ Server Card ↔ .w
     expect(primaryBody).toEqual(buildServerCard());
     expect(primaryBody.protocolVersions).toEqual([STABLE_VERSION, RC_VERSION]);
     expect(primaryBody.capabilities.prompts).toBe(true);
-    expect(primaryBody.version).toBe("2.1.0");
+    expect(primaryBody.version).toBe("2.2.0");
     expect(primaryBody.auth).toEqual({ type: "none" });
     expect(primaryBody.auth).not.toHaveProperty("scopes");
   });
@@ -255,14 +255,33 @@ describe("POST /mcp Origin validation", () => {
   });
 
   it("allows Claude and ChatGPT web origins", async () => {
-    for (const origin of ["https://claude.ai", "https://chatgpt.com", "https://chat.openai.com"]) {
-      const { status } = await postMcp(
+    for (const origin of [
+      "https://claude.ai",
+      "https://claude.com",
+      "https://chatgpt.com",
+      "https://chat.openai.com",
+    ]) {
+      const { status, headers } = await postMcp(
         baseUrl,
         { jsonrpc: "2.0", id: origin, method: "tools/list", params: {} },
         { Origin: origin },
       );
       expect(status, origin).toBe(200);
+      expect(headers.get("access-control-allow-origin")).toBe(origin);
     }
+  });
+
+  it("handles OPTIONS /mcp CORS preflight for allowed origins", async () => {
+    const res = await fetch(`${baseUrl}/mcp`, {
+      method: "OPTIONS",
+      headers: { Origin: "https://claude.com" },
+    });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("allow")).toBe("POST, OPTIONS");
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://claude.com");
+    expect(res.headers.get("access-control-allow-methods")).toBe("POST, OPTIONS");
+    expect(res.headers.get("access-control-allow-headers")).toContain("MCP-Protocol-Version");
+    expect(res.headers.get("access-control-expose-headers")).toContain("Retry-After");
   });
 
   it("rejects other web origins with 403", async () => {
@@ -276,7 +295,7 @@ describe("POST /mcp Origin validation", () => {
   });
 
   it("does not apply Origin validation to public non-MCP pages", async () => {
-    const res = await fetch(`${baseUrl}/pro`, { headers: { Origin: "https://evil.example" } });
+    const res = await fetch(`${baseUrl}/docs`, { headers: { Origin: "https://evil.example" } });
     expect(res.status).toBe(200);
   });
 });

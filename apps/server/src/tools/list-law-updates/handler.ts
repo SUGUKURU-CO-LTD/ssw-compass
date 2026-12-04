@@ -15,11 +15,13 @@ import {
   ListLawUpdatesInput,
   type SupportedLanguage,
 } from "@ssw/shared-types";
+import { buildLawUpdatesA2ui } from "../../a2ui/index.js";
 import { CACHE_TIERS, lawUpdatesCacheGeneration, withCacheMeta } from "../../cache.js";
 import { filterActiveLawUpdates } from "../../law-updates/active-filter.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 
 export const listLawUpdatesHandler = instrumentTool(
@@ -97,6 +99,13 @@ export const listLawUpdatesHandler = instrumentTool(
 
     const asOf = new Date().toISOString();
 
+    const structured = {
+      updates: entries,
+      asOf,
+      datasetReviewedDate: LAW_UPDATES_DATASET_REVIEWED_DATE,
+      disclaimer,
+    };
+
     return withCacheMeta(
       {
         content: [
@@ -116,13 +125,14 @@ export const listLawUpdatesHandler = instrumentTool(
               `\n\nデータ最終確認日: ${LAW_UPDATES_DATASET_REVIEWED_DATE} (一次ソース突合)` +
               `\n\n${disclaimer}`,
           },
+          ...tryBuildA2uiContent(
+            "list_law_updates",
+            buildLawUpdatesA2ui,
+            structured,
+            args.language,
+          ),
         ],
-        structuredContent: {
-          updates: entries,
-          asOf,
-          datasetReviewedDate: LAW_UPDATES_DATASET_REVIEWED_DATE,
-          disclaimer,
-        },
+        structuredContent: structured,
       },
       {
         ...CACHE_TIERS.B_PUBLIC_HOUR,

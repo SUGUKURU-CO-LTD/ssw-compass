@@ -154,6 +154,16 @@ export class JwtTokenVerifier implements SswCompassTokenVerifier {
       return null;
     }
 
+    if (typeof claims.sub !== "string" || claims.sub.trim().length === 0) {
+      logger.warn({ event: "jwt_rejected", reason: "missing_sub" }, "jwt_rejected");
+      return null;
+    }
+
+    if (typeof claims.exp !== "number" || !Number.isFinite(claims.exp)) {
+      logger.warn({ event: "jwt_rejected", reason: "invalid_exp" }, "jwt_rejected");
+      return null;
+    }
+
     const nowSeconds = Math.floor(Date.now() / 1000);
     if (claims.exp < nowSeconds) {
       logger.warn({ event: "jwt_rejected", reason: "expired", exp: claims.exp }, "jwt_rejected");

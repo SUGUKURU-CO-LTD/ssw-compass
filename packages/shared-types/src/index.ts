@@ -58,6 +58,7 @@ export {
   SswLevel,
 } from "./forms-catalog.js";
 export {
+  ComputedDeadlineCase,
   DEADLINE_KIND,
   DeadlineEntry,
   type DeadlineKind,

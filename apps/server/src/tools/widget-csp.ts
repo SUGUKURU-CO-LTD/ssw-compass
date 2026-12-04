@@ -31,6 +31,17 @@ import { proRedirectDomains } from "../auth/upgrade-notice.js";
 
 const WIDGET_DOMAIN = "https://mcp.ssw-compass.jp";
 
+export const OFFICIAL_GO_JP_REDIRECT_DOMAINS = [
+  "https://www.moj.go.jp",
+  "https://www.isa.go.jp",
+  "https://www.maff.go.jp",
+  "https://www.mhlw.go.jp",
+  "https://www.mlit.go.jp",
+  "https://www.meti.go.jp",
+  "https://laws.e-gov.go.jp",
+  "https://elaws.e-gov.go.jp",
+] as const;
+
 /**
  * MCP/Anthropic ext-apps と OpenAI の双方が読む nested CSP。
  * Nested CSP read by both the MCP/Anthropic ext-apps and OpenAI hosts.
@@ -98,7 +109,7 @@ export function buildOpenAiWidgetCsp(): OpenAiWidgetCspMeta {
   return {
     connect_domains: [...ui.connectDomains],
     resource_domains: [...ui.resourceDomains],
-    redirect_domains: proRedirectDomains(),
+    redirect_domains: [...proRedirectDomains(), ...OFFICIAL_GO_JP_REDIRECT_DOMAINS],
   };
 }
 

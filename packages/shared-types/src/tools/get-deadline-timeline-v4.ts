@@ -12,10 +12,18 @@
  */
 
 import { z } from "zod";
-import { GetDeadlineTimelineInput } from "../get-deadline-timeline.js";
+import { GetDeadlineTimelineInput, TIMELINE_VISA_CATEGORY } from "../get-deadline-timeline.js";
 import { SUPPORTED_LANGUAGES } from "../i18n/supported-languages.js";
 
 export const GetDeadlineTimelineInputV4 = GetDeadlineTimelineInput.extend({
+  /**
+   * 対象の在留資格 (エントリポイント空引数 `{}` 呼び出し時は特定技能1号を既定とする)
+   */
+  visaCategory: z
+    .enum(TIMELINE_VISA_CATEGORY)
+    .default("tokutei_ginou_1")
+    .describe("対象の在留資格"),
+
   /**
    * 出力言語 (v3: ja/en/id → v4: 10言語)
    */

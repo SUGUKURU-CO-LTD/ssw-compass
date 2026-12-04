@@ -4,6 +4,7 @@
  * Pendaftaran alat submit_gyoseishoshi_approval
  */
 
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   type SswCompassToolAnnotation,
@@ -12,6 +13,8 @@ import {
 } from "@ssw/shared-types";
 import { SSW_COMPASS_TOOL_ICONS, toProtocolToolAnnotations } from "../metadata.js";
 import { submitGyoseishoshiApprovalHandler } from "./handler.js";
+
+const UI_RESOURCE_URI = "ui://compass/approval/1.0.0.html";
 
 export const SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION: SswCompassToolAnnotation = {
   readOnlyHint: false,
@@ -26,7 +29,8 @@ export const SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION: SswCompassToolAnnotation =
 };
 
 export function registerSubmitGyoseishoshiApprovalTool(server: McpServer): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "submit_gyoseishoshi_approval",
     {
       title: SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION.title,
@@ -37,7 +41,19 @@ export function registerSubmitGyoseishoshiApprovalTool(server: McpServer): void 
       inputSchema: SubmitGyoseishoshiApprovalInput,
       outputSchema: SubmitGyoseishoshiApprovalOutput,
       annotations: toProtocolToolAnnotations(SUBMIT_GYOSEISHOSHI_APPROVAL_ANNOTATION),
-      _meta: { icons: SSW_COMPASS_TOOL_ICONS },
+      _meta: {
+        icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "oauth2", scopes: ["compass:approve"] }],
+        ui: {
+          resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
+        },
+        "openai/outputTemplate": UI_RESOURCE_URI,
+        "openai/toolInvocation/invoking": "承認処理を実行中…",
+        "openai/toolInvocation/invoked": "承認結果を表示しました",
+        "openai/widgetAccessible": true,
+        "openai/resultCanProduceWidget": true,
+      },
     },
     submitGyoseishoshiApprovalHandler,
   );

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ssw-compass": {
+      "type": "http",
+      "url": "https://mcp.ssw-compass.jp/mcp"
+    }
+  }
+}

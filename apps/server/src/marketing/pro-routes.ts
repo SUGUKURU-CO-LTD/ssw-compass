@@ -16,6 +16,29 @@ type SignedAuthCode = {
   exp: number;
 };
 
+const EXACT_ALLOWED_OAUTH_REDIRECT_URIS = new Set([
+  "https://claude.ai/api/mcp/auth_callback",
+  "https://claude.com/api/mcp/auth_callback",
+  "https://chatgpt.com/connector_platform_oauth_redirect",
+]);
+
+export function isAllowedOAuthRedirectUri(raw: string): boolean {
+  if (EXACT_ALLOWED_OAUTH_REDIRECT_URIS.has(raw)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost") &&
+      parsed.username === "" &&
+      parsed.password === ""
+    );
+  } catch {
+    return false;
+  }
+}
+
 function env(name: string): string | undefined {
   const value = process.env[name];
   return value === undefined || value.length === 0 ? undefined : value;
@@ -201,7 +224,7 @@ function renderProPage(): string {
     </section>
   </main>
   <footer>
-    <p>導入相談: <a href="mailto:a_kabe@sugu-kuru.co.jp">a_kabe@sugu-kuru.co.jp</a> / <a href="/privacy">Privacy</a></p>
+    <p>導入相談: <a href="mailto:info@sugu-kuru.co.jp">info@sugu-kuru.co.jp</a> / <a href="/privacy">Privacy</a></p>
   </footer>
 </body>
 </html>`;
@@ -229,7 +252,7 @@ export function installProRoutes(app: Express): void {
       const plan = req.body?.["plan"] === "yearly" ? "yearly" : "monthly";
       const priceId = stripePriceId(plan);
       if (priceId === undefined) {
-        res.redirect(302, "mailto:a_kabe@sugu-kuru.co.jp?subject=SSW%20Compass%20Pro");
+        res.redirect(302, "mailto:info@sugu-kuru.co.jp?subject=SSW%20Compass%20Pro");
         return;
       }
       const body = new URLSearchParams({
@@ -312,6 +335,10 @@ export function installProRoutes(app: Express): void {
       method !== "S256"
     ) {
       res.status(400).type("text/plain; charset=utf-8").send("Invalid OAuth request.");
+      return;
+    }
+    if (!isAllowedOAuthRedirectUri(redirectUri)) {
+      res.status(400).type("text/plain; charset=utf-8").send("Invalid redirect_uri.");
       return;
     }
     const now = Math.floor(Date.now() / 1000);

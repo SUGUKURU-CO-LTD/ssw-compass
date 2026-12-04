@@ -40,9 +40,12 @@ export function registerListLawUpdatesTool(server: McpServer): void {
       annotations: toProtocolToolAnnotations(LIST_LAW_UPDATES_ANNOTATION),
       _meta: {
         icons: SSW_COMPASS_TOOL_ICONS,
+        securitySchemes: [{ type: "noauth" }],
         ui: {
           resourceUri: UI_RESOURCE_URI,
+          visibility: ["model", "app"],
         },
+        "com.google.antigravity/ui": { entrypoints: ["aux_pane"] },
         "openai/outputTemplate": UI_RESOURCE_URI,
         "openai/toolInvocation/invoking": "制度変動情報を確認中…",
         "openai/toolInvocation/invoked": "制度変動情報を表示しました",

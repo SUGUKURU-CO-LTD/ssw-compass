@@ -6,16 +6,20 @@
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
+  CASE_ID_PATTERN,
   DISCLAIMER_BY_LANG,
   PrepareDocumentPackageInput,
   PrepareDocumentPackageOutput,
   type SupportedLanguage,
 } from "@ssw/shared-types";
+import { buildDocumentPackageA2ui } from "../../a2ui/index.js";
+import { emitAuditEvent, sha256Hex } from "../../audit/writer.js";
 import { getRequestAuthContext } from "../../auth/auth-store.js";
 import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import {
@@ -34,6 +38,7 @@ function toCompletedPackageResult(input: {
   artifact: SavedPackageArtifact;
   disclaimer: string;
   message: string;
+  lang: SupportedLanguage;
 }): CallToolResult {
   const payload = PrepareDocumentPackageOutput.parse({
     task_id: input.taskId,
@@ -53,6 +58,12 @@ function toCompletedPackageResult(input: {
           `task_id: ${input.taskId}\n` +
           `署名付きURLの有効期限: ${input.artifact.signedUrlExpiresAt}\n\n${input.disclaimer}`,
       },
+      ...tryBuildA2uiContent(
+        "prepare_document_package",
+        buildDocumentPackageA2ui,
+        { ...payload, case_handle: input.caseHandle },
+        input.lang,
+      ),
       // resource_link: ホストがダウンロードリンクとして描画できるようにする
       // (テキストから署名 URL をコピペする必要がなくなる)。structuredContent /
       // annotations / HITL ゲート / 監査は変更しない (Part B3)。
@@ -101,9 +112,33 @@ export const prepareDocumentPackageHandler = instrumentTool(
     }
 
     const authContext = getRequestAuthContext();
-    assertHitlGate(authContext, "prepare_document_package", "L2");
 
     try {
+      assertHitlGate(authContext, "prepare_document_package", "L2");
+      const caseIdForAudit = CASE_ID_PATTERN.test(args.case_handle) ? args.case_handle : undefined;
+      const recordExportAudit = (status: string, taskId: string): void => {
+        emitAuditEvent({
+          timestamp: new Date().toISOString(),
+          actor: {
+            user_id_hash: sha256Hex(authContext.user_id),
+            tier: authContext.tier,
+            gyoseishoshi_number: authContext.gyoseishoshi_number,
+          },
+          action: "document_exported",
+          ...(caseIdForAudit === undefined ? {} : { case_id: caseIdForAudit }),
+          tool_id: "prepare_document_package",
+          legal_level: "L2",
+          input_hash: sha256Hex({
+            case_handle: args.case_handle,
+            procedure_type: args.procedure_type,
+            visa_category: args.visa_category,
+            industry: args.industry,
+          }),
+          output_hash: sha256Hex({ task_id: taskId, status }),
+          schema_version: "v1",
+        });
+      };
+
       const requestFingerprint = buildDocumentPackageRequestFingerprint(args);
       const idempotency = await resolvePackageIdempotency({
         authSubject: authContext.user_id,
@@ -113,17 +148,20 @@ export const prepareDocumentPackageHandler = instrumentTool(
       const taskId = idempotency.record.task_id;
       const existing = await findSavedPackageArtifact({ taskId, requestFingerprint });
       if (existing !== null) {
+        recordExportAudit("completed", taskId);
         return toCompletedPackageResult({
           taskId,
           caseHandle: args.case_handle,
           artifact: existing,
           disclaimer,
           message: "既存の書類パッケージを返します。",
+          lang,
         });
       }
 
       const enqueueResult = await enqueuePackageTask({ taskId, payload: args });
       if (enqueueResult === "queued") {
+        recordExportAudit("queued", taskId);
         const payload = PrepareDocumentPackageOutput.parse({
           task_id: taskId,
           status: "queued",
@@ -135,6 +173,12 @@ export const prepareDocumentPackageHandler = instrumentTool(
               type: "text",
               text: `書類パッケージ生成をキューに登録しました。\ntask_id: ${taskId}\n\n${disclaimer}`,
             },
+            ...tryBuildA2uiContent(
+              "prepare_document_package",
+              buildDocumentPackageA2ui,
+              { ...payload, case_handle: args.case_handle },
+              lang,
+            ),
           ],
           structuredContent: payload,
         };
@@ -142,12 +186,14 @@ export const prepareDocumentPackageHandler = instrumentTool(
       if (enqueueResult === "already_exists") {
         const completedByExecutor = await findSavedPackageArtifact({ taskId, requestFingerprint });
         if (completedByExecutor !== null) {
+          recordExportAudit("completed", taskId);
           return toCompletedPackageResult({
             taskId,
             caseHandle: args.case_handle,
             artifact: completedByExecutor,
             disclaimer,
             message: "既存の書類パッケージを返します。",
+            lang,
           });
         }
         logger.warn(
@@ -163,6 +209,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
 
       const artifact = await buildDocumentPackageArtifact(args);
       const saved = await savePackageArtifact({ taskId, artifact, requestFingerprint });
+      recordExportAudit("completed", taskId);
 
       logger.info(
         {
@@ -181,6 +228,7 @@ export const prepareDocumentPackageHandler = instrumentTool(
         artifact: saved,
         disclaimer,
         message: "書類パッケージを生成しました。",
+        lang,
       });
     } catch (error) {
       return toToolErrorResult(error, "prepare_document_package", args.language);

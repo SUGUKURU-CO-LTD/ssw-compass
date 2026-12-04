@@ -19,6 +19,7 @@ import {
   SubmitGyoseishoshiApprovalInput,
   type SupportedLanguage,
 } from "@ssw/shared-types";
+import { buildGyoseishoshiApprovalA2ui } from "../../a2ui/index.js";
 import {
   applyApprovalInputResponse,
   buildApprovalInputRequiredResult,
@@ -30,6 +31,7 @@ import { assertHitlGate } from "../../hitl/lockgate.js";
 import { logger } from "../../logger.js";
 import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
+import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 
@@ -70,9 +72,14 @@ export async function _submitGyoseishoshiApprovalInner(
   }
   assertHitlGate(authContext ?? null, "submit_gyoseishoshi_approval", "L2");
   if (args.approval_method === "esign") {
-    throw new Error(
-      "esign approval is not implemented in Sprint 4. Use checkbox_only or checkbox_with_seal.",
+    const esignError = Object.assign(
+      new Error("esign approval is not implemented. Use checkbox_only or checkbox_with_seal."),
+      {
+        userMessage:
+          "電子署名 (esign) 方式は現在未対応です。checkbox_only または checkbox_with_seal をご利用ください。",
+      },
     );
+    return toToolErrorResult(esignError, "submit_gyoseishoshi_approval", lang);
   }
   const sealImageHash = args.seal_image_base64
     ? createHash("sha256").update(args.seal_image_base64).digest("hex")
@@ -86,7 +93,7 @@ export async function _submitGyoseishoshiApprovalInner(
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const draft = await repository.createDraft({
       caseHandle: args.case_id,
-      sha256: args.draft_content_hash.replace(/^sha256:/, ""),
+      sha256: args.draft_content_hash,
       expiresAt,
     });
     const request = await repository.createApprovalRequest({
@@ -97,21 +104,31 @@ export async function _submitGyoseishoshiApprovalInner(
       idempotencyKey: args.draft_document_id,
       expiresAt,
     });
+    const inputRequiredBase = buildApprovalInputRequiredResult({
+      requestState: request.id,
+      message: `行政書士承認が必要です。内容を確認し、approve / edit / reject のいずれかを選択してください。\n\n${disclaimer}`,
+    });
+    const structured = {
+      approved: false,
+      case_id: args.case_id,
+      draft_document_id: args.draft_document_id,
+      requestState: request.id,
+      status: "input_required",
+      audit_event_recorded: true,
+      disclaimer,
+    };
     return {
-      ...buildApprovalInputRequiredResult({
-        requestState: request.id,
-        message:
-          "行政書士承認が必要です。内容を確認し、approve / edit / reject のいずれかを選択してください。",
-      }),
-      structuredContent: {
-        approved: false,
-        case_id: args.case_id,
-        draft_document_id: args.draft_document_id,
-        requestState: request.id,
-        status: "input_required",
-        audit_event_recorded: true,
-        disclaimer,
-      },
+      ...inputRequiredBase,
+      content: [
+        ...inputRequiredBase.content,
+        ...tryBuildA2uiContent(
+          "submit_gyoseishoshi_approval",
+          buildGyoseishoshiApprovalA2ui,
+          structured,
+          lang,
+        ),
+      ],
+      structuredContent: structured,
     };
   }
   if (args.requestState !== undefined) {
@@ -194,6 +211,16 @@ export async function _submitGyoseishoshiApprovalInner(
       };
     }
 
+    const structured = {
+      approved,
+      case_id: args.case_id,
+      draft_document_id: args.draft_document_id,
+      requestState: args.requestState,
+      status: approvalResult.status,
+      audit_event_recorded: true,
+      disclaimer,
+    };
+
     return {
       content: [
         {
@@ -205,16 +232,14 @@ export async function _submitGyoseishoshiApprovalInner(
             `status: ${approvalResult.status}\n` +
             `\n${disclaimer}`,
         },
+        ...tryBuildA2uiContent(
+          "submit_gyoseishoshi_approval",
+          buildGyoseishoshiApprovalA2ui,
+          structured,
+          lang,
+        ),
       ],
-      structuredContent: {
-        approved,
-        case_id: args.case_id,
-        draft_document_id: args.draft_document_id,
-        requestState: args.requestState,
-        status: approvalResult.status,
-        audit_event_recorded: true,
-        disclaimer,
-      },
+      structuredContent: structured,
     };
   }
 
@@ -248,6 +273,16 @@ export async function _submitGyoseishoshiApprovalInner(
     },
     "draft_approved",
   );
+  const structured = {
+    approved: true,
+    case_id: args.case_id,
+    draft_document_id: args.draft_document_id,
+    approval_method: args.approval_method,
+    approver_gyoseishoshi_number: args.approver_gyoseishoshi_number,
+    audit_event_recorded: true,
+    disclaimer,
+  };
+
   return {
     content: [
       {
@@ -259,16 +294,14 @@ export async function _submitGyoseishoshiApprovalInner(
           `承認者: ${args.approver_gyoseishoshi_number}\n` +
           `\n${disclaimer}`,
       },
+      ...tryBuildA2uiContent(
+        "submit_gyoseishoshi_approval",
+        buildGyoseishoshiApprovalA2ui,
+        structured,
+        lang,
+      ),
     ],
-    structuredContent: {
-      approved: true,
-      case_id: args.case_id,
-      draft_document_id: args.draft_document_id,
-      approval_method: args.approval_method,
-      approver_gyoseishoshi_number: args.approver_gyoseishoshi_number,
-      audit_event_recorded: true,
-      disclaimer,
-    },
+    structuredContent: structured,
   };
 }
 
