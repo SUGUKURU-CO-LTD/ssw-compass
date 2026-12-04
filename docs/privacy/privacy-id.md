@@ -1,7 +1,6 @@
 # Kebijakan Privasi SSW Compass
 
-> **Status**: Versi lengkap — Menunggu tinjauan akhir gyoseishoshi (redaksi wajib ditinjau gyoseishoshi bersertifikat)
-> **Terakhir diperbarui**: 2026-06-26
+> **Terakhir diperbarui**: 2026-12-04
 > **URL**: https://mcp.ssw-compass.jp/privacy
 > **Sumber resmi**: Isi yang disajikan di `/privacy` adalah `apps/server/src/privacy/policy.ts`. Dokumen ini adalah cermin versi manusia.
 
@@ -9,9 +8,9 @@
 
 ## 1. Pengelola Layanan
 
-- **Nama**: Sugukuru Inc. (スグクル株式会社)
-- **Alamat**: Prefektur Kagoshima, Jepang
-- **Kontak**: a_kabe@sugu-kuru.co.jp
+- **Nama**: SUGUKURU CO., LTD. (スグクル株式会社)
+- **Alamat**: 3F Pola Bldg., 1-2-32 Kokubu-chuo, Kirishima-shi, Kagoshima 899-4332, Jepang
+- **Kontak**: info@sugu-kuru.co.jp
 
 ---
 
@@ -72,9 +71,7 @@ Kami tidak secara sengaja mengumpulkan informasi pribadi. Metadata keamanan oper
 
 ## 7. Hak Anda
 
-Ini adalah layanan informasi anonim dan gratis yang, sebagai aturan, tidak menyimpan informasi pribadi. Oleh karena itu, biasanya tidak ada data yang terkait dengan individu tertentu yang dapat diungkapkan, dikoreksi, atau dihapus. Untuk pertanyaan atau permintaan privasi, hubungi a_kabe@sugu-kuru.co.jp; kami akan menanggapi secara tepat sesuai hukum yang berlaku.
-
-> **Menunggu tinjauan gyoseishoshi**: prosedur penanganan permintaan konkret berdasarkan APPI.
+Ini adalah layanan informasi anonim dan gratis yang, sebagai aturan, tidak menyimpan informasi pribadi. Oleh karena itu, biasanya tidak ada data yang terkait dengan individu tertentu yang dapat diungkapkan, dikoreksi, atau dihapus. Untuk pertanyaan atau permintaan privasi berdasarkan APPI, hubungi info@sugu-kuru.co.jp; kami akan menanggapi secara tepat sesuai hukum yang berlaku.
 
 ---
 
@@ -95,8 +92,6 @@ Layanan ini hanya menyediakan informasi umum.
 Untuk kasus individu, konsultasikan dengan gyoseishoshi bersertifikat, pengacara, atau organisasi dukungan terdaftar.
 Layanan ini mematuhi Gyoseishoshi Act Pasal 19 yang diubah (lingkup penyediaan informasi) dan tidak menyiapkan dokumen permohonan resmi atas nama Anda.
 
-> **Menunggu tinjauan gyoseishoshi**: pernyataan definitif tentang undang-undang tertentu akan difinalkan setelah tinjauan profesional.
-
 ---
 
 ## 10. Perubahan Kebijakan
@@ -108,14 +103,10 @@ Perubahan signifikan akan diumumkan sebelumnya bila memungkinkan.
 
 ## 11. Kontak
 
-Pertanyaan privasi: a_kabe@sugu-kuru.co.jp
+Pertanyaan privasi: info@sugu-kuru.co.jp
 
 ---
 
 ## 12. Hukum yang Berlaku
 
 Kebijakan ini diatur oleh hukum Jepang dan ditafsirkan serta dijalankan sesuai dengan Act on the Protection of Personal Information (APPI) dan peraturan terkait.
-
----
-
-*Redaksi final kebijakan ini wajib ditinjau oleh gyoseishoshi bersertifikat sebelum dipublikasikan.*

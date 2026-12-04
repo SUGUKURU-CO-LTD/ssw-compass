@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "jp.co.sugu-kuru/ssw-compass",
+  "title": "SSW Compass — Japan Visa Procedure Guide",
+  "description": "Japan SSW visa procedure guide, document checklists, deadlines & compatibility (official sources).",
+  "version": "2.2.0",
+  "websiteUrl": "https://mcp.ssw-compass.jp/docs",
+  "repository": {
+    "url": "https://github.com/SUGUKURU-CO-LTD/ssw-compass",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://mcp.ssw-compass.jp/.well-known/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.ssw-compass.jp/mcp"
+    }
+  ]
+}

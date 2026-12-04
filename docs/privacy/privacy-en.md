@@ -1,7 +1,6 @@
 # SSW Compass Privacy Policy
 
-> **Status**: Full version — Pending final gyoseishoshi review (wording must be reviewed by a certified gyoseishoshi)
-> **Last updated**: 2026-06-26
+> **Last updated**: 2026-12-04
 > **URL**: https://mcp.ssw-compass.jp/privacy
 > **Canonical**: The body served at `/privacy` is `apps/server/src/privacy/policy.ts`. This document is its human-facing mirror.
 
@@ -9,9 +8,9 @@
 
 ## 1. Service Operator
 
-- **Name**: Sugukuru Inc. (スグクル株式会社)
-- **Address**: Kagoshima Prefecture, Japan
-- **Contact**: a_kabe@sugu-kuru.co.jp
+- **Name**: SUGUKURU CO., LTD. (スグクル株式会社)
+- **Address**: 3F Pola Bldg., 1-2-32 Kokubu-chuo, Kirishima-shi, Kagoshima 899-4332, Japan
+- **Contact**: info@sugu-kuru.co.jp
 
 ---
 
@@ -72,9 +71,7 @@ We do not intentionally collect personal information. Operational security metad
 
 ## 7. Your Rights
 
-This is an anonymous, free informational service that, as a rule, holds no personal information. Accordingly, there is normally no data tied to a specific individual that is subject to disclosure, correction, or deletion. For privacy questions or requests, contact a_kabe@sugu-kuru.co.jp; we will respond appropriately under applicable law.
-
-> **Pending gyoseishoshi review**: concrete request-handling procedures under APPI.
+This is an anonymous, free informational service that, as a rule, holds no personal information. Accordingly, there is normally no data tied to a specific individual that is subject to disclosure, correction, or deletion. For privacy questions or requests under APPI, contact info@sugu-kuru.co.jp; we will respond appropriately under applicable law.
 
 ---
 
@@ -95,8 +92,6 @@ This service provides general information only.
 For individual cases, consult a certified gyoseishoshi, attorney, or registered support organization.
 It complies with the amended Gyoseishoshi Act Article 19 (scope of information provision) and does not prepare official application documents on your behalf.
 
-> **Pending gyoseishoshi review**: definitive statements on specific statutes to be finalized after professional review.
-
 ---
 
 ## 10. Policy Changes
@@ -108,14 +103,10 @@ Significant changes will be announced in advance where feasible.
 
 ## 11. Contact
 
-Privacy inquiries: a_kabe@sugu-kuru.co.jp
+Privacy inquiries: info@sugu-kuru.co.jp
 
 ---
 
 ## 12. Governing Law
 
 This policy is governed by the laws of Japan and is interpreted and operated in accordance with the Act on the Protection of Personal Information (APPI) and related laws.
-
----
-
-*The final wording of this policy must be reviewed by a certified gyoseishoshi before publication.*

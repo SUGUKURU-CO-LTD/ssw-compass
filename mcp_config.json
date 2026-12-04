@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "ssw-compass": {
+      "url": "https://mcp.ssw-compass.jp/mcp",
+      "tools": {
+        "search_visa": {
+          "eager": true
+        },
+        "classify_procedure": {
+          "eager": true
+        },
+        "get_deadline_timeline": {
+          "eager": true
+        },
+        "list_visa_documents": {
+          "eager": true
+        },
+        "validate_zairyu_compatibility": {
+          "eager": true
+        },
+        "list_law_updates": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

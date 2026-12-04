@@ -5,7 +5,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [Unreleased] — v2.2
+## [2.2.0] — 2026-12-04
+
+### Added
+- **A2UI v1.0 Declarative UI Payloads (`application/a2ui+json`)**: Implemented A2UI v1.0 schema/validator (`UAX31_IDENTIFIER_RE`, reachability checks, response-minimization PII/internal-field guards) and 8 surface builders (`search`, `classify`, `timeline`, `checklist`, `validate`, `law-updates`, `package`, `approval`) emitted on `content[1]` across all tools.
+- **2 New Pro MCP Apps UIs (`ui/ssw-package`, `ui/ssw-approval`)**: Full 8-UI suite (`6` public + `2` Pro) with SHA-256 CSP hashes, `<= 512 KB` single-file bundles, SEP-1865 host theming, and MRTR round-trip approval controls.
+- **Multi-Host Plugin & Registry Manifests**: Added `server.json` (`jp.co.sugu-kuru/ssw-compass`), `plugin.json`, `mcp_config.json`, `mcp.json`, `.mcp.json`, `.cursor-plugin/plugin.json`, `assets/logo.svg`, `skills/ssw-visa-compass/SKILL.md`, `rules/ssw-compass.md`, and `README.ja.md`.
+- **Directory & Discovery Endpoints**: Added `/.well-known/openai-apps-challenge`, `/.well-known/ai-catalog.json`, `publicDiscoveryCors` on `/.well-known/*` & `/health`, `https://claude.com` in `ALLOWED_MCP_ORIGINS`, `OPTIONS /mcp` preflight, and Antigravity `_meta["com.google.antigravity/ui"].entrypoints` on `list_visa_documents`, `get_deadline_timeline`, and `list_law_updates`.
+- **17th Active Field & Compliance Logic**: Added `リネンサプライ` (`linen_supply`) to workflow prompts, `employment_arrangement` / `employment_type` 2-field dispatch validation (`agriculture` & `fishery` only), and `renewal_application_accepted` (`特例期間` §20-6) warning handling.
+
+### Changed
+- **Unified `2.2.0` Release**: Synchronized version across root `package.json`, `apps/server/package.json`, `SERVER_INFO`, Server Card (`/.well-known/mcp.json`, `/.well-known/mcp-server-card.json`), `server/discover`, `openapi.json`, and `otel.ts`.
+- **Route Gating & OAuth Hardening**: Gated `/pro*`, `/billing*`, `/oauth*`, and `/.well-known/oauth-*` behind `SSW_PRO_ROUTES_ENABLED === "true"` (default `GET /` redirects to `/docs`); added explicit `redirect_uri` allowlist validation on `/oauth/authorize`.
+- **Finalized Legal & Docs Pages**: Finalized `/privacy`, `/terms`, `/docs`, `README.md`, `docs/internal-onboarding.md`, `docs/cloudflare-migration-runbook.md` (`Bot Fight Mode: OFF`), `SECURITY.md`, and `CONTRIBUTING.md` (`SUGUKURU CO., LTD.`, `info@sugu-kuru.co.jp`).
+- **UI Modernization**: Updated `packages/ui-bridge` and all 6 public UIs for Japanese IME safety, `<progress>` CSP compliance, `safePrimaryHref` (`*.go.jp`), and 1-click TSV/Markdown export.
+
+### Fixed
+- **Infra Ingress Hardening (`infra/terraform/envs/prod/main.tf`)**: Set `ingress = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"` and updated `session_affinity = false` for stateless `/mcp`.
+- **Security & Tool Edge Cases**: Stripped control characters before injection pattern checks in `output-sanitizer.ts`; enforced finite `exp` & non-empty `sub` in `token-verifier.ts`; preserved `sha256:` prefix in `submit_gyoseishoshi_approval`; fixed `contract_start` reference form (`参考様式第3-1-2号`).
+
+---
+
+## [Unreleased] — v2.2 (Pre-release history)
 
 ### Added
 - `get_package_status` 新規ツール (L2、Pro + gyoseishoshi、`compass:draft`): prepare_document_package で生成済みのパッケージ状態を idempotency_key で照会し、完了済みなら新しい短期署名 URL を再発行する。呼び出し元 principal にスコープ (`sha256(authSubject) + idempotency_key`)。read-only (状態変更なし)。

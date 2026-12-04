@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="SSW Compass">
+  <defs>
+    <linearGradient id="sswBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A2540" />
+      <stop offset="100%" stop-color="#173A63" />
+    </linearGradient>
+    <linearGradient id="sswNorth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="sswSouth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer rounded container (~10% margin on all sides for crisp light/dark theme contrast) -->
+  <rect x="48" y="48" width="416" height="416" rx="92" fill="url(#sswBg)" stroke="#38BDF8" stroke-width="6" />
+
+  <!-- Outer compass dial ring -->
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#38BDF8" stroke-width="6" opacity="0.35" />
+  <circle cx="256" cy="256" r="124" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.22" />
+
+  <!-- Cardinal tick marks (N, E, S, W) -->
+  <line x1="256" y1="92" x2="256" y2="118" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" />
+  <line x1="256" y1="394" x2="256" y2="420" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" />
+  <line x1="92" y1="256" x2="118" y2="256" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" />
+  <line x1="394" y1="256" x2="420" y2="256" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Stylized horizontal torii-inspired crossbar behind needle -->
+  <path d="M160 198 Q256 184 352 198" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" opacity="0.8" />
+  <line x1="184" y1="220" x2="328" y2="220" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+
+  <!-- Compass needle rotated slightly NE (32deg) -->
+  <g transform="rotate(32 256 256)">
+    <!-- North pointer (gold) -->
+    <polygon points="256,126 292,256 256,242 220,256" fill="url(#sswNorth)" />
+    <!-- South pointer (silver-white) -->
+    <polygon points="256,386 292,256 256,270 220,256" fill="url(#sswSouth)" />
+  </g>
+
+  <!-- Center pivot jewel -->
+  <circle cx="256" cy="256" r="20" fill="#0A2540" stroke="#FFFFFF" stroke-width="5" />
+  <circle cx="256" cy="256" r="7" fill="#38BDF8" />
+</svg>

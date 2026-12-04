@@ -1,0 +1,18 @@
+{
+  "name": "ssw-compass",
+  "displayName": "特定技能ビザ手続コンパス | SSW Compass Japan (SUGUKURU)",
+  "version": "2.2.0",
+  "description": "出入国在留管理庁等の一次情報に基づき日本の特定技能（SSW）ビザ手続・必要書類・法定期限・在留資格適合性・法改正を案内するMCPアプリ（提供：スグクル株式会社）。Official-source guide for Japanese Specified Skilled Worker (SSW) visa procedures, document checklists, deadlines, and zairyu compatibility.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "技能実習2号から特定技能1号・農業へ変更したい。申請種別・必要書類（省略候補）・届出期限を整理して",
+    "Show required documents (omission candidates separated) and 14-day notification deadlines for SSW (i) agriculture change of status",
+    "Saya ingin memeriksa syarat pindah ke Tokutei Ginou (i) bidang pertanian, daftar dokumen, dan tenggat pemberitahuan 14 hari"
+  ],
+  "author": {
+    "name": "スグクル株式会社 (SUGUKURU CO., LTD.)",
+    "url": "https://sugu-kuru.co.jp"
+  },
+  "homepage": "https://mcp.ssw-compass.jp/docs",
+  "repository": "https://github.com/SUGUKURU-CO-LTD/ssw-compass"
+}

@@ -1,49 +1,45 @@
-# SSW Compass — 公開ドキュメント草案 / Public Documentation Draft / Draf Dokumentasi Publik
+# SSW Compass — 公開ドキュメント / Public Documentation / Dokumentasi Publik
 
-> 審査提出用の公開ドキュメントページ草案。確定文言は人間レビュー後に公開する。
-> 本番エンドポイント / Production endpoint: `https://mcp.ssw-compass.jp/mcp`
-> ホームページ / Homepage: `https://mcp.ssw-compass.jp`
+> **バージョン**: `2.2.0` (`2026-12-04`)
+> **本番エンドポイント / Production endpoint**: `https://mcp.ssw-compass.jp/mcp`
+> **ドキュメントページ / Documentation page**: `https://mcp.ssw-compass.jp/docs`
 
 ---
 
 ## 1. サービス概要 / Overview / Ikhtisar
 
-SSW Compass は、日本の**特定技能（SSW / 特定技能）ビザ手続き**に関する情報を、
-出入国在留管理庁などの**公式一次情報に基づいて**提供する、公開・匿名・読み取り中心の
-**MCP アプリ**です。Claude / ChatGPT などの AI アシスタントから「ツール」として呼び出して使います。
+SSW Compass は、日本の**特定技能（SSW）ビザ手続き**に関する情報を、出入国在留管理庁などの**公式一次情報（`*.go.jp`）に基づいて**提供する、公開・匿名・読み取り中心の **MCP アプリ**です。Claude / ChatGPT / Google Antigravity / Cursor / VS Code などの AI アシスタントから接続して利用します。
 
-- 提供主体 / Operator: スグクル株式会社（Sugukuru Inc.）, 鹿児島県
-- 認証 / Auth: 読み取りツール 6 種は匿名・無料（Server Card `auth.type: none`）
-- 言語 / Languages: 10 言語入力対応（`ja / en / id / zh-CN / zh-TW / vi / tl / th / km / my`）。
-  Vertex grounding の本格対応は ja / en / id、他 7 言語は段階的改善中。
+- 提供主体 / Operator: スグクル株式会社（SUGUKURU CO., LTD.）, 〒899-4332 鹿児島県霧島市国分中央１丁目２−３２ ポーラビル３階
+- 認証 / Auth: 公開読み取りツール 6 種は匿名・無料（Server Card `auth.type: "none"`）
+- 言語 / Languages: 10 言語入力対応（`ja / en / id / zh-CN / zh-TW / vi / tl / th / km / my`）。Vertex grounding の本格対応は `ja` / `en` / `id`、全言語で定型免責事項を出力。
 - ライセンス / License: Apache-2.0
 
 **3 つの根本原則（不変）**
-1. 個人情報を扱わない（氏名・在留番号・パスポート番号・マイナンバー・完全な生年月日は受け付けない。年月のみ）。
-2. 法律行為はしない（情報提供のみ。全回答に免責事項を付与）。
-3. 一次情報のみ（公式ソースかつ信頼度 ≥ 0.7。AI の推測にはフォールバックしない）。
+1. 個人情報を扱わない（氏名・在留カード番号・パスポート番号・マイナンバー・完全な生年月日は受け付けない。年月 `YYYY-MM` のみ）。
+2. 法律行為はしない（情報提供のみ。全回答に免責事項を付与、改正行政書士法第19条遵守）。
+3. 一次情報のみ（公式ソースかつ信頼度 `>= 0.7`。AI の推測にはフォールバックしない）。
 
 ---
 
-## 2. 対応ツール / Tools / Alat
+## 2. 対応ツール（公開 6 + Pro 3） / Tools / Alat
 
-### 読み取り専用ツール（6 種・匿名・無料 / L0・L1）
+### 公開読み取り専用ツール（6 種・匿名・無料 / L0・L1）
 
-| ツール | 役割 | UI ウィジェット |
-|---|---|---|
-| `search_visa` | 一次情報源から特定技能・関連手続きを検索 | `ssw-search` |
-| `classify_procedure` | 現在資格・希望資格・所在地から必要な申請種別を判定 | `ssw-classify` |
-| `get_deadline_timeline` | 法定期限タイムライン（14日以内届出・定期届出・更新・通算5年上限等） | `ssw-timeline` |
-| `list_visa_documents` | 申請区分・分野別の必要書類リスト（省略条件適用） | `ssw-checklist` |
-| `validate_zairyu_compatibility` | 在留資格と就労の適合性判定（不法就労アラート H06） | `ssw-validate` |
-| `list_law_updates` | 入管法・手数料・様式改正の制度変動フィード | （専用ウィジェットなし） |
+| ツール | 役割 | MCP Apps UI (`ui://`) | A2UI v1.0 |
+|---|---|---|---|
+| `search_visa` | 一次情報源から特定技能・関連手続きを検索 | `ui://compass/search/1.0.0.html` | `a2ui://ssw-compass/search/*` |
+| `classify_procedure` | 現在資格・希望資格・所在地から必要な申請種別を判定 | `ui://compass/classify/1.0.0.html` | `a2ui://ssw-compass/classify/*` |
+| `get_deadline_timeline` | 法定期限タイムライン（14日以内届出・定期届出・更新・通算5年上限等） | `ui://compass/timeline/1.0.0.html` | `a2ui://ssw-compass/timeline/*` |
+| `list_visa_documents` | 申請区分・分野別の必要書類リスト（省略条件・直接/派遣対応） | `ui://compass/checklist/1.0.0.html` | `a2ui://ssw-compass/checklist/*` |
+| `validate_zairyu_compatibility` | 在留資格と就労の適合性判定（H06・派遣2分野制限・特例期間） | `ui://compass/validate/1.0.0.html` | `a2ui://ssw-compass/validate/*` |
+| `list_law_updates` | 入管法・手数料・様式改正の制度変動フィード | `ui://compass/law-updates/1.0.0.html` | `a2ui://ssw-compass/law-updates/*` |
 
-5 種の MCP App UI ウィジェット（`ui/` 配下）が検索結果・判定・タイムライン・チェックリスト・適合性判定を視覚的に表示します（10言語の母語エラー表示・再試行ボタン付き）。
+公開 6 ツールすべてに MCP Apps インタラクティブ UI（`ui/ssw-*`）と A2UI v1.0 宣言的 UI ペイロード（`application/a2ui+json`）が付属します。
 
 ### Pro tier ツール（3 種・契約ユーザー向けゲート / L2, ADR-024）
 
-Pro ツールは契約ユーザー向けです。匿名の `tools/list` には表示されず、認証済み Pro コンテキストでのみ表示されます。
-実行時も scope / HITL ゲートで保護され、匿名・無料ユーザーは拒否されます。
+Pro ツールは契約ユーザー向けです。匿名の `tools/list` には表示されず、認証済み Pro コンテキストでのみ表示されます（Pro 専用 UI 2 画面 `ui://compass/package/1.0.0.html`・`ui://compass/approval/1.0.0.html` と合わせ全 8 UI 構成）。
 
 | ツール | 役割 | スコープ |
 |---|---|---|
@@ -55,34 +51,25 @@ Pro ツールは契約ユーザー向けです。匿名の `tools/list` には�
 
 ## 3. 使い方 / How to use / Cara penggunaan
 
-1. 対応する AI アシスタント（Claude Desktop / Claude Web / ChatGPT など）で SSW Compass を有効化する。
-2. 特定技能ビザ手続きについて自然言語で質問する（例は `docs/submission/example-prompts.md`）。
-3. ツールが一次情報に基づく回答とウィジェットを返す。回答には必ず免責事項が付く。
+- **Claude / ChatGPT**: Connectors 設定から `https://mcp.ssw-compass.jp/mcp` を追加（認証不要）。
+- **Google Antigravity (AGY)**: `agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass`
+- **Claude Code**: `claude mcp add --transport http ssw-compass https://mcp.ssw-compass.jp/mcp`
+- 特定技能ビザ手続きについて自然言語で質問すると、一次情報に基づく回答・UI ウィジェット・標準免責事項が返ります。
 
 > 個人情報（氏名・番号・完全な生年月日）は入力しないでください。検出時は自動でブロックされ、処理されません。
 
 ---
 
-## 4. 制約 / Constraints / Batasan
+## 4. 制約・プライバシー / Constraints & Privacy
 
-- **情報提供のみ**。法的助言・行政書士業務ではありません。
-- **改正行政書士法§19**（2026年1月1日施行）: 官公署提出書類の作成を業として行えるのは行政書士のみ。本サービスは値の提示・情報提供にとどまります。
-- **PII 非取扱い**: 個人を特定する情報は受け付けず、保存しません（年月のみ）。
-- **一次情報のみ**: 出入国在留管理庁等の公式資料に基づき、信頼度 ≥ 0.7 でフィルタ。
-- **Pro 契約機能**: 書類パッケージや行政書士承認の記録は、契約・資格確認・HITL 承認を前提とします。
+- **情報提供のみ**。法的助言・行政書士業務（改正行政書士法第19条）ではありません。
+- **プライバシーポリシー**: `https://mcp.ssw-compass.jp/privacy`（個人情報を収集・保存せず、7 年間 WORM 監査ログにも PII を含めません。越境移転なし `asia-northeast1`）。
+- **利用規約**: `https://mcp.ssw-compass.jp/terms`
 
 ---
 
-## 5. プライバシー方針への導線 / Privacy / Privasi
+## 5. 連絡先 / Contact / Kontak
 
-- プライバシーポリシー / Privacy Policy: `https://mcp.ssw-compass.jp/privacy`
-- 個人情報を収集しません。セキュリティ目的のログ（アクセス時刻・ツール種別・エラー）のみを Google Cloud Logging で扱います。
-- 監査ログは 7 年保持（行政書士法§9 業務帳簿要件に準拠）。越境移転なし（asia-northeast1）。
-
----
-
-## 6. 連絡先 / Contact / Kontak
-
-- 運営 / Operator: スグクル株式会社（Sugukuru Inc.）
-- 連絡先 / Contact: a_kabe@sugu-kuru.co.jp
-- 所在地 / Address: 鹿児島県 / Kagoshima Prefecture, Japan
+- 運営 / Operator: スグクル株式会社（SUGUKURU CO., LTD.）
+- 連絡先 / Contact: `info@sugu-kuru.co.jp`
+- 所在地 / Address: 〒899-4332 鹿児島県霧島市国分中央１丁目２−３２ ポーラビル３階
