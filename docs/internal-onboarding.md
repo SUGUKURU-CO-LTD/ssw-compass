@@ -34,7 +34,7 @@ https://mcp.ssw-compass.jp/mcp
 agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass
 ```
 
-スキル（`skills/ssw-visa-compass/SKILL.md`）とルール（`rules/ssw-compass.md`）が同時に導入され、`list_visa_documents` / `get_deadline_timeline` / `list_law_updates` の補助ペイン（`aux_pane`）も利用できます。
+スキル（`skills/ssw-visa-compass/SKILL.md`）とルール（`rules/AGENTS.md`）が同時に導入され、`list_visa_documents` / `get_deadline_timeline` / `list_law_updates` の補助ペイン（`aux_pane`）も利用できます。
 
 ### 2-2. Claude Web / ChatGPT Web（ブラウザ利用）
 

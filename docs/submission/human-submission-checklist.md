@@ -47,7 +47,7 @@ Use this short description where the form asks for an app summary:
 
 ## Google Antigravity / Cursor / Official MCP Registry
 
-1. **Google Antigravity**: Verify `agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass` installs `plugin.json`, `mcp_config.json`, `assets/logo.svg`, `skills/ssw-visa-compass/SKILL.md`, and `rules/ssw-compass.md`. Verify `aux_pane` / `global` entrypoints open cleanly.
+1. **Google Antigravity**: Verify `agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass` installs `plugin.json`, `mcp_config.json`, `assets/logo.svg`, `skills/ssw-visa-compass/SKILL.md`, and `rules/AGENTS.md`. Verify `aux_pane` / `global` entrypoints open cleanly.
 2. **Cursor Marketplace**: Verify `.cursor-plugin/plugin.json` (`publisher: "sugukuru"`, `./mcp.json`).
 3. **Official MCP Registry**: Publish `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.0"`).
 

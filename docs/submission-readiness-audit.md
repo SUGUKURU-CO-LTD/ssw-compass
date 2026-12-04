@@ -13,7 +13,7 @@
 | R3 | 5 compliant PNG screenshots | Ready | Committed under `docs/screenshots/`, 1200px width, `pnpm run check:submission:strict` passes |
 | R4 | Public 6 UIs + Pro 2 UIs (8 total) + A2UI v1.0 | Ready | `ui://compass/<feature>/1.0.0.html` (all `<= 512 KB`, SHA-256 CSP, Trusted Types) + `application/a2ui+json` on `content[1]` |
 | R5 | Discovery endpoints & CORS | Ready | `/.well-known/mcp.json`, `/.well-known/mcp-server-card.json`, `/.well-known/ai-catalog.json`, `/.well-known/ai-plugin.json`, `/.well-known/openapi.json`, `/.well-known/openai-apps-challenge`, `/.well-known/icon-*.png` |
-| R6 | Multi-host plugin & registry manifests | Ready | `server.json`, `plugin.json`, `mcp_config.json`, `mcp.json`, `.mcp.json`, `.cursor-plugin/plugin.json`, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/ssw-compass.md` |
+| R6 | Multi-host plugin & registry manifests | Ready | `server.json`, `plugin.json`, `mcp_config.json`, `mcp.json`, `.mcp.json`, `.cursor-plugin/plugin.json`, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/AGENTS.md` |
 | R7 | Pro route gating & OAuth redirect allowlist | Ready | `SSW_PRO_ROUTES_ENABLED` defaults off (`404` on `/pro*`, `/billing*`, `/oauth*`, `/.well-known/oauth-*`); `GET /` redirects `302` to `/docs` |
 | R8 | Demo video | Not required | Current Anthropic guidance accepts 3–5 PNG carousel screenshots only |
 | R9 | Production deploy & live host probe | Pending deploy | Deploy `v2.2.0` to Cloud Run prod (with `OPENAI_APPS_CHALLENGE_TOKEN` if submitting to OpenAI) and run live smoke checks |

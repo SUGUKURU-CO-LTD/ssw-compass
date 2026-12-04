@@ -28,7 +28,7 @@
     "compliance"
   ],
   "rules": [
-    "rules/ssw-compass.md"
+    "rules/AGENTS.md"
   ],
   "skills": [
     "skills/ssw-visa-compass"

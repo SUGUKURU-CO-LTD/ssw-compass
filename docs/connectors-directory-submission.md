@@ -56,7 +56,7 @@
   - `get_deadline_timeline`: `_meta["com.google.antigravity/ui"] = { entrypoints: ["aux_pane"] }`
   - `list_law_updates`: `_meta["com.google.antigravity/ui"] = { entrypoints: ["aux_pane"] }`
 - **MCP Registry (`server.json`)**: `jp.co.sugu-kuru/ssw-compass` (`version: "2.2.0"`).
-- **Cursor Plugin (`.cursor-plugin/plugin.json`)**: `publisher: "sugukuru"`, `mcpServers: "./mcp.json"`, `skills/ssw-visa-compass`, `rules/ssw-compass.md`.
+- **Cursor Plugin (`.cursor-plugin/plugin.json`)**: `publisher: "sugukuru"`, `mcpServers: "./mcp.json"`, `skills/ssw-visa-compass`, `rules/AGENTS.md`.
 
 ---
 

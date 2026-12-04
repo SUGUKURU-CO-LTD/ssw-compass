@@ -49,7 +49,7 @@
 
 | 要件 | 状況 | 備考 |
 |---|---|---|
-| Google Antigravity Plugin | Ready | `plugin.json`, `mcp_config.json`（公開 6 ツール `"eager": true`）, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/ssw-compass.md`。 |
+| Google Antigravity Plugin | Ready | `plugin.json`, `mcp_config.json`（公開 6 ツール `"eager": true`）, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/AGENTS.md`。 |
 | Antigravity UI Entrypoints | Ready | `list_visa_documents` (`aux_pane`, `global`), `get_deadline_timeline` (`aux_pane`), `list_law_updates` (`aux_pane`)。 |
 | Cursor Marketplace | Ready | `.cursor-plugin/plugin.json` (`publisher: "sugukuru"`, `./mcp.json`)。 |
 | Official MCP Registry | Ready | `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.0"`)。 |
