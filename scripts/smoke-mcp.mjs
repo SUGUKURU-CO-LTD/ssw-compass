@@ -69,9 +69,13 @@ const requiredTools =
     : [...READ_ONLY_TOOLS, ...PRO_TOOLS];
 
 function parseSse(text) {
-  const line = text.split(/\r?\n/).find((candidate) => candidate.startsWith("data: "));
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    return JSON.parse(trimmed);
+  }
+  const line = trimmed.split(/\r?\n/).find((candidate) => candidate.startsWith("data: "));
   if (line === undefined) {
-    throw new Error(`No SSE data line found. Response starts with: ${text.slice(0, 160)}`);
+    throw new Error(`No JSON/SSE payload found. Response starts with: ${text.slice(0, 160)}`);
   }
   return JSON.parse(line.slice("data: ".length));
 }
