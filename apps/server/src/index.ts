@@ -1,3 +1,6 @@
+import { realpathSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   ANONYMOUS_AUTH_CONTEXT,
@@ -816,8 +819,17 @@ export async function startServer(port?: number): Promise<void> {
   });
 }
 
-const isDirectRun = import.meta.url === `file://${process.argv[1]}`;
-if (isDirectRun) {
+export function checkIsMainModule(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined || entry.length === 0) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return import.meta.url === pathToFileURL(resolve(entry)).href;
+  }
+}
+
+if (checkIsMainModule()) {
   startServer().catch((err: unknown) => {
     const message = err instanceof Error ? err.message : "unknown";
     logger.fatal({ err: message }, "server_start_failed");
