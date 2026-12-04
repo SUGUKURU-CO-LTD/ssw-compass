@@ -354,14 +354,18 @@ export function createApp(): Express {
 
   // OpenAI Apps SDK domain verification endpoint
   app.options("/.well-known/openai-apps-challenge", publicDiscoveryCors);
-  app.get("/.well-known/openai-apps-challenge", publicDiscoveryCors, (_req: Request, res: Response) => {
-    const trimmedToken = (process.env["OPENAI_APPS_CHALLENGE_TOKEN"] ?? "").trim();
-    if (trimmedToken === "") {
-      res.status(404).type("text/plain; charset=utf-8").send("Not Found");
-      return;
-    }
-    res.status(200).type("text/plain; charset=utf-8").send(trimmedToken);
-  });
+  app.get(
+    "/.well-known/openai-apps-challenge",
+    publicDiscoveryCors,
+    (_req: Request, res: Response) => {
+      const trimmedToken = (process.env["OPENAI_APPS_CHALLENGE_TOKEN"] ?? "").trim();
+      if (trimmedToken === "") {
+        res.status(404).type("text/plain; charset=utf-8").send("Not Found");
+        return;
+      }
+      res.status(200).type("text/plain; charset=utf-8").send(trimmedToken);
+    },
+  );
 
   // SEP-2127 AI Catalog discovery endpoint
   app.options("/.well-known/ai-catalog.json", publicDiscoveryCors);
@@ -535,7 +539,12 @@ export function createApp(): Express {
           "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
         )
         .type("text/html; charset=utf-8")
-        .send(renderPolicyHtml("SSW Compass — プライバシーポリシー / Privacy Policy", PRIVACY_POLICY_TEXT));
+        .send(
+          renderPolicyHtml(
+            "SSW Compass — プライバシーポリシー / Privacy Policy",
+            PRIVACY_POLICY_TEXT,
+          ),
+        );
       return;
     }
     res

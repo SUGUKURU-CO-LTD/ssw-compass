@@ -111,7 +111,8 @@ const I18N = {
     employmentModeLabel: "Employment mode",
     directMode: "Direct hire",
     dispatchMode: "Dispatch (Haken)",
-    dispatchAllowedNote: "Labor dispatch is permitted in agriculture and fishery when statutory requirements are met.",
+    dispatchAllowedNote:
+      "Labor dispatch is permitted in agriculture and fishery when statutory requirements are met.",
     dispatchBlockedNote:
       "Labor dispatch is ONLY permitted in agriculture and fishery. All other SSW industries require direct employment.",
     orgProfiles: {
@@ -165,7 +166,8 @@ const I18N = {
     employmentModeLabel: "Jenis kontrak",
     directMode: "Perekrutan langsung",
     dispatchMode: "Penyaluran (Haken)",
-    dispatchAllowedNote: "Penyaluran tenaga kerja diizinkan di sektor pertanian dan perikanan bila memenuhi syarat.",
+    dispatchAllowedNote:
+      "Penyaluran tenaga kerja diizinkan di sektor pertanian dan perikanan bila memenuhi syarat.",
     dispatchBlockedNote:
       "Penyaluran tenaga kerja HANYA diizinkan di sektor pertanian dan perikanan. Sektor lain wajib perekrutan langsung.",
     orgProfiles: {
@@ -289,8 +291,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
   const canCommit = dirty && !notesHasPii;
 
   const dispatchAllowedForIndustry =
-    industry === undefined ||
-    (DISPATCH_ALLOWED_INDUSTRIES as readonly string[]).includes(industry);
+    industry === undefined || (DISPATCH_ALLOWED_INDUSTRIES as readonly string[]).includes(industry);
 
   const controlsHtml = ctx.canRefreshFromServer
     ? `<section class="controls-panel" aria-label="${escapeAttr(t.omissionLabel)}">
@@ -455,9 +456,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
     });
   }
 
-  for (const modeBtn of Array.from(
-    rootEl.querySelectorAll<HTMLButtonElement>("[data-emp-mode]"),
-  )) {
+  for (const modeBtn of Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-emp-mode]"))) {
     modeBtn.addEventListener("click", () => {
       const m = modeBtn.getAttribute("data-emp-mode");
       if (m === "direct" || m === "dispatch") cb.onEmploymentModeChange(m);

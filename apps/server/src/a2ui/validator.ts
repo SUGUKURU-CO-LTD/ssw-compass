@@ -3,11 +3,11 @@ import {
   A2UI_BASIC_CATALOG_ID,
   A2UI_MIME_TYPE,
   A2UI_VERSION,
-  BASIC_ICON_NAMES,
   type A2uiComponent,
   type A2uiEmbeddedResource,
   type A2uiMessage,
   type A2uiWorkflowSlug,
+  BASIC_ICON_NAMES,
   type ChildList,
 } from "./types.js";
 
@@ -179,7 +179,7 @@ const RequiredFunctionSchema = z
         value: z.unknown(),
       })
       .strict()
-      .refine((args) => Object.prototype.hasOwnProperty.call(args, "value"), {
+      .refine((args) => Object.hasOwn(args, "value"), {
         message: 'required() requires "value" argument',
       }),
   })
@@ -715,7 +715,7 @@ const UpdateDataModelMessageSchema = z
         value: z.unknown(),
       })
       .strict()
-      .refine((obj) => Object.prototype.hasOwnProperty.call(obj, "value"), {
+      .refine((obj) => Object.hasOwn(obj, "value"), {
         message: "updateDataModel.value is required",
       }),
   })
@@ -885,9 +885,9 @@ function validateComponentGraph(components: A2uiComponent[]): void {
 function parseSingleA2uiMessage(raw: unknown): z.SafeParseReturnType<unknown, unknown> {
   if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
     const rec = raw as Record<string, unknown>;
-    const hasCreate = Object.prototype.hasOwnProperty.call(rec, "createSurface");
-    const hasUpdateComp = Object.prototype.hasOwnProperty.call(rec, "updateComponents");
-    const hasUpdateData = Object.prototype.hasOwnProperty.call(rec, "updateDataModel");
+    const hasCreate = Object.hasOwn(rec, "createSurface");
+    const hasUpdateComp = Object.hasOwn(rec, "updateComponents");
+    const hasUpdateData = Object.hasOwn(rec, "updateDataModel");
     const opCount = Number(hasCreate) + Number(hasUpdateComp) + Number(hasUpdateData);
     if (opCount === 1) {
       if (hasCreate) return CreateSurfaceMessageSchema.safeParse(raw);

@@ -15,7 +15,7 @@ describe("export-text helpers", () => {
   });
 
   it("formats RFC 4180 CSV rows", () => {
-    expect(toCsv(["a", "b"], [['x,y', 'z"w']])).toBe('a,b\r\n"x,y","z""w"');
+    expect(toCsv(["a", "b"], [["x,y", 'z"w']])).toBe('a,b\r\n"x,y","z""w"');
   });
 
   it("formats Markdown tables with escaped pipes", () => {

@@ -1,19 +1,19 @@
 import {
-  ISA_PORTAL_URL,
-  PRO_UPGRADE_URL,
-  type VerifiedLink,
   appendDisclaimerCard,
   appendVerifiedOpenUrlSection,
   asArray,
   asBoolean,
   asRecord,
   buildSurfaceMessages,
+  ISA_PORTAL_URL,
   isAllowedA2uiOpenUrl,
   nonEmptyOrFallback,
   nonEmptyOrNull,
+  PRO_UPGRADE_URL,
   resolveDisclaimer,
   resolveUiLang,
   t,
+  type VerifiedLink,
 } from "./shared-helpers.js";
 import {
   type A2uiComponent,
@@ -357,7 +357,7 @@ export function buildValidateCompatibilityA2ui(
         component: "Text",
         text: {
           "@call": "formatString",
-          args: { value: "- ${citation}" },
+          args: { value: `- ${"$"}{citation}` },
         },
       },
     );
@@ -680,11 +680,7 @@ export function buildDocumentPackageA2ui(
     },
   };
 
-  const mainChildren: string[] = [
-    "header_row",
-    "package_card",
-    "refresh_pkg_btn",
-  ];
+  const mainChildren: string[] = ["header_row", "package_card", "refresh_pkg_btn"];
   const components: A2uiComponent[] = [
     {
       id: "root",
@@ -791,10 +787,7 @@ export function buildGyoseishoshiApprovalA2ui(
   const disclaimer = resolveDisclaimer(output, lang);
 
   const approved = asBoolean(output["approved"], false);
-  const rawStatus = nonEmptyOrFallback(
-    output["status"],
-    approved ? "approved" : "input_required",
-  );
+  const rawStatus = nonEmptyOrFallback(output["status"], approved ? "approved" : "input_required");
   const caseRef = nonEmptyOrFallback(output["case_id"], "N/A");
   const draftDocRef = nonEmptyOrFallback(output["draft_document_id"], "N/A");
   const method = nonEmptyOrFallback(output["approval_method"], "checkbox_only");

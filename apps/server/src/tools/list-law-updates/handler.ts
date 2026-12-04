@@ -125,7 +125,12 @@ export const listLawUpdatesHandler = instrumentTool(
               `\n\nデータ最終確認日: ${LAW_UPDATES_DATASET_REVIEWED_DATE} (一次ソース突合)` +
               `\n\n${disclaimer}`,
           },
-          ...tryBuildA2uiContent("list_law_updates", buildLawUpdatesA2ui, structured, args.language),
+          ...tryBuildA2uiContent(
+            "list_law_updates",
+            buildLawUpdatesA2ui,
+            structured,
+            args.language,
+          ),
         ],
         structuredContent: structured,
       },

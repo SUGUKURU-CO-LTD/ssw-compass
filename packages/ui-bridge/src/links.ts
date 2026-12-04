@@ -151,10 +151,7 @@ export async function openExternalSignedLink(
  * DOM 上の外部リンク (`a[href][target="_blank"]` / `a[data-ssw-external]`) に
  * safePrimaryHref + openExternalGovLink を一括バインドする。
  */
-export function wireExternalGovLinks(
-  rootEl: ParentNode,
-  app: OpenLinkAppLike | undefined,
-): void {
+export function wireExternalGovLinks(rootEl: ParentNode, app: OpenLinkAppLike | undefined): void {
   const links = rootEl.querySelectorAll<HTMLAnchorElement>(
     'a[target="_blank"], a[data-ssw-external]',
   );

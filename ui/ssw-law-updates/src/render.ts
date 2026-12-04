@@ -389,7 +389,10 @@ function buildLawUpdatesTsv(
     t.categories[u.category],
     u.effective_date,
     u.affecting_roles.map((r) => t.roles[r]).join(", "),
-    u.source_urls.map((url) => safePrimaryHref(url)).filter((x) => x !== "#").join(" "),
+    u.source_urls
+      .map((url) => safePrimaryHref(url))
+      .filter((x) => x !== "#")
+      .join(" "),
   ]);
   return toTsv(
     ["Title", "Severity", "Category", "Effective Date", "Affected Roles", "Sources"],

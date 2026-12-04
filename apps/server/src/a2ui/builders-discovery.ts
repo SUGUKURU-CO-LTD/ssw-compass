@@ -1,6 +1,4 @@
 import {
-  ISA_PORTAL_URL,
-  type VerifiedLink,
   appendDisclaimerCard,
   appendVerifiedOpenUrlSection,
   asArray,
@@ -8,6 +6,7 @@ import {
   asFiniteNumber,
   asRecord,
   buildSurfaceMessages,
+  ISA_PORTAL_URL,
   isAllowedA2uiOpenUrl,
   nonEmptyOrFallback,
   nonEmptyOrNull,
@@ -15,12 +14,9 @@ import {
   resolveDisclaimer,
   resolveUiLang,
   t,
+  type VerifiedLink,
 } from "./shared-helpers.js";
-import {
-  type A2uiComponent,
-  type A2uiEmbeddedResource,
-  generateSurfaceId,
-} from "./types.js";
+import { type A2uiComponent, type A2uiEmbeddedResource, generateSurfaceId } from "./types.js";
 import { buildA2uiEmbeddedResource } from "./validator.js";
 
 const LABELS = {
@@ -157,7 +153,11 @@ const LABELS = {
       id: "Muat Ulang Daftar Dokumen",
     },
     groupTable1: { ja: "第1表 (申請人)", en: "Table 1 (Applicant)", id: "Tabel 1 (Pemohon)" },
-    groupTable2: { ja: "第2表 (受入機関)", en: "Table 2 (Organization)", id: "Tabel 2 (Organisasi)" },
+    groupTable2: {
+      ja: "第2表 (受入機関)",
+      en: "Table 2 (Organization)",
+      id: "Tabel 2 (Organisasi)",
+    },
     groupTable3: { ja: "第3表 (分野別)", en: "Table 3 (Sector)", id: "Tabel 3 (Sektor)" },
     groupRef: { ja: "参考様式", en: "Reference Forms", id: "Formulir Referensi" },
     groupOmission: { ja: "省略判定", en: "Omissions", id: "Pengecualian" },
@@ -308,11 +308,7 @@ export function buildSearchVisaA2ui(
       {
         id: "result_item_col",
         component: "Column",
-        children: [
-          "result_item_header",
-          "result_item_snippet",
-          "result_item_classify_btn",
-        ],
+        children: ["result_item_header", "result_item_snippet", "result_item_classify_btn"],
       },
       {
         id: "result_item_header",
@@ -326,7 +322,7 @@ export function buildSearchVisaA2ui(
         component: "Text",
         text: {
           "@call": "formatString",
-          args: { value: "#${@index(offset: 1)} ${title}" },
+          args: { value: `#${"$"}{@index(offset: 1)} ${"$"}{title}` },
         },
         weight: 1,
       },
@@ -428,8 +424,7 @@ export function buildClassifyProcedureA2ui(
   );
   const rationale = nonEmptyOrFallback(output["rationale"], "-");
   const confNum = asFiniteNumber(output["confidence"]);
-  const confidenceDisplay =
-    confNum !== null ? `${Math.round(confNum * 100)}%` : "N/A";
+  const confidenceDisplay = confNum !== null ? `${Math.round(confNum * 100)}%` : "N/A";
 
   const nextSteps = asArray(output["nextSteps"])
     .map((s) => nonEmptyOrNull(s))
@@ -482,12 +477,7 @@ export function buildClassifyProcedureA2ui(
     },
   };
 
-  const mainChildren: string[] = [
-    "header_row",
-    "procedure_card",
-    "details_tabs",
-    "actions_row",
-  ];
+  const mainChildren: string[] = ["header_row", "procedure_card", "details_tabs", "actions_row"];
   const components: A2uiComponent[] = [
     {
       id: "root",
@@ -581,7 +571,7 @@ export function buildClassifyProcedureA2ui(
         component: "Text",
         text: {
           "@call": "formatString",
-          args: { value: "${@index(offset: 1)}. ${text}" },
+          args: { value: `${"$"}{@index(offset: 1)}. ${"$"}{text}` },
         },
       },
     );
@@ -708,7 +698,11 @@ export function buildDeadlineTimelineA2ui(
 
   const deadlines = rawDeadlines.map((entry) => {
     const rec = asRecord(entry) ?? {};
-    const label = pickLocalizedField(rec["label"], uiLang, nonEmptyOrFallback(rec["kind"], "Milestone"));
+    const label = pickLocalizedField(
+      rec["label"],
+      uiLang,
+      nonEmptyOrFallback(rec["kind"], "Milestone"),
+    );
     const relativeLabel = pickLocalizedField(rec["relativeLabel"], uiLang, "-");
     const description = nonEmptyOrFallback(rec["description"], "-");
     const dueBy = nonEmptyOrNull(rec["dueBy"]);
@@ -754,8 +748,7 @@ export function buildDeadlineTimelineA2ui(
     };
   });
 
-  const initialDate =
-    asOf !== null && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : "2026-12-04";
+  const initialDate = asOf !== null && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : "2026-12-04";
 
   const dataModel = {
     simulator: {
@@ -770,10 +763,7 @@ export function buildDeadlineTimelineA2ui(
     },
   };
 
-  const mainChildren: string[] = [
-    "header_row",
-    "simulator_row",
-  ];
+  const mainChildren: string[] = ["header_row", "simulator_row"];
   const components: A2uiComponent[] = [
     {
       id: "root",
@@ -1029,11 +1019,7 @@ export function buildVisaDocumentsA2ui(
     },
   };
 
-  const mainChildren: string[] = [
-    "header_row",
-    "summary_text",
-    "group_filter_picker",
-  ];
+  const mainChildren: string[] = ["header_row", "summary_text", "group_filter_picker"];
   const components: A2uiComponent[] = [
     {
       id: "root",

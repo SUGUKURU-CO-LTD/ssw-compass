@@ -104,9 +104,12 @@ const I18N = {
     inlineDocsHeading: "Fetched document checklist preview",
     openSource: "Source",
     sources: "Show sources",
-    internCheck: "Confirm the official mapping between the technical-intern occupation/work type and the SSW industry.",
-    internSameField: "Both skills and Japanese tests may be exempt only when the field is officially treated as the same.",
-    internDifferentField: "For a different field, only the Japanese test may be exempt; the sector skills test is still required.",
+    internCheck:
+      "Confirm the official mapping between the technical-intern occupation/work type and the SSW industry.",
+    internSameField:
+      "Both skills and Japanese tests may be exempt only when the field is officially treated as the same.",
+    internDifferentField:
+      "For a different field, only the Japanese test may be exempt; the sector skills test is still required.",
     asOf: "As of",
     confidence: "Classification confidence",
     assumptions: "Assumptions",
@@ -175,8 +178,10 @@ const I18N = {
     openSource: "Sumber",
     sources: "Tampilkan sumber",
     internCheck: "Pastikan pemetaan resmi antara jenis pekerjaan pemagangan teknis dan bidang SSW.",
-    internSameField: "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
-    internDifferentField: "Jika bidang berbeda, hanya ujian bahasa Jepang yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
+    internSameField:
+      "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
+    internDifferentField:
+      "Jika bidang berbeda, hanya ujian bahasa Jepang yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
     asOf: "Per tanggal",
     confidence: "Keyakinan klasifikasi",
     assumptions: "Asumsi",

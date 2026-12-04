@@ -205,9 +205,14 @@ app.ontoolinput = (params) => {
       includeOmissionConditions = args["include_omission_conditions"];
     }
     if (typeof args["receiving_organization_profile"] === "string") {
-      receivingOrgProfile = args["receiving_organization_profile"] as ReceivingOrganizationProfileType;
+      receivingOrgProfile = args[
+        "receiving_organization_profile"
+      ] as ReceivingOrganizationProfileType;
     }
-    if (args["employment_arrangement"] === "direct" || args["employment_arrangement"] === "dispatch") {
+    if (
+      args["employment_arrangement"] === "direct" ||
+      args["employment_arrangement"] === "dispatch"
+    ) {
       employmentMode = args["employment_arrangement"];
     }
   }

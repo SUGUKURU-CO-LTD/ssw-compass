@@ -207,8 +207,7 @@ export function render(
                     statusStr === "warning");
                 const cardMod = urgent ? " case-card--urgent" : soon ? " case-card--soon" : "";
                 const badgeMod = urgent ? " case-badge--urgent" : soon ? " case-badge--soon" : "";
-                const badgeText =
-                  days !== undefined ? t.daysRemaining(days) : (statusStr ?? "OK");
+                const badgeText = days !== undefined ? t.daysRemaining(days) : (statusStr ?? "OK");
                 const earliest = c.renewal_earliest_date ?? c.due_by;
                 return `<article class="case-card${cardMod}">
                   <div class="case-header">
@@ -309,7 +308,8 @@ export function render(
   const contextSelect = rootEl.querySelector<HTMLSelectElement>("#ssw-event-context");
   const recalcBtn = rootEl.querySelector<HTMLButtonElement>("#ssw-recalc-timeline");
   const triggerRecalc = (): void => {
-    const nextCtx = (contextSelect?.value ?? cb.eventContext) as GetDeadlineTimelineInput["eventContext"];
+    const nextCtx = (contextSelect?.value ??
+      cb.eventContext) as GetDeadlineTimelineInput["eventContext"];
     const nextMonth = monthInput?.value ?? cb.referenceYearMonth;
     cb.onRecalculate(nextCtx, nextMonth);
   };

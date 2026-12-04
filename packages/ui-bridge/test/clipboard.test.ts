@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   attemptClipboardCopy,
-  isClipboardAllowedByPolicy,
+  type isClipboardAllowedByPolicy,
   isClipboardDisallowedByHost,
 } from "../src/clipboard.js";
 
 describe("clipboard helpers", () => {
   it("respects host sandbox clipboardWrite permission", async () => {
     expect(isClipboardDisallowedByHost({ sandbox: { permissions: {} } })).toBe(true);
-    expect(
-      isClipboardDisallowedByHost({ sandbox: { permissions: { clipboardWrite: {} } } }),
-    ).toBe(false);
+    expect(isClipboardDisallowedByHost({ sandbox: { permissions: { clipboardWrite: {} } } })).toBe(
+      false,
+    );
 
     const outcome = await attemptClipboardCopy("test", {
       hostCapabilities: { sandbox: { permissions: {} } },

@@ -117,9 +117,11 @@ export interface FunctionCallBase {
 
 export interface IndexSystemFunction extends FunctionCallBase {
   "@call": "@index";
-  args?: {
-    offset?: DynamicNumber | undefined;
-  } | undefined;
+  args?:
+    | {
+        offset?: DynamicNumber | undefined;
+      }
+    | undefined;
 }
 
 export interface RequiredFunctionCall extends FunctionCallBase {
@@ -502,9 +504,11 @@ export interface CreateSurfaceMessage {
     sendDataModel?: boolean | undefined;
     components?: A2uiComponent[] | undefined;
     dataModel?: Record<string, unknown> | undefined;
-    metadata?: {
-      extensions?: Record<string, unknown> | undefined;
-    } | undefined;
+    metadata?:
+      | {
+          extensions?: Record<string, unknown> | undefined;
+        }
+      | undefined;
   };
 }
 

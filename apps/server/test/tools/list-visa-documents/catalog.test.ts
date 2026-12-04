@@ -1,4 +1,4 @@
-import { ListVisaDocumentsInputV4, type ListVisaDocumentsInput } from "@ssw/shared-types";
+import { type ListVisaDocumentsInput, ListVisaDocumentsInputV4 } from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
 import { lookupDocuments } from "../../../src/tools/list-visa-documents/document-catalog.js";
 import { listVisaDocumentsHandler } from "../../../src/tools/list-visa-documents/handler.js";
@@ -118,7 +118,9 @@ describe("lookupDocuments — catalog", () => {
     expect(ssw1Ids).not.toContain("catalog:ref-sector-construction-6-3-docx");
     // Multilingual URL resolved for language: "en"
     const contract = ssw1Docs.find((d) => d.id === "employment_contract");
-    expect(contract?.multilingualSourceUrl).toBe("https://www.moj.go.jp/isa/content/001339716.docx");
+    expect(contract?.multilingualSourceUrl).toBe(
+      "https://www.moj.go.jp/isa/content/001339716.docx",
+    );
 
     const ssw2Docs = await lookupDocuments({
       visaCategory: "tokutei_ginou_2",

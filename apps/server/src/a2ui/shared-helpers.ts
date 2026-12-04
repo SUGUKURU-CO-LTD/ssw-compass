@@ -125,11 +125,7 @@ export function asFiniteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-export function pickLocalizedField(
-  raw: unknown,
-  lang: UiLang,
-  fallback: string,
-): string {
+export function pickLocalizedField(raw: unknown, lang: UiLang, fallback: string): string {
   if (typeof raw === "string") {
     return nonEmptyOrFallback(raw, fallback);
   }
@@ -149,10 +145,7 @@ export function pickLocalizedField(
 /**
  * Append the mandatory, non-collapsible `disclaimer_card` bound to `/meta/disclaimer`.
  */
-export function appendDisclaimerCard(
-  mainChildren: string[],
-  components: A2uiComponent[],
-): void {
+export function appendDisclaimerCard(mainChildren: string[], components: A2uiComponent[]): void {
   mainChildren.push("footer_divider", "disclaimer_card");
   components.push(
     {
@@ -202,9 +195,7 @@ export function appendVerifiedOpenUrlSection(params: {
   sectionTitle: string;
   idPrefix: string;
 }): void {
-  const validLinks = params.links
-    .filter((item) => isAllowedA2uiOpenUrl(item.url))
-    .slice(0, 5);
+  const validLinks = params.links.filter((item) => isAllowedA2uiOpenUrl(item.url)).slice(0, 5);
   if (validLinks.length === 0) {
     return;
   }

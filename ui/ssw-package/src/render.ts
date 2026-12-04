@@ -63,7 +63,8 @@ const I18N = {
     caseHandle: "ケースハンドル",
     idempotencyKeyLabel: "冪等キー (idempotency_key)",
     expiresAt: "署名 URL 有効期限",
-    expiredBanner: "署名付き URL の有効期限が切れています。下の「状態を更新」で新しい URL を再発行できます。",
+    expiredBanner:
+      "署名付き URL の有効期限が切れています。下の「状態を更新」で新しい URL を再発行できます。",
     notFoundBanner: "指定された idempotency_key の書類パッケージは見つかりませんでした。",
     refreshBtn: "状態を更新 (get_package_status)",
     downloadBtn: "書類パッケージをダウンロード (GCS 署名URL)",
@@ -89,7 +90,8 @@ const I18N = {
     caseHandle: "Case handle",
     idempotencyKeyLabel: "Idempotency key",
     expiresAt: "Signed URL expires at",
-    expiredBanner: "The signed download URL has expired. Click Refresh status to issue a fresh signed URL.",
+    expiredBanner:
+      "The signed download URL has expired. Click Refresh status to issue a fresh signed URL.",
     notFoundBanner: "No document package was found for the provided idempotency_key.",
     refreshBtn: "Refresh status (get_package_status)",
     downloadBtn: "Download package (GCS signed URL)",
@@ -115,7 +117,8 @@ const I18N = {
     caseHandle: "Handle kasus",
     idempotencyKeyLabel: "Kunci idempotensi",
     expiresAt: "Kedaluwarsa URL bertanda tangan",
-    expiredBanner: "URL unduhan bertanda tangan sudah kedaluwarsa. Klik Perbarui status untuk menerbitkan ulang.",
+    expiredBanner:
+      "URL unduhan bertanda tangan sudah kedaluwarsa. Klik Perbarui status untuk menerbitkan ulang.",
     notFoundBanner: "Paket dokumen untuk idempotency_key tersebut tidak ditemukan.",
     refreshBtn: "Perbarui status (get_package_status)",
     downloadBtn: "Unduh paket (URL bertanda tangan GCS)",

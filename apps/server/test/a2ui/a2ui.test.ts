@@ -6,11 +6,9 @@ import {
   A2UI_BASIC_CATALOG_ID,
   A2UI_MIME_TYPE,
   A2UI_VERSION,
-  FORBIDDEN_INTERNAL_ID_TOKENS,
-  ISA_PORTAL_URL,
-  PRO_UPGRADE_URL,
-  STANDARD_BASIC_COMPONENTS,
-  UAX31_IDENTIFIER_RE,
+  type A2uiComponent,
+  type A2uiMessage,
+  type A2uiWorkflowSlug,
   buildA2uiEmbeddedResource,
   buildClassifyProcedureA2ui,
   buildDeadlineTimelineA2ui,
@@ -20,13 +18,15 @@ import {
   buildSearchVisaA2ui,
   buildValidateCompatibilityA2ui,
   buildVisaDocumentsA2ui,
+  FORBIDDEN_INTERNAL_ID_TOKENS,
   generateSurfaceId,
+  ISA_PORTAL_URL,
   isAllowedA2uiOpenUrl,
+  PRO_UPGRADE_URL,
+  STANDARD_BASIC_COMPONENTS,
   safeValidateA2uiPayload,
+  UAX31_IDENTIFIER_RE,
   validateA2uiPayload,
-  type A2uiComponent,
-  type A2uiMessage,
-  type A2uiWorkflowSlug,
 } from "../../src/a2ui/index.js";
 
 function parseMessagesFromResource(res: EmbeddedResource): A2uiMessage[] {
@@ -60,14 +60,23 @@ function assertSurfaceInvariants(
   expectedWorkflow: A2uiWorkflowSlug,
   expectedDisclaimer?: string,
 ): A2uiMessage[] {
-  expect(res.resource.uri).toMatch(new RegExp(`^a2ui://ssw-compass/${expectedWorkflow}/[^\\s/?#]+$`));
+  expect(res.resource.uri).toMatch(
+    new RegExp(`^a2ui://ssw-compass/${expectedWorkflow}/[^\\s/?#]+$`),
+  );
   const messages = parseMessagesFromResource(res);
   expect(messages).toHaveLength(3);
   const [m0, m1, m2] = messages;
   expect(m0 && "createSurface" in m0).toBe(true);
   expect(m1 && "updateComponents" in m1).toBe(true);
   expect(m2 && "updateDataModel" in m2).toBe(true);
-  if (!m0 || !("createSurface" in m0) || !m1 || !("updateComponents" in m1) || !m2 || !("updateDataModel" in m2)) {
+  if (
+    !m0 ||
+    !("createSurface" in m0) ||
+    !m1 ||
+    !("updateComponents" in m1) ||
+    !m2 ||
+    !("updateDataModel" in m2)
+  ) {
     throw new Error("Unexpected message sequence");
   }
 
@@ -87,7 +96,9 @@ function assertSurfaceInvariants(
   const mainCol = components.find((c) => c.id === "main_column");
   expect(mainCol?.component).toBe("Column");
   if (mainCol && mainCol.component === "Column") {
-    expect(Array.isArray(mainCol.children) && mainCol.children.includes("disclaimer_card")).toBe(true);
+    expect(Array.isArray(mainCol.children) && mainCol.children.includes("disclaimer_card")).toBe(
+      true,
+    );
   }
   const disclaimerCard = components.find((c) => c.id === "disclaimer_card");
   expect(disclaimerCard?.component).toBe("Card");
@@ -182,17 +193,20 @@ describe("A2UI v1.0 Validator & Response Minimization (T12)", () => {
 
   it("rejects hyphenated component IDs per UAX #31", () => {
     const bad = validSurface();
-    (bad[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components = [
-      { id: "root", component: "Card", child: "bad-id" },
-      { id: "bad-id", component: "Text", text: "x" },
-    ];
+    (bad[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components =
+      [
+        { id: "root", component: "Card", child: "bad-id" },
+        { id: "bad-id", component: "Text", text: "x" },
+      ];
     const res = safeValidateA2uiPayload(bad);
     expect(res.success).toBe(false);
   });
 
   it("rejects orphan components unreachable from root", () => {
     const bad = validSurface();
-    (bad[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components.push({
+    (
+      bad[1] as { updateComponents: { components: A2uiComponent[] } }
+    ).updateComponents.components.push({
       id: "orphan_txt",
       component: "Text",
       text: "orphan",
@@ -237,7 +251,9 @@ describe("A2UI v1.0 Validator & Response Minimization (T12)", () => {
         },
       },
     ];
-    expect(() => validateA2uiPayload(bad)).toThrow(/only allowed on direct children of Row or Column/);
+    expect(() => validateA2uiPayload(bad)).toThrow(
+      /only allowed on direct children of Row or Column/,
+    );
   });
 
   it("rejects all 17 forbidden internal identifier tokens (case-insensitive)", () => {
@@ -254,9 +270,9 @@ describe("A2UI v1.0 Validator & Response Minimization (T12)", () => {
   });
 
   it("buildA2uiEmbeddedResource rejects mismatched surfaceId", () => {
-    expect(() =>
-      buildA2uiEmbeddedResource("search", "other_surface", validSurface()),
-    ).toThrow(/matching surfaceId/);
+    expect(() => buildA2uiEmbeddedResource("search", "other_surface", validSurface())).toThrow(
+      /matching surfaceId/,
+    );
   });
 });
 
@@ -289,9 +305,12 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "search", DISCLAIMER_BY_LANG.ja);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     const urls = collectOpenUrls(comps);
-    expect(urls).toContain("https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html");
+    expect(urls).toContain(
+      "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+    );
     expect(urls).not.toContain("https://evil.example.com/phish");
   });
 
@@ -324,7 +343,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
         lang,
       );
       const msgs = assertSurfaceInvariants(res, "classify", DISCLAIMER_BY_LANG[lang]);
-      const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+      const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+        .updateComponents.components;
       expect(comps.some((c) => c.component === "Tabs")).toBe(true);
     }
   });
@@ -349,9 +369,7 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
             trustLevel: "primary_source",
           },
         ],
-        computed_cases: [
-          { case_id: "case_1", expiry_date: "2027-04-01", alert_level: "info" },
-        ],
+        computed_cases: [{ case_id: "case_1", expiry_date: "2027-04-01", alert_level: "info" }],
         disclaimer: DISCLAIMER_BY_LANG.en,
         asOf: "2026-12-04",
       },
@@ -359,7 +377,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "timeline", DISCLAIMER_BY_LANG.en);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     expect(comps.some((c) => c.component === "DateTimeInput")).toBe(true);
   });
 
@@ -385,7 +404,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "checklist", DISCLAIMER_BY_LANG.id);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     expect(comps.some((c) => c.component === "ChoicePicker")).toBe(true);
     expect(comps.some((c) => c.component === "CheckBox")).toBe(true);
   });
@@ -403,7 +423,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(resIllegal, "validate", DISCLAIMER_BY_LANG.en);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     const urls = collectOpenUrls(comps);
     expect(urls).toContain(ISA_PORTAL_URL);
     expect(urls).toContain(PRO_UPGRADE_URL);
@@ -437,7 +458,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "law-updates", DISCLAIMER_BY_LANG.en);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     const urls = collectOpenUrls(comps);
     expect(urls).toContain("https://www.moj.go.jp/isa/01_00518.html");
     expect(urls).not.toContain("https://untrusted.example.org/skip");
@@ -463,7 +485,8 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "package", DISCLAIMER_BY_LANG.ja);
-    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } }).updateComponents.components;
+    const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
+      .updateComponents.components;
     const urls = collectOpenUrls(comps);
     expect(urls).toEqual([PRO_UPGRADE_URL]);
   });
@@ -485,14 +508,17 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     );
 
     const msgs = assertSurfaceInvariants(res, "approval", DISCLAIMER_BY_LANG.ja);
-    const dataModel = (msgs[2] as { updateDataModel: { value: Record<string, unknown> } }).updateDataModel.value;
+    const dataModel = (msgs[2] as { updateDataModel: { value: Record<string, unknown> } })
+      .updateDataModel.value;
     const approvalData = dataModel["approval"] as Record<string, unknown>;
     expect(approvalData["worm_recorded_flag"]).toBe(true);
     expect((res.resource as { text: string }).text).not.toContain("audit_event_recorded");
   });
 
   it("all 8 builders handle minimal empty `{}` mocks without throwing", () => {
-    const builders: Array<[A2uiWorkflowSlug, (o: Record<string, unknown>, l?: string) => EmbeddedResource]> = [
+    const builders: Array<
+      [A2uiWorkflowSlug, (o: Record<string, unknown>, l?: string) => EmbeddedResource]
+    > = [
       ["search", buildSearchVisaA2ui],
       ["classify", buildClassifyProcedureA2ui],
       ["timeline", buildDeadlineTimelineA2ui],
@@ -524,7 +550,9 @@ describe("fast-check Property Tests for All 8 Builders", () => {
   );
 
   it("fuzzes arbitrary outputs across all 8 builders and enforces A2UI + T12 + openUrl invariants", () => {
-    const builders: Array<[A2uiWorkflowSlug, (o: Record<string, unknown>, l?: string) => EmbeddedResource]> = [
+    const builders: Array<
+      [A2uiWorkflowSlug, (o: Record<string, unknown>, l?: string) => EmbeddedResource]
+    > = [
       ["search", buildSearchVisaA2ui],
       ["classify", buildClassifyProcedureA2ui],
       ["timeline", buildDeadlineTimelineA2ui],

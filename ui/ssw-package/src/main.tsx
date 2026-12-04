@@ -120,7 +120,9 @@ app.ontoolresult = (params) => {
           void refreshPackageStatus(idempotencyKey);
         } else if (canUpdateContext(app)) {
           void app.updateModelContext({
-            content: [{ type: "text", text: "Retry prepare_document_package / get_package_status." }],
+            content: [
+              { type: "text", text: "Retry prepare_document_package / get_package_status." },
+            ],
           });
         }
       },

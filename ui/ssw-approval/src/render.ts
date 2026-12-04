@@ -104,7 +104,8 @@ const I18N = {
       checkbox_with_seal: "Checkbox + seal hash (checkbox_with_seal)",
     },
     requestState: "MRTR requestState",
-    confirmLabel: "I have reviewed the draft referenced by this SHA-256 digest as a certified gyoseishoshi",
+    confirmLabel:
+      "I have reviewed the draft referenced by this SHA-256 digest as a certified gyoseishoshi",
     editNoteLabel: "Edit / rejection note (optional, no personal identifiers)",
     editNotePlaceholder: "e.g., Verify Table 2 receiving-organization profile",
     approveBtn: "Approve",
@@ -137,7 +138,8 @@ const I18N = {
       checkbox_with_seal: "Centang + hash stempel (checkbox_with_seal)",
     },
     requestState: "MRTR requestState",
-    confirmLabel: "Saya telah meninjau draf sesuai hash SHA-256 ini sebagai gyoseishoshi bersertifikat",
+    confirmLabel:
+      "Saya telah meninjau draf sesuai hash SHA-256 ini sebagai gyoseishoshi bersertifikat",
     editNoteLabel: "Catatan revisi / penolakan (opsional, tanpa data pribadi)",
     editNotePlaceholder: "contoh: Periksa ulang profil organisasi pada Tabel 2",
     approveBtn: "Setujui (Approve)",
@@ -220,7 +222,8 @@ export function render(
   const errorMsg = "error" in output ? output.error : undefined;
 
   const caseId = (isApprovalOut ? output.case_id : "") || cb.capturedInput.case_id;
-  const docId = (isApprovalOut ? output.draft_document_id : "") || cb.capturedInput.draft_document_id;
+  const docId =
+    (isApprovalOut ? output.draft_document_id : "") || cb.capturedInput.draft_document_id;
   const approverNo =
     (isApprovalOut ? output.approver_gyoseishoshi_number : undefined) ??
     cb.capturedInput.approver_gyoseishoshi_number;
@@ -383,7 +386,10 @@ export function render(
       copyAuditBtn,
       () => summaryText,
       { idle: t.copyAudit, done: t.copied, failed: t.copyFailed },
-      { hostCapabilities: cb.hostCapabilities, anchor: rootEl.querySelector("#ssw-approval-actions") },
+      {
+        hostCapabilities: cb.hostCapabilities,
+        anchor: rootEl.querySelector("#ssw-approval-actions"),
+      },
     );
   }
 }

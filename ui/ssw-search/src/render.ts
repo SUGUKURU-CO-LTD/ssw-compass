@@ -151,7 +151,8 @@ export function render(
 
   const presentMinistries = new Set(result.results.map((r) => classifyMinistry(r.sourceUrl)));
   const filterKeys: MinistryFilter[] = ["all", "moj", "mhlw", "maff", "mlit", "other"].filter(
-    (k): k is MinistryFilter => k === "all" || presentMinistries.has(k as Exclude<MinistryFilter, "all">),
+    (k): k is MinistryFilter =>
+      k === "all" || presentMinistries.has(k as Exclude<MinistryFilter, "all">),
   );
 
   const filterHtml =

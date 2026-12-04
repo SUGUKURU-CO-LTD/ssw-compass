@@ -64,10 +64,7 @@ import { registerListVisaDocumentsUiResource } from "../../src/tools/list-visa-d
 import { registerSearchVisaUiResource } from "../../src/tools/search-visa/ui.js";
 import { registerValidateZairyuCompatibilityUiResource } from "../../src/tools/validate-zairyu-compatibility/ui.js";
 
-const ALLOWED_REDIRECT_DOMAINS = [
-  ...proRedirectDomains(),
-  ...OFFICIAL_GO_JP_REDIRECT_DOMAINS,
-];
+const ALLOWED_REDIRECT_DOMAINS = [...proRedirectDomains(), ...OFFICIAL_GO_JP_REDIRECT_DOMAINS];
 
 function isHttpsOrigin(value: string): boolean {
   try {

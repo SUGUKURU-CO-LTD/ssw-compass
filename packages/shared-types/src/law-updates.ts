@@ -173,7 +173,8 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     announced_date: "2024-06-21",
     title_ja: "入管法 §73-2 不法就労助長罪 厳罰化（2027年4月1日施行予定）",
     title_en: "Immigration Act §73-2 stricter penalties for illegal employment facilitation",
-    title_id: "UU Imigrasi §73-2 memperberat sanksi fasilitasi pekerja ilegal (berlaku 1 April 2027)",
+    title_id:
+      "UU Imigrasi §73-2 memperberat sanksi fasilitasi pekerja ilegal (berlaku 1 April 2027)",
     summary_ja:
       "改正入管法（令和6年法律第60号）により、2027年4月1日から不法就労助長罪の" +
       "法定刑が3年以下の拘禁刑・300万円以下の罰金から、5年以下の拘禁刑・" +
@@ -195,7 +196,8 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     id: "FY2026-gyoseishoshi-act-19-amendment",
     effective_date: "2026-01-01",
     announced_date: "2025-06-13",
-    title_ja: "改正行政書士法第19条 施行（「いかなる名目によるかを問わず」無資格有償作成の禁止明確化・両罰規定）",
+    title_ja:
+      "改正行政書士法第19条 施行（「いかなる名目によるかを問わず」無資格有償作成の禁止明確化・両罰規定）",
     title_en:
       "Amended Gyoseishoshi Act Art. 19 enforced (prohibiting unlicensed paid document preparation under any nominal fee + dual corporate liability)",
     title_id:

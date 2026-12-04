@@ -400,7 +400,10 @@ function relevantCatalogDocuments(
       const mentionsSsw2 = /(?:^|[^\d０-９\-－第])[2２]号/.test(entry.title_ja);
       const mentionsSsw1 = /(?:^|[^\d０-９\-－第])[1１]号/.test(entry.title_ja);
       if (sswLevel === "i" && mentionsSsw2 && !mentionsSsw1) return false;
-      if (sswLevel === "ii" && (entry.appliesTo.includes("ssw_i") || (mentionsSsw1 && !mentionsSsw2))) {
+      if (
+        sswLevel === "ii" &&
+        (entry.appliesTo.includes("ssw_i") || (mentionsSsw1 && !mentionsSsw2))
+      ) {
         return false;
       }
 
@@ -509,7 +512,10 @@ function applyMultilingualBaselineUrls(
 ): DocumentEntry[] {
   const byId = new Map(
     entries
-      .filter((e): e is Extract<FormsCatalogEntryType, { kind: "reference_form" }> => e.kind === "reference_form")
+      .filter(
+        (e): e is Extract<FormsCatalogEntryType, { kind: "reference_form" }> =>
+          e.kind === "reference_form",
+      )
       .map((e) => [e.id, e]),
   );
   return documents.map((doc) => {
