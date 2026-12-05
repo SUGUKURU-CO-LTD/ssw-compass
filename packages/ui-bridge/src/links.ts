@@ -14,6 +14,26 @@ export const PRIMARY_SOURCE_URL_REGEXP = /^https:\/\/(?:[a-z0-9-]+\.)+go\.jp(?:\
 export const ALLOWED_PRIMARY_URI_REGEXP =
   /^(?:https:\/\/(?:[a-z0-9-]+\.)+go\.jp(?:\/|$)|https:\/\/(?:mcp\.)?ssw-compass\.jp\/pro(?:$|[/?#]))/i;
 
+/**
+ * DOMPurify の `ADD_URI_SAFE_ATTR` に渡す非 URI 属性リスト。
+ * `ALLOWED_URI_REGEXP` を厳格な `https://*.go.jp/` 限定にすると、DOMPurify 既定の
+ * `URI_SAFE_ATTRIBUTES` に含まれない `type="checkbox"` / `type="month"` / `type="button"` /
+ * `target="_blank"` / `rel="noopener noreferrer"` / `max="100"` / `tabindex="0"` まで
+ * URI 正規表現で検査されて除去されてしまうため、URL を保持しない安全な HTML 属性のみ許可する。
+ * (`href`, `src`, `action`, `formaction`, `xlink:href` 等は絶対に含めない。)
+ */
+export const DOMPURIFY_URI_SAFE_ATTR = [
+  "type",
+  "rel",
+  "target",
+  "tabindex",
+  "max",
+  "min",
+  "lang",
+  "dir",
+  "scope",
+] as const;
+
 export const SIGNED_DOWNLOAD_URL_REGEXP = /^https:\/\/storage\.googleapis\.com\/.+/i;
 
 const GO_JP_SUBDOMAIN_HOST_REGEXP = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.go\.jp$/i;

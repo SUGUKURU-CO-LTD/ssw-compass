@@ -116,10 +116,12 @@ describe("vertexSearch — real mode", () => {
     );
     expect(mockClient.search).toHaveBeenCalledTimes(1);
     const callArg = (mockClient.search as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
+    const callOpts = (mockClient.search as ReturnType<typeof vi.fn>).mock.calls[0]?.[1];
     expect(callArg?.servingConfig).toBe(
       "projects/ssw-test-proj/locations/asia-northeast1/collections/default_collection/dataStores/visa_legal/servingConfigs/default_serving_config",
     );
     expect(callArg?.query).toBe(BASE_ARGS.query);
+    expect(callOpts).toEqual({ autoPaginate: false });
 
     expect(result.chunks.length).toBe(1);
     const chunk = result.chunks[0];

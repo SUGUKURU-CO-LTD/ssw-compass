@@ -40,10 +40,18 @@ describe("list_law_updates handler — basic", () => {
     expect(content.disclaimer).toContain("行政書士");
   });
 
-  it("result text includes active entry titles", async () => {
+  it("result text includes active entry titles and the Oct 1, 2026 fee overhaul", async () => {
     const result = await listLawUpdatesHandler({ category: "fee_revision" });
     expect(typeof result.content[0]?.text).toBe("string");
     expect((result.content[0] as { text: string }).text).toContain("手数料");
+    const content = result.structuredContent as {
+      updates: Array<{ id: string; source_urls: string[]; summary_ja: string }>;
+    };
+    const octFee = content.updates.find((u) => u.id === "FY2026-october-fee-overhaul");
+    expect(octFee).toBeDefined();
+    expect(octFee?.source_urls).toContain("https://www.moj.go.jp/isa/01_00644.html");
+    expect(octFee?.summary_ja).toContain("33,000円");
+    expect(octFee?.summary_ja).toContain("27,000円");
   });
 
   it("publishes active 2026 Gyoseishoshi Act 19 amendment but not future 2027 entries", async () => {

@@ -93,8 +93,22 @@ describe("GET /docs (public documentation page)", () => {
     expect(html).toContain("info@sugu-kuru.co.jp");
     expect(html).toContain("classify_procedure");
     expect(html).toContain("logistics_warehouse");
+    expect(html).toContain("33,000円");
+    expect(html).toContain("27,000円");
+    expect(html).not.toContain("6,000円");
+    expect(html).toContain('id="theme-toggle"');
+    expect(html).toContain('id="sector-filter"');
     expect(html).toContain("/privacy");
     expect(html).toContain("/terms");
+  });
+
+  it("serves GET /robots.txt allowing /docs and /.well-known/", async () => {
+    const res = await fetch(`${baseUrl}/robots.txt`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/plain");
+    const body = await res.text();
+    expect(body).toContain("Allow: /docs");
+    expect(body).toContain("Allow: /.well-known/");
   });
 });
 

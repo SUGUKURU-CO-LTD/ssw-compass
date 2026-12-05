@@ -8,6 +8,7 @@ import {
   ALLOWED_PRIMARY_URI_REGEXP,
   attachCopyButton,
   type ClipboardHostCapabilities,
+  DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   formatNeutralizedUrl,
   type OpenLinkAppLike,
@@ -64,6 +65,10 @@ const I18N = {
       "": "未指定 (省略可否を断定しない)",
       table2_1_eligible: "第2表の1 該当",
       listed_company: "上場企業",
+      mutual_company: "相互会社",
+      innovation_company: "イノベーション創出企業等",
+      withholding_tax_10m: "源泉徴収税額1000万円以上",
+      continuous_acceptance_3y: "3年継続受入実績",
       same_fiscal_year_repeat: "同年度2人目以降",
       corporation: "法人 (第2表の2)",
       sole_proprietor: "個人事業主 (第2表の3)",
@@ -119,6 +124,10 @@ const I18N = {
       "": "Unspecified (no omission assumed)",
       table2_1_eligible: "Table 2-1 eligible",
       listed_company: "Listed company",
+      mutual_company: "Mutual company",
+      innovation_company: "Innovation-creating company",
+      withholding_tax_10m: "Withholding tax >= 10M JPY",
+      continuous_acceptance_3y: "3+ yrs continuous acceptance",
       same_fiscal_year_repeat: "Repeat in same fiscal year",
       corporation: "Corporation (Table 2-2)",
       sole_proprietor: "Sole proprietor (Table 2-3)",
@@ -174,6 +183,10 @@ const I18N = {
       "": "Belum ditentukan",
       table2_1_eligible: "Memenuhi Tabel 2-1",
       listed_company: "Perusahaan terbuka",
+      mutual_company: "Perusahaan mutual",
+      innovation_company: "Perusahaan inovatif",
+      withholding_tax_10m: "Pajak >= 10 jt JPY",
+      continuous_acceptance_3y: "Penerimaan berkelanjutan 3 tahun",
       same_fiscal_year_repeat: "Penerimaan ulang tahun fiskal sama",
       corporation: "Badan hukum (Tabel 2-2)",
       sole_proprietor: "Perorangan (Tabel 2-3)",
@@ -439,6 +452,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
 
   const sanitized = DOMPurify.sanitize(fullHtml, {
     ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+    ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
   });
   setInnerHTML(rootEl, sanitized);
 

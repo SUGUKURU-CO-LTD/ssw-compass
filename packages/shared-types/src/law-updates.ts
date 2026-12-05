@@ -127,21 +127,57 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     title_en: "Residence application fee revision",
     title_id: "Revisi biaya permohonan izin tinggal",
     summary_ja:
-      "2025年4月1日以降に受け付けた在留資格変更許可・在留期間更新許可は、" +
-      "窓口申請6,000円、オンライン申請5,500円に改定された。" +
-      "2025年3月31日までに受け付けた申請には改定前の4,000円が適用される。",
+      "2025年4月1日〜2026年9月30日に受け付けた在留資格変更許可・在留期間更新許可は、" +
+      "窓口申請6,000円、オンライン申請5,500円に改定された" +
+      "（2025年3月31日受付分までは4,000円、2026年10月1日以降の申請は在留期間別新料金体系へ再改定）。",
     summary_en:
-      "For Change of Status and Period of Stay Extension applications accepted on or after April 1, 2025, " +
-      "the fee was revised to ¥6,000 at counter offices and ¥5,500 online. " +
-      "Applications accepted through March 31, 2025 remain subject to the prior ¥4,000 fee.",
+      "For Change of Status and Period of Stay Extension applications accepted from April 1, 2025 through September 30, 2026, " +
+      "the fee was revised to ¥6,000 at counter offices and ¥5,500 online " +
+      "(applications accepted on or after October 1, 2026 follow the new period-tiered fee schedule).",
     summary_id:
-      "Untuk permohonan perubahan status tinggal dan perpanjangan masa tinggal yang diterima mulai 1 April 2025, " +
-      "biaya direvisi menjadi ¥6.000 di loket dan ¥5.500 secara daring. " +
-      "Permohonan yang diterima hingga 31 Maret 2025 tetap dikenakan tarif sebelumnya sebesar ¥4.000.",
+      "Untuk permohonan perubahan status tinggal dan perpanjangan masa tinggal yang diterima antara 1 April 2025 hingga 30 September 2026, " +
+      "biaya direvisi menjadi ¥6.000 di loket dan ¥5.500 secara daring " +
+      "(permohonan mulai 1 Oktober 2026 mengikuti tarif berjenjang baru berdasarkan masa tinggal).",
     category: "fee_revision",
     affecting_roles: ["host_company_hr", "dispatch_company", "support_org"],
     impact_severity: "major",
-    source_urls: ["https://www.moj.go.jp/isa/01_00518.html"],
+    source_urls: [
+      "https://www.moj.go.jp/isa/01_00644.html",
+      "https://www.moj.go.jp/isa/11_00107.html",
+    ],
+    status: "active",
+  },
+  {
+    id: "FY2026-october-fee-overhaul",
+    effective_date: "2026-10-01",
+    announced_date: "2026-10-01",
+    title_ja:
+      "令和8年10月1日施行 在留許可手数料の在留期間別改定・オンライン申請の収入印紙廃止（コンビニ／銀行決済化）",
+    title_en:
+      "October 1, 2026 overhaul of residence permission fees by granted period & cashless online payment",
+    title_id:
+      "Revisi 1 Oktober 2026 biaya izin tinggal berdasarkan masa tinggal & penghapusan meterai untuk pengajuan daring",
+    summary_ja:
+      "改正入管法施行令・施行規則（2026年10月1日施行）により、2026年10月1日以降に申請する在留資格変更許可・在留期間更新許可の手数料が許可在留期間別の区分制に改定された。" +
+      "窓口申請／オンライン申請（別途決済手数料330円又は550円）は、3月以下：10,000円／10,000円、3月超6月以下（4月・6月等）：18,000円／15,000円、6月超1年未満：25,000円／21,000円、" +
+      "1年（特定技能1号で標準的）：33,000円／27,000円（支払総額27,330円）、1年超3年未満：48,000円／42,000円、3年以上5年未満：64,000円／56,000円、5年以上：75,000円／65,000円（永住許可は200,000円）。" +
+      "またオンライン申請では収入印紙納付が廃止され、審査完了メール後に送付される案内メール（@service-dgft.com）からコンビニ決済又は銀行決済（Pay-easy／インターネットバンキング）で納付する方式へ変更された（海外からの在留資格認定証明書交付申請は引き続き無料、2026年9月30日までの受付分は旧料金適用）。",
+    summary_en:
+      "Effective October 1, 2026, Change of Status and Extension of Period of Stay fees for applications filed on or after October 1, 2026 are tiered by granted period of stay " +
+      "(Counter / Online + ¥330 or ¥550 settlement fee: <=3m ¥10,000/¥10,000; >3m–6m ¥18,000/¥15,000; >6m–<1y ¥25,000/¥21,000; 1 year [typical for SSW(i)] ¥33,000/¥27,000 [¥27,330 total]; >1y–<3y ¥48,000/¥42,000; 3y–<5y ¥64,000/¥56,000; >=5y ¥75,000/¥65,000; Permanent Residence ¥200,000). " +
+      "Online filings abolished revenue stamps in favor of convenience-store or bank/Pay-easy payment after screening completion. COE applications remain free.",
+    summary_id:
+      "Mulai 1 Oktober 2026, biaya Perubahan Status dan Perpanjangan Masa Tinggal ditetapkan berjenjang sesuai masa tinggal yang diberikan " +
+      "(Loket / Daring + biaya transaksi ¥330 atau ¥550: <=3 bln ¥10.000/¥10.000; >3–6 bln ¥18.000/¥15.000; >6 bln–<1 thn ¥25.000/¥21.000; 1 tahun [umum untuk SSW(i)] ¥33.000/¥27.000 [total ¥27.330]; >1–<3 thn ¥48.000/¥42.000; 3–<5 thn ¥64.000/¥56.000; >=5 thn ¥75.000/¥65.000). " +
+      "Pengajuan daring menghapus meterai pendapatan dan beralih ke pembayaran minimarket atau bank/Pay-easy setelah pemeriksaan selesai. Permohonan COE tetap gratis.",
+    category: "fee_revision",
+    affecting_roles: ["host_company_hr", "dispatch_company", "support_org"],
+    impact_severity: "critical",
+    source_urls: [
+      "https://www.moj.go.jp/isa/01_00644.html",
+      "https://www.moj.go.jp/isa/11_00107.html",
+      "https://www.moj.go.jp/isa/01_00646.html",
+    ],
     status: "active",
   },
   {
@@ -164,7 +200,10 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     category: "operational_guidance",
     affecting_roles: ["host_company_hr", "dispatch_company", "support_org"],
     impact_severity: "major",
-    source_urls: ["https://www.moj.go.jp/isa/content/001454527.pdf"],
+    source_urls: [
+      "https://www.moj.go.jp/isa/applications/ssw/nyuukokukanri10_00002.html",
+      "https://www.moj.go.jp/isa/content/001441278.pdf",
+    ],
     status: "active",
   },
   {
@@ -424,7 +463,10 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     category: "operational_guidance",
     affecting_roles: ["host_company_hr", "dispatch_company", "support_org"],
     impact_severity: "major",
-    source_urls: ["https://www.moj.go.jp/isa/applications/ssw/03_00198.html"],
+    source_urls: [
+      "https://www.moj.go.jp/isa/applications/index_00005.html",
+      "https://www.moj.go.jp/isa/03_00163.html",
+    ],
     status: "pending",
   },
   {
@@ -450,7 +492,10 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     category: "immigration_act",
     affecting_roles: ["host_company_hr", "dispatch_company", "support_org"],
     impact_severity: "critical",
-    source_urls: ["https://www.moj.go.jp/isa/nyuukokukanri01_00260.html"],
+    source_urls: [
+      "https://www.moj.go.jp/isa/03_00163.html",
+      "https://www.moj.go.jp/isa/content/001452485.pdf",
+    ],
     status: "pending",
   },
 ];

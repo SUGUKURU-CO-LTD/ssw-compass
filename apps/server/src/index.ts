@@ -303,9 +303,13 @@ function rejectHeaderMismatch(res: Response, message: string): void {
 export function validateMcpRoutingHeaders(req: Request, res: Response): boolean {
   // MCP 2026-07-28 RC requires Mcp-Method / Mcp-Name routing headers.
   // Reference: https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/
-  const protocolVersion = req.header("MCP-Protocol-Version");
-  const methodHeader = req.header("Mcp-Method");
-  const nameHeader = req.header("Mcp-Name");
+  const protocolVersion = req.header("MCP-Protocol-Version")?.trim();
+  const rawMethodHeader = req.header("Mcp-Method")?.trim();
+  const methodHeader =
+    rawMethodHeader !== undefined && rawMethodHeader.length > 0 ? rawMethodHeader : undefined;
+  const rawNameHeader = req.header("Mcp-Name")?.trim();
+  const nameHeader =
+    rawNameHeader !== undefined && rawNameHeader.length > 0 ? rawNameHeader : undefined;
   const method = bodyMethod(req.body);
 
   if (protocolVersion === RC_PROTOCOL_VERSION && methodHeader === undefined) {
@@ -374,6 +378,26 @@ export function createApp(): Express {
   app.options("/health", publicDiscoveryCors);
   app.get("/health", publicDiscoveryCors, (_req: Request, res: Response) => {
     res.status(200).json({ status: "ok", service: "ssw-mcp" });
+  });
+
+  app.options("/robots.txt", publicDiscoveryCors);
+  app.get("/robots.txt", publicDiscoveryCors, (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=86400")
+      .type("text/plain; charset=utf-8")
+      .send(
+        [
+          "User-agent: *",
+          "Allow: /docs",
+          "Allow: /privacy",
+          "Allow: /terms",
+          "Allow: /.well-known/",
+          "Disallow: /mcp",
+          "Disallow: /v1/mcp",
+          "",
+        ].join("\n"),
+      );
   });
 
   app.use("/.well-known", publicDiscoveryCors);
@@ -709,7 +733,7 @@ export function createApp(): Express {
       .set("Access-Control-Allow-Methods", "POST, OPTIONS")
       .set(
         "Access-Control-Allow-Headers",
-        "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name",
+        "Accept, Content-Type, Authorization, Last-Event-Id, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name",
       )
       .end();
   });

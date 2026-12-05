@@ -22,6 +22,13 @@ type DocumentForMarkdown = Pick<
   "label" | "description" | "status" | "group" | "sourceUrl" | "multilingualSourceUrl"
 >;
 
+const STATUS_TAG_JA: Record<NonNullable<DocumentEntry["status"]>, string> = {
+  required: "必須",
+  applicant_specific: "条件付・該当者のみ",
+  sector_specific: "分野固有",
+  omitted_due_to_category: "省略可",
+};
+
 /**
  * 書類一覧を「第1表（申請人・契約・支援）」「第2表（所属機関）」「第3表（分野別）」「省略候補」に
  * 整理したチェックリスト Markdown に整形する。
@@ -41,9 +48,10 @@ function formatDocumentsMarkdown(
       links.push(`[多言語様式](${d.multilingualSourceUrl})`);
     }
     const linkSuffix = links.length > 0 ? ` (${links.join(" / ")})` : "";
+    const badge = labelLang === "ja" ? `〔${STATUS_TAG_JA[d.status ?? "required"]}〕 ` : "";
     const note =
       labelLang === "ja" && d.description.trim().length > 0 ? `\n  - 補足: ${d.description}` : "";
-    return `- [ ] **${d.label[labelLang]}**${linkSuffix}${note}`;
+    return `- [ ] ${badge}**${d.label[labelLang]}**${linkSuffix}${note}`;
   };
 
   const active = documents.filter((d) => d.status !== "omitted_due_to_category");
@@ -56,6 +64,11 @@ function formatDocumentsMarkdown(
   const table3 = active.filter((d) => d.group === "table3");
 
   const sections: string[] = [];
+  if (labelLang === "ja" && active.length > 0) {
+    sections.push(
+      "> **申請人側と受入企業側の役割分担**: 各項目の補足欄に `【申請人側】` `【受入企業側】` `【受入企業作成・申請人母国語確認＆署名】` を明記しています。契約・支援関連書類（参考様式第1-3号別紙・第1-5号・第1-6号・第1-17号）は申請人本人が理解できる言語で確認・署名が必要です。",
+    );
+  }
   if (table1AndRefs.length > 0) {
     sections.push(
       `### 必要書類 — 第1表・共通（申請人・雇用契約・支援計画）\n${table1AndRefs.map(line).join("\n")}`,

@@ -20,6 +20,7 @@ const INDUSTRY_KEYS = new Set([
   "food_service",
   "automobile_transportation",
   "railway",
+  "logistics_warehouse",
   "forestry",
   "wood_products",
 ]);

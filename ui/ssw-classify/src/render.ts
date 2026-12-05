@@ -8,6 +8,7 @@ import type {
 } from "@ssw/shared-types";
 import {
   ALLOWED_PRIMARY_URI_REGEXP,
+  DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   type OpenLinkAppLike,
   renderDisclaimerNote,
@@ -86,6 +87,7 @@ const I18N = {
       electronics: "電子電気",
       automobile_transportation: "自動車運送",
       railway: "鉄道",
+      logistics_warehouse: "物流倉庫",
       forestry: "林業",
       wood_products: "木材産業",
       other: "その他",
@@ -159,6 +161,7 @@ const I18N = {
       electronics: "Electronics",
       automobile_transportation: "Auto transport",
       railway: "Railway",
+      logistics_warehouse: "Logistics warehouse",
       forestry: "Forestry",
       wood_products: "Wood products",
       other: "Other",
@@ -231,6 +234,7 @@ const I18N = {
       electronics: "Elektronik",
       automobile_transportation: "Transportasi mobil",
       railway: "Perkeretaapian",
+      logistics_warehouse: "Gudang logistik",
       forestry: "Kehutanan",
       wood_products: "Industri kayu",
       other: "Lainnya",
@@ -389,6 +393,7 @@ export function render(
           ["shipbuilding", t.industryLabels.shipbuilding],
           ["automobile_transportation", t.industryLabels.automobile_transportation],
           ["railway", t.industryLabels.railway],
+          ["logistics_warehouse", t.industryLabels.logistics_warehouse],
           ["forestry", t.industryLabels.forestry],
           ["wood_products", t.industryLabels.wood_products],
           ["other", t.industryLabels.other],
@@ -420,6 +425,7 @@ export function render(
 
   const sanitized = DOMPurify.sanitize(fullHtml, {
     ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+    ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
   });
 
   setInnerHTML(rootEl, sanitized);
@@ -512,7 +518,7 @@ function isProcedure(value: string | null): value is Procedure {
   return value === "coe" || value === "change" || value === "renewal";
 }
 
-function isOrganization(value: string | null): value is ReceivingOrganizationProfile {
+export function isOrganization(value: string | null): value is ReceivingOrganizationProfile {
   return (
     value === "same_fiscal_year_repeat" ||
     value === "table2_1_eligible" ||
@@ -526,7 +532,7 @@ function isOrganization(value: string | null): value is ReceivingOrganizationPro
   );
 }
 
-function isApplicant(value: string | null): value is ApplicantProfile {
+export function isApplicant(value: string | null): value is ApplicantProfile {
   return (
     value === "technical_intern_2_same_field" ||
     value === "technical_intern_2_different_field" ||
@@ -535,7 +541,7 @@ function isApplicant(value: string | null): value is ApplicantProfile {
   );
 }
 
-function isIndustry(value: string | null): value is FormBundle["industry"] {
+export function isIndustry(value: string | null): value is FormBundle["industry"] {
   return (
     value === "agriculture" ||
     value === "fishery" ||
@@ -556,6 +562,7 @@ function isIndustry(value: string | null): value is FormBundle["industry"] {
     value === "electronics" ||
     value === "automobile_transportation" ||
     value === "railway" ||
+    value === "logistics_warehouse" ||
     value === "forestry" ||
     value === "wood_products" ||
     value === "other"

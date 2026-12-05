@@ -85,7 +85,7 @@ const DOC_EMPLOYMENT_CONTRACT: DocumentEntry = {
     "Salinan kontrak kerja SSW (Formulir Ref. 1-5)",
   ),
   description:
-    "受入機関と申請人との間で締結された特定技能雇用契約書の写し（参考様式第1-5号）。申請人本人が理解できる言語で内容を確認した上で署名する必要があります。",
+    "【受入企業作成・申請人母国語確認＆双方署名】受入機関と申請人との間で締結された特定技能雇用契約書の写し（参考様式第1-5号）。申請人本人が十分に理解できる言語（英語及び9か国語併記版あり）で内容を確認した上で署名する必要があります。",
   category: "required",
   status: "required",
   group: "table1",
@@ -109,7 +109,7 @@ function buildApplicationFormDoc(
         "Formulir permohonan Certificate of Eligibility (Formulir 6-3) + 1 pasfoto (4cm×3cm)",
       ),
       description:
-        "海外にいる申請人を新たに呼び寄せる場合の公式申請書（別記第6号の3様式）。申請前6か月以内に撮影された無帽・無背景の規格写真1葉を添えます。初回受入時は市区町村へ提出した『協力確認書』の提出年月日・提出先を申請書に記載します。",
+        "【申請人側（規格写真・本人署名）＋受入企業側（所属機関作成欄）】海外にいる申請人を新たに呼び寄せる場合の公式申請書（別記第6号の3様式）。申請前6か月以内に撮影された無帽・無背景の規格写真1葉を添えます。初回受入時は市区町村へ事前提出した『協力確認書』の提出年月日・提出先を申請書に記載します。",
       category: "required",
       status: "required",
       group: "table1",
@@ -127,7 +127,7 @@ function buildApplicationFormDoc(
         "Formulir Perubahan Status Tinggal (Formulir 30) + 1 pasfoto + penunjukan dokumen perjalanan & kartu zairyu",
       ),
       description:
-        "日本国内に在留中の申請人が特定技能へ切り替える場合の公式申請書（別記第30号様式）。規格写真1葉（縦4cm×横3cm）の添付およびパスポート・在留カードの提示が必要です。初回受入時は市区町村へ提出した『協力確認書』の提出年月日・提出先を申請書に記載します。",
+        "【申請人側（規格写真・旅券／在留カード提示・本人署名）＋受入企業側（所属機関作成欄）】日本国内に在留中の申請人が特定技能へ切り替える場合の公式申請書（別記第30号様式）。規格写真1葉（縦4cm×横3cm）の添付およびパスポート・在留カードの提示が必要です。初回受入時は市区町村へ事前提出した『協力確認書』の提出年月日・提出先を申請書に記載します。",
       category: "required",
       status: "required",
       group: "table1",
@@ -145,7 +145,7 @@ function buildApplicationFormDoc(
         "Formulir Perpanjangan Masa Tinggal (Formulir 30-2) + 1 pasfoto + dokumen perjalanan & kartu zairyu",
       ),
       description:
-        "特定技能の在留期間を更新する場合の公式申請書（別記第30号の2様式）。原則として在留期限の約3か月前から申請可能です。",
+        "【申請人側＋受入企業側】特定技能の在留期間を更新する場合の公式申請書（別記第30号の2様式）。原則として在留期限の約3か月前から申請可能です。",
       category: "required",
       status: "required",
       group: "table1",
@@ -162,7 +162,7 @@ function buildApplicationFormDoc(
       "Formulir Certificate of Eligibility (Formulir 6-3) / Perubahan Status (Formulir 30) + 1 pasfoto",
     ),
     description:
-      "海外からの新規呼寄せは別記第6号の3様式（認定）、国内在留からの切替えは別記第30号様式（変更）、期間更新は別記第30号の2様式を使用します。初回受入時は市区町村へ事前提出した『協力確認書』の提出日・提出先を記載します。",
+      "【申請人側＋受入企業側】海外からの新規呼寄せは別記第6号の3様式（認定）、国内在留からの切替えは別記第30号様式（変更）、期間更新は別記第30号の2様式を使用します。初回受入時は市区町村へ事前提出した『協力確認書』の提出日・提出先を記載します。",
     category: "required",
     status: "required",
     group: "table1",
@@ -172,30 +172,17 @@ function buildApplicationFormDoc(
   };
 }
 
-const DOC_RESUME_SSW1: DocumentEntry = {
+const DOC_RESUME_REQUIRED: DocumentEntry = {
   id: "resume",
-  label: label(
-    "申請人の履歴書（参考様式第1-1号・実務経験証明を要する区分のみ）",
-    "Applicant's résumé (Ref. Form 1-1 — only when practical-experience proof applies)",
-    "Daftar riwayat hidup pemohon (Formulir Ref. 1-1 — hanya bila bukti pengalaman kerja diperlukan)",
-  ),
+  label: label("履歴書", "Résumé", "Daftar riwayat hidup"),
   description:
-    "特定技能1号では実務経験を要件とする一部の業務区分でのみ必要（通常の試験合格ルート・技能実習2号修了ルートでは原則不要）。特定技能2号では原則必要です。",
-  category: "conditional",
-  status: "applicant_specific",
+    "【申請人側】学歴・職歴を時系列で記載した書類（特定技能2号や技術・人文知識・国際業務等で確認対象。なお特定技能1号の第1表では令和8年10月改定時点で参考様式第1-1号は廃止）。",
+  category: "required",
+  status: "required",
   group: "table1",
   ministry: "出入国在留管理庁",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.moj.go.jp/isa/content/001338971.doc",
-};
-
-const DOC_RESUME_REQUIRED: DocumentEntry = {
-  ...DOC_RESUME_SSW1,
-  label: label("履歴書", "Résumé", "Daftar riwayat hidup"),
-  description:
-    "学歴・職歴を時系列で記載した書類。様式は出入国在留管理庁の参考様式第1-1号に準じます。",
-  category: "required",
-  status: "required",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/ssw/10_00020.html",
 };
 
 const DOC_SUPPORT_PLAN: DocumentEntry = {
@@ -206,7 +193,7 @@ const DOC_SUPPORT_PLAN: DocumentEntry = {
     "Rencana dukungan untuk pekerja asing SSW (i) (Formulir Ref. 1-17)",
   ),
   description:
-    "特定技能1号の受入機関が地方公共団体の共生施策も踏まえて作成する支援計画書（参考様式第1-17号）。申請人本人が理解できる言語併記版で確認・署名が必要です（登録支援機関へ全部委託する場合は参考様式第1-25号も添付）。",
+    "【受入企業作成・申請人母国語確認＆署名】特定技能1号の受入機関が地方公共団体の共生施策も踏まえて作成する支援計画書（参考様式第1-17号）。申請人本人が理解できる言語併記版で確認・署名が必要です（登録支援機関へ全部委託する場合は参考様式第1-25号も添付、自社支援時は第1-25号不要）。",
   category: "required",
   status: "required",
   group: "reference_form",
@@ -226,7 +213,7 @@ const DOC_PLEDGE: DocumentEntry = {
     "Lembar sampul daftar periksa dokumen resmi & surat pernyataan organisasi penerima",
   ),
   description:
-    "出入国在留管理庁が定める提出書類一覧表・確認表（表紙）および各分野の誓約書により、法令遵守・支援体制・分野別協議会加入等を誓約します。",
+    "【受入企業側】出入国在留管理庁が定める提出書類一覧表・確認表（表紙）および各分野の誓約書により、法令遵守・支援体制・分野別協議会加入等を誓約します。",
   category: "required",
   status: "required",
   group: "table2",
@@ -243,13 +230,13 @@ const DOC_SKILL_TEST: DocumentEntry = {
     "Salinan sertifikat lulus ujian evaluasi keterampilan (khusus sektor)",
   ),
   description:
-    "希望する特定産業分野の技能評価試験に合格したことを証する書類（同一対応職種の技能実習2号良好修了等の免除ルートに該当する場合は省略可）。",
+    "【申請人側】希望する特定産業分野の技能評価試験に合格したことを証する書類（同一対応職種の技能実習2号良好修了等の免除ルートに該当する場合は省略可）。",
   category: "conditional",
   status: "applicant_specific",
   group: "table3",
   ministry: "所管省庁・出入国在留管理庁",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.moj.go.jp/isa/policies/policies/ssw/nyuukokukanri01_00135.html",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/ssw/nyuukokukanri01_00135.html",
 };
 
 const DOC_JLPT_CERT: DocumentEntry = {
@@ -260,13 +247,13 @@ const DOC_JLPT_CERT: DocumentEntry = {
     "Salinan sertifikat ujian bahasa Jepang (JFT-Basic atau JLPT N4 ke atas)",
   ),
   description:
-    "国際交流基金日本語基礎テスト（JFT-Basic）の判定結果通知書写し、または日本語能力試験（JLPT）N4以上の合格証写し（職種を問わず技能実習2号良好修了者は免除可）。",
+    "【申請人側】国際交流基金日本語基礎テスト（JFT-Basic）の判定結果通知書写し、または日本語能力試験（JLPT）N4以上の合格証写し（職種を問わず技能実習2号良好修了者は免除可）。",
   category: "conditional",
   status: "applicant_specific",
   group: "table3",
   ministry: "国際交流基金・出入国在留管理庁",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.moj.go.jp/isa/policies/policies/ssw/nyuukokukanri01_00135.html",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/ssw/nyuukokukanri01_00135.html",
 };
 
 const DOC_NURSING_CARE_JP_TEST: DocumentEntry = {
@@ -277,7 +264,7 @@ const DOC_NURSING_CARE_JP_TEST: DocumentEntry = {
     "Salinan sertifikat lulus Ujian Evaluasi Bahasa Jepang Perawatan Lansia (wajib selain JFT-Basic/JLPT N4)",
   ),
   description:
-    "介護分野の特定技能1号（試験ルート）では、介護技能評価試験およびJFT-Basic／JLPT N4以上に加えて『介護日本語評価試験』の合格証明書写しが必須です（介護職種の技能実習2号良好修了者・介護福祉士養成施設卒業者・EPA介護福祉士候補者4年満了者は免除）。",
+    "【申請人側】介護分野の特定技能1号（試験ルート）では、介護技能評価試験およびJFT-Basic／JLPT N4以上に加えて『介護日本語評価試験』の合格証明書写しが必須です（介護職種の技能実習2号良好修了者・介護福祉士養成施設卒業者・EPA介護福祉士候補者4年満了者は免除）。",
   category: "conditional",
   status: "applicant_specific",
   group: "table3",
@@ -294,7 +281,7 @@ const DOC_NURSING_CARE_COUNCIL_CERT: DocumentEntry = {
     "Sertifikat keanggotaan Dewan SSW Perawatan Lansia (wajib SEBELUM pengajuan visa termasuk perusahaan pertama kali)",
   ),
   description:
-    "令和6年6月15日以降の申請では、初めて特定技能外国人を受け入れる企業も在留諸申請の前に厚生労働省の『介護分野における特定技能協議会』へ入会し、構成員証明書（裏面に実際に就労させる事業所名・サービス種別コード等の記載があるもの）を添付することが必須です。",
+    "【受入企業側（申請前入会必須）】令和6年6月15日以降の申請では、初めて特定技能外国人を受け入れる企業も在留諸申請の前に厚生労働省『介護分野における特定技能協議会』へ入会し、構成員証明書（裏面に実際に就労させる事業所名・サービス種別コード等の記載があるもの）を取得・添付することが必須です。",
   category: "required",
   status: "sector_specific",
   group: "table3",
@@ -311,13 +298,13 @@ const DOC_MAFF_AGRI_PLAN: DocumentEntry = {
     "Dokumen pedoman operasional khusus sektor pertanian (sertifikat Dewan SSW Pertanian, dll.)",
   ),
   description:
-    "農業分野の特定技能1号では、農林水産省の農業特定技能協議会の構成員証明書（初回受入時も申請前加入が必要）および直接雇用／派遣形態に応じた分野参考様式が必要です。",
+    "【受入企業側】農業分野の特定技能1号では、農林水産省の農業特定技能協議会の構成員証明書（初回受入時も申請前加入が必要）および直接雇用／派遣形態に応じた分野参考様式が必要です。",
   category: "conditional",
   status: "sector_specific",
   group: "table3",
   ministry: "農林水産省",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.maff.go.jp/j/new_farmer/n_syurou/tokuteiginou.html",
+  sourceUrl: "https://www.moj.go.jp/isa/content/001440511.pdf",
 };
 
 const DOC_MOC_BILATERAL: DocumentEntry = {
@@ -328,7 +315,7 @@ const DOC_MOC_BILATERAL: DocumentEntry = {
     "Dokumen prosedur kerja sama bilateral MOC (khusus kewarganegaraan tertentu: Kamboja, Vietnam; serta Thailand untuk perubahan domestik)",
   ),
   description:
-    "令和8年10月改定の提出書類一覧表に基づき、認定申請ではカンボジア・ベトナム国籍、国内変更申請ではカンボジア・タイ・ベトナム国籍の場合に相手国政府所定の手続書類が必要です（他国籍は原則不要ですが、ミャンマー等の本国手続は別途確認してください）。",
+    "【申請人側・送出機関／本国機関手続】令和8年10月改定の提出書類一覧表に基づき、認定申請ではカンボジア・ベトナム国籍、国内変更申請ではカンボジア・タイ・ベトナム国籍の場合に相手国政府所定の手続書類が必要です（他国籍は入管提出上は原則不要ですが、ミャンマー・フィリピン等の本国海外雇用手続は別途確認してください）。",
   category: "conditional",
   status: "applicant_specific",
   group: "table1",
@@ -345,7 +332,7 @@ const DOC_COE_RETURN_ENVELOPE: DocumentEntry = {
     "Amplop balasan (perangko tercatat) atau Letter Pack Plus [pengajuan loket] & salinan dokumen perjalanan (bila tersedia)",
   ),
   description:
-    "海外からの在留資格認定証明書交付申請（認定）固有の書類。オンライン申請で電子メール受領を選択する場合は返信用封筒は不要です。海外新規呼寄せでは国内在留者向けの住民税課税・納税証明書や国保・国民年金納付証明は不要です。",
+    "【申請人側（旅券写し）＋受入企業側（窓口時の返信用封筒）】海外からの在留資格認定証明書交付申請（認定・手数料無料）固有の書類。オンライン申請で電子メール受領を選択する場合は返信用封筒は不要です。海外新規呼寄せでは国内在留者向けの住民税課税・納税証明書や国保・国民年金納付証明は不要です。",
   category: "conditional",
   status: "applicant_specific",
   group: "table1",
@@ -362,7 +349,7 @@ const DOC_CHANGE_RESIDENT_TAX: DocumentEntry = {
     "Sertifikat penetapan & pembayaran pajak penduduk pemohon (1 tahun terakhir) + salinan bukti potong pajak",
   ),
   description:
-    "日本国内から在留資格変更許可申請（変更）を行う場合の申請人側書類。1月1日現在居住の市区町村が発行する1年間の総所得及び納税状況（未納がないこと）が記載された証明書、ならびに変更前の所属機関が発行した源泉徴収票の写しを提出します。",
+    "【申請人側】日本国内から在留資格変更許可申請（変更）または期間更新を行う場合の申請人側書類。1月1日現在居住の市区町村が発行する1年間の総所得及び納税状況（未納がないこと）が記載された証明書、ならびに変更前の所属機関が発行した源泉徴収票等の写しを提出します。",
   category: "conditional",
   status: "applicant_specific",
   group: "table1",
@@ -379,7 +366,7 @@ const DOC_CHANGE_NHI_PENSION: DocumentEntry = {
     "Bukti pembayaran Asuransi Kesehatan Nasional & Pensiun Nasional pemohon (bila berlaku — sensor nomor ID)",
   ),
   description:
-    "国内在留中に国民健康保険・国民年金の被保険者期間がある申請人のみ必要（社会保険［健康保険・厚生年金］のみ加入していた場合は不要）。医療保険の被保険者記号・番号および基礎年金番号は提出前に必ず黒塗り（マスキング）してください。",
+    "【申請人側（該当期間がある者のみ）】国内在留中に国民健康保険・国民年金の被保険者期間がある申請人のみ必要（社会保険［健康保険・厚生年金］のみ加入していた場合は不要）。医療保険の被保険者記号・番号および基礎年金番号は提出前に必ず黒塗り（マスキング）してください。",
   category: "conditional",
   status: "applicant_specific",
   group: "table1",
@@ -391,18 +378,18 @@ const DOC_CHANGE_NHI_PENSION: DocumentEntry = {
 const DOC_CHANGE_FEE_SHEET: DocumentEntry = {
   id: "domestic_fee_payment_sheet",
   label: label(
-    "手数料納付書（許可時：窓口申請6,000円／オンライン申請5,500円）",
-    "Permission fee payment sheet (¥6,000 counter / ¥5,500 online)",
-    "Formulir pembayaran biaya izin (¥6.000 loket / ¥5.500 daring)",
+    "手数料納付書・在留許可手数料（令和8年10月1日改定：1年許可は窓口33,000円／オンライン27,000円＋決済手数料330円）",
+    "Permission fee payment (Oct 1, 2026 schedule: 1-yr stay ¥33,000 counter / ¥27,000 + ¥330 fee online)",
+    "Pembayaran biaya izin tinggal (tarif 1 Okt 2026: izin 1 thn ¥33.000 loket / ¥27.000 + ¥330 daring)",
   ),
   description:
-    "在留資格変更許可・期間更新許可の際に納付する手数料（2025年4月1日以降の受付分は窓口申請6,000円、オンライン申請5,500円。海外からの認定証明書交付申請は無料）。",
+    "【許可時納付（2026年10月1日施行の新料金体系）】2026年10月1日以降に申請する変更・更新許可の手数料は在留期間別区分制です（3月以下：窓口10,000円／オンライン10,000円＋330円、4月・6月等の3月超6月以下：18,000円／15,000円＋330円、6月超1年未満：25,000円／21,000円＋330円、1年［特定技能1号で標準的］：33,000円／27,000円＋決済手数料330円＝計27,330円、1年超3年未満：48,000円／42,000円＋330円、3年以上5年未満：64,000円／56,000円＋550円、5年以上：75,000円／65,000円＋550円）。窓口申請は別記第83号の2様式（001472149.docx）＋収入印紙、オンライン申請は収入印紙廃止に伴い審査完了メール後の案内（@service-dgft.com）からコンビニ決済又は銀行決済で納付します（海外からの認定申請は無料）。",
   category: "required",
   status: "required",
   group: "table1",
   ministry: "出入国在留管理庁",
   trustLevel: "primary_source",
-  sourceUrl: "https://www.moj.go.jp/isa/01_00518.html",
+  sourceUrl: "https://www.moj.go.jp/isa/01_00644.html",
 };
 
 const DOC_LISTED_COMPANY_PROOF: DocumentEntry = {
@@ -413,7 +400,7 @@ const DOC_LISTED_COMPANY_PROOF: DocumentEntry = {
     "Salinan Shikiho atau dokumen bukti pencatatan di bursa efek Jepang (Tabel 2-1)",
   ),
   description:
-    "上場企業区分（第2表の1）では、本書類と『書類省略に当たっての誓約書（参考様式第1-29号）』の2点のみで第2表の2（登記事項証明書・決算書・納税証明・社会保険／労働保険納付証明・所属機関概要書等）および第1表の報酬説明書（1-4）・雇用の経緯説明書（1-16）を省略できます。【重要前提】過去3年以内に指導勧告書・改善命令を受けておらず、かつ在留諸申請を『オンライン申請』、各種届出を『電子届出』で行うことが必須要件です（初回受入で窓口紙申請を行う場合は第2表の2一式の提出が必要）。",
+    "【受入企業側】日本の証券取引所に上場している企業（旧東証一部＝現プライム市場、スタンダード市場、グロース市場、各地方証券取引所上場企業を含む）は第2表の1対象となり、本書類と『書類省略に当たっての誓約書（参考様式第1-29号）』の2点のみで、第2表の2（登記事項証明書・決算書・納税証明・社会保険／労働保険納付証明・所属機関概要書等）および第1表の報酬説明書（1-4）・雇用の経緯説明書（1-16）を省略できます。【重要前提】過去3年以内に指導勧告書・改善命令を受けておらず、かつ在留諸申請を『オンライン申請』、各種届出を『電子届出』で行うことが必須要件です（初回受入で窓口紙申請を行う場合は第2表の2一式の提出が必要）。",
   category: "required",
   status: "required",
   group: "table2",
@@ -426,17 +413,23 @@ function buildSsw1Baseline(
   industry: DocumentLookupInput["industry"],
   procedure: Exclude<FormProcedureType, "all"> | undefined,
 ): DocumentEntry[] {
+  const nursingTable3Url =
+    procedure === "change"
+      ? "https://www.moj.go.jp/isa/content/001446581.xlsx"
+      : "https://www.moj.go.jp/isa/content/001446507.xlsx";
   const docs: DocumentEntry[] = [
     DOC_EMPLOYMENT_CONTRACT,
     buildApplicationFormDoc(procedure),
-    DOC_RESUME_SSW1,
     DOC_SUPPORT_PLAN,
     DOC_PLEDGE,
     DOC_SKILL_TEST,
     DOC_JLPT_CERT,
   ];
   if (industry === "nursing_care") {
-    docs.push(DOC_NURSING_CARE_JP_TEST, DOC_NURSING_CARE_COUNCIL_CERT);
+    docs.push(
+      { ...DOC_NURSING_CARE_JP_TEST, sourceUrl: nursingTable3Url },
+      { ...DOC_NURSING_CARE_COUNCIL_CERT, sourceUrl: nursingTable3Url },
+    );
   }
   if (industry === "agriculture") {
     docs.push(DOC_MAFF_AGRI_PLAN);
@@ -451,7 +444,17 @@ function buildSsw1Baseline(
       DOC_MOC_BILATERAL,
     );
   } else if (procedure === "renewal") {
-    docs.push(DOC_CHANGE_RESIDENT_TAX, DOC_CHANGE_NHI_PENSION, DOC_CHANGE_FEE_SHEET);
+    docs.push(
+      {
+        ...DOC_CHANGE_RESIDENT_TAX,
+        sourceUrl: "https://www.moj.go.jp/isa/content/001472573.xlsx",
+      },
+      {
+        ...DOC_CHANGE_NHI_PENSION,
+        sourceUrl: "https://www.moj.go.jp/isa/content/001472573.xlsx",
+      },
+      DOC_CHANGE_FEE_SHEET,
+    );
   }
   return docs;
 }
@@ -596,6 +599,55 @@ function groupForSection(
   return "table2";
 }
 
+/**
+ * 在留資格変更（change）および期間更新（renewal）では、出入国在留管理庁が認定（coe）とは別の
+ * 専用提出書類一覧表（.xlsx）を公開しているため、手続種別に応じた公式 URL へ解決する。
+ */
+const CHANGE_XLSX_BY_BUNDLE_ID: Readonly<Record<string, string>> = {
+  "ssw1-common-table2-1": "https://www.moj.go.jp/isa/content/001446575.xlsx",
+  "ssw1-common-table2-2": "https://www.moj.go.jp/isa/content/001468653.xlsx",
+  "ssw1-common-table2-3": "https://www.moj.go.jp/isa/content/001468654.xlsx",
+  "ssw1-nursing_care-table3": "https://www.moj.go.jp/isa/content/001446581.xlsx",
+  "ssw1-building_cleaning-table3": "https://www.moj.go.jp/isa/content/001446582.xlsx",
+  "ssw1-linen_supply-table3": "https://www.moj.go.jp/isa/content/001471201.xlsx",
+  "ssw1-industrial_products_manufacturing-table3":
+    "https://www.moj.go.jp/isa/content/001471202.xlsx",
+  "ssw1-construction-table3": "https://www.moj.go.jp/isa/content/001471203.xlsx",
+  "ssw1-shipbuilding-table3": "https://www.moj.go.jp/isa/content/001471204.xlsx",
+  "ssw1-automobile_maintenance-table3": "https://www.moj.go.jp/isa/content/001471205.xlsx",
+  "ssw1-aviation-table3": "https://www.moj.go.jp/isa/content/001472571.xlsx",
+  "ssw1-accommodation-table3": "https://www.moj.go.jp/isa/content/001471207.xlsx",
+  "ssw1-automobile_transportation-table3": "https://www.moj.go.jp/isa/content/001472575.xlsx",
+  "ssw1-railway-table3": "https://www.moj.go.jp/isa/content/001471209.xlsx",
+  "ssw1-logistics_warehouse-table3": "https://www.moj.go.jp/isa/content/001471211.xlsx",
+  "ssw1-agriculture-table3": "https://www.moj.go.jp/isa/content/001471212.xlsx",
+  "ssw1-fishery-table3": "https://www.moj.go.jp/isa/content/001471213.xlsx",
+  "ssw1-food_manufacturing-table3": "https://www.moj.go.jp/isa/content/001471214.xlsx",
+  "ssw1-food_service-table3": "https://www.moj.go.jp/isa/content/001471215.xlsx",
+  "ssw1-forestry-table3": "https://www.moj.go.jp/isa/content/001471216.xlsx",
+  "ssw1-wood_products-table3": "https://www.moj.go.jp/isa/content/001471217.xlsx",
+};
+
+const RENEWAL_XLSX_BY_BUNDLE_ID: Readonly<Record<string, string>> = {
+  "ssw1-agriculture-table3": "https://www.moj.go.jp/isa/content/001460054.xlsx",
+  "ssw1-fishery-table3": "https://www.moj.go.jp/isa/content/001459995.xlsx",
+};
+
+function resolveBundleUrlForProcedure(
+  entry: Extract<FormsCatalogEntryType, { kind: "form_bundle" }>,
+  procedure: Exclude<FormProcedureType, "all"> | undefined,
+): string {
+  if (procedure === "change") {
+    return CHANGE_XLSX_BY_BUNDLE_ID[entry.id] ?? entry.url;
+  }
+  if (procedure === "renewal" && entry.section === "table3") {
+    return (
+      RENEWAL_XLSX_BY_BUNDLE_ID[entry.id] ?? "https://www.moj.go.jp/isa/content/001472574.xlsx"
+    );
+  }
+  return entry.url;
+}
+
 function relevantCatalogDocuments(
   entries: readonly FormsCatalogEntryType[],
   args: DocumentLookupInput,
@@ -608,6 +660,10 @@ function relevantCatalogDocuments(
     orgProfile,
   );
   const omissionEligible = procedure !== "renewal" && isOmissionEligibleProfile(orgProfile);
+  const table21SourceUrl =
+    procedure === "change"
+      ? "https://www.moj.go.jp/isa/content/001446575.xlsx"
+      : "https://www.moj.go.jp/isa/content/001446501.xlsx";
 
   const forms = entries
     .filter((entry): entry is Extract<FormsCatalogEntryType, { kind: "form_bundle" }> => {
@@ -616,6 +672,13 @@ function relevantCatalogDocuments(
         procedure === undefined
           ? entry.procedure !== "all"
           : ![procedure, "all"].includes(entry.procedure)
+      ) {
+        return false;
+      }
+      if (
+        procedure === "renewal" &&
+        entry.id === "ssw1-all-industries-table3-reference" &&
+        (args.industry === "agriculture" || args.industry === "fishery")
       ) {
         return false;
       }
@@ -640,7 +703,7 @@ function relevantCatalogDocuments(
         group: groupForSection(entry.section),
         ministry: "出入国在留管理庁",
         trustLevel: "primary_source",
-        sourceUrl: entry.url,
+        sourceUrl: resolveBundleUrlForProcedure(entry, procedure),
       }),
     );
 
@@ -648,7 +711,7 @@ function relevantCatalogDocuments(
     procedure !== "renewal" &&
     (orgProfile === "listed_company" || orgProfile === "table2_1_eligible")
   ) {
-    forms.push(DOC_LISTED_COMPANY_PROOF);
+    forms.push({ ...DOC_LISTED_COMPANY_PROOF, sourceUrl: table21SourceUrl });
   }
 
   const applicability = new Set<string>([
@@ -720,17 +783,28 @@ function relevantCatalogDocuments(
         entry.id === "ref-1-16-employment-background");
     const isSectorRef = entry.id.startsWith("ref-sector-");
     const isOmissionPledge = entry.id === "ref-1-29-omission-pledge";
+    const isConditionalRef =
+      entry.id === "ref-1-25-rso-delegation-explanation" ||
+      entry.id === "ref-1-10-skill-transfer-statement" ||
+      entry.id === "ref-1-2-technical-intern-evaluation";
+    const isRsoSectorPledge = isSectorRef && /登録支援機関/.test(entry.title_ja);
+    const description =
+      isRsoSectorPledge && !entry.notes.includes("全部委託")
+        ? `【登録支援機関へ全部委託する場合のみ（自社支援時は不要）】${entry.notes}`
+        : entry.notes;
 
     return {
       id: `catalog:${entry.id}`,
       label: catalogLabel(entry.title_ja),
-      description: entry.notes,
+      description,
       category: isOmissionPledge ? "required" : "conditional",
       status: isTable1OmittedForOrg
         ? "omitted_due_to_category"
         : isSectorRef
           ? "sector_specific"
-          : "required",
+          : isConditionalRef
+            ? "applicant_specific"
+            : "required",
       group: isTable1OmittedForOrg
         ? "omission"
         : isOmissionPledge
@@ -780,7 +854,7 @@ function relevantCatalogDocuments(
       group: "omission",
       ministry: "出入国在留管理庁",
       trustLevel: "primary_source",
-      sourceUrl: "https://www.moj.go.jp/isa/content/001446501.xlsx",
+      sourceUrl: table21SourceUrl,
     });
   }
   return [...forms, ...references, ...applicantEvidence];

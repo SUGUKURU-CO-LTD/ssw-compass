@@ -54,6 +54,7 @@ export { pickUiLanguage } from "./language.js";
 export { L1_NOTICE_BY_LANG, renderDisclaimerNote, renderL1Notice } from "./legal-notice.js";
 export {
   ALLOWED_PRIMARY_URI_REGEXP,
+  DOMPURIFY_URI_SAFE_ATTR,
   formatNeutralizedUrl,
   type OpenExternalResult,
   type OpenLinkAppLike,

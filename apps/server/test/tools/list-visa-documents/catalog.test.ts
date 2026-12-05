@@ -220,6 +220,42 @@ describe("lookupDocuments — catalog", () => {
     expect(changeIds).toContain("domestic_applicant_nhi_pension_docs");
     expect(changeIds).toContain("domestic_fee_payment_sheet");
     expect(changeIds).not.toContain("coe_return_envelope_and_travel_doc_copy");
+    expect(coeIds).not.toContain("catalog:ref-1-10-skill-transfer-statement");
+    expect(
+      coeDocs.find((d) => d.id === "catalog:ref-1-25-rso-delegation-explanation")?.status,
+    ).toBe("applicant_specific");
+
+    // Procedure-specific official Excel URLs (COE vs Change) and Oct 1, 2026 fee schedule
+    expect(coeDocs.find((d) => d.id === "listed_company_proof")?.sourceUrl).toBe(
+      "https://www.moj.go.jp/isa/content/001446501.xlsx",
+    );
+    expect(changeDocs.find((d) => d.id === "listed_company_proof")?.sourceUrl).toBe(
+      "https://www.moj.go.jp/isa/content/001446575.xlsx",
+    );
+    expect(coeDocs.find((d) => d.id === "catalog:ssw1-nursing_care-table3")?.sourceUrl).toBe(
+      "https://www.moj.go.jp/isa/content/001446507.xlsx",
+    );
+    expect(changeDocs.find((d) => d.id === "catalog:ssw1-nursing_care-table3")?.sourceUrl).toBe(
+      "https://www.moj.go.jp/isa/content/001446581.xlsx",
+    );
+    const feeDoc = changeDocs.find((d) => d.id === "domestic_fee_payment_sheet");
+    expect(feeDoc?.sourceUrl).toBe("https://www.moj.go.jp/isa/01_00644.html");
+    expect(feeDoc?.label.ja).toContain("33,000円");
+    expect(feeDoc?.label.ja).toContain("27,000円");
+
+    const handlerRes = await listVisaDocumentsHandler({
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      procedure: "change",
+      receiving_organization_profile: "listed_company",
+      employment_arrangement: "direct",
+      applicant_profile: "no_exemption",
+      language: "ja",
+    });
+    const md = (handlerRes.content[0] as { text: string }).text;
+    expect(md).toContain("申請人側と受入企業側の役割分担");
+    expect(md).toContain("〔必須〕");
+    expect(md).toContain("33,000円");
   });
 
   it("supports the newly activated logistics_warehouse sector", async () => {

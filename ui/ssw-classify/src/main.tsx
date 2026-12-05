@@ -19,7 +19,7 @@ import {
   runWithViewTransition,
   setInnerHTML,
 } from "@ssw/ui-bridge";
-import { type ClassifierState, render } from "./render.js";
+import { type ClassifierState, isApplicant, isIndustry, isOrganization, render } from "./render.js";
 import { renderSkeleton } from "./skeleton.js";
 
 let currentLang: UILanguage = "ja";
@@ -54,8 +54,22 @@ app.onhostcontextchanged = (params: HostContextLike) => {
 
 app.ontoolinput = (params) => {
   const args = params.arguments;
-  if (args && typeof args["targetStatus"] === "string") {
-    targetStatusArg = args["targetStatus"];
+  if (args) {
+    if (typeof args["targetStatus"] === "string") {
+      targetStatusArg = args["targetStatus"];
+    }
+    const ind = typeof args["industry"] === "string" ? args["industry"] : null;
+    const org =
+      typeof args["receivingOrganizationProfile"] === "string"
+        ? args["receivingOrganizationProfile"]
+        : null;
+    const appProf = typeof args["applicantProfile"] === "string" ? args["applicantProfile"] : null;
+    currentState = {
+      ...currentState,
+      ...(isIndustry(ind) ? { industry: ind } : {}),
+      ...(isOrganization(org) ? { receivingOrganizationProfile: org } : {}),
+      ...(isApplicant(appProf) ? { applicantProfile: appProf } : {}),
+    };
   }
   setInnerHTML(root, renderSkeleton(currentLang));
 };
@@ -181,6 +195,22 @@ app.ontoolresult = (params) => {
       receivingOrganizationProfile: formBundle.receivingOrganizationProfile,
       applicantProfile: formBundle.applicantProfile,
       industry: formBundle.industry,
+      showSources: false,
+    };
+  } else {
+    const inferredProcedure: ClassifierState["procedure"] =
+      currentResult.procedureType === "ninte_shoumeisho_koufu"
+        ? "coe"
+        : currentResult.procedureType === "zairyu_kikan_koshin"
+          ? "renewal"
+          : "change";
+    currentState = {
+      ...currentState,
+      procedure: inferredProcedure,
+      receivingOrganizationProfile:
+        inferredProcedure === "renewal"
+          ? "not_applicable"
+          : currentState.receivingOrganizationProfile,
       showSources: false,
     };
   }

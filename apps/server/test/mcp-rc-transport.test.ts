@@ -89,6 +89,20 @@ describe("MCP 2026-07-28 transport adapter", () => {
     expect(validateMcpRoutingHeaders(req, res)).toBe(true);
   });
 
+  it("tolerates empty Mcp-Name header on parameterless methods like tools/list", () => {
+    const req = makeReq({
+      body: { jsonrpc: "2.0", method: "tools/list", params: {} },
+      headers: {
+        "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "tools/list",
+        "Mcp-Name": "   ",
+      },
+    });
+    const { res } = makeRes();
+
+    expect(validateMcpRoutingHeaders(req, res)).toBe(true);
+  });
+
   it("requires Mcp-Method for the RC protocol version", () => {
     const req = makeReq({
       body: { jsonrpc: "2.0", method: "tools/call", params: { name: "search_visa" } },

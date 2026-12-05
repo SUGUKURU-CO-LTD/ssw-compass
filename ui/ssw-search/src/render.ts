@@ -3,6 +3,7 @@ import {
   ALLOWED_PRIMARY_URI_REGEXP,
   attachCopyButton,
   type ClipboardHostCapabilities,
+  DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   type OpenLinkAppLike,
   renderDisclaimerNote,
@@ -251,6 +252,7 @@ export function render(
 
   const sanitized = DOMPurify.sanitize(fullHtml, {
     ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+    ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
   });
 
   setInnerHTML(rootEl, sanitized);

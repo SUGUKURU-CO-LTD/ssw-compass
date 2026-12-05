@@ -16,6 +16,10 @@ const CLAUDE_CODE_CMD = `claude mcp add --transport http ssw-compass ${MCP_ENDPO
 const CURSOR_JSON = `{"mcpServers":{"ssw-compass":{"url":"${MCP_ENDPOINT}"}}}`;
 const VSCODE_JSON = `{"servers":{"ssw-compass":{"type":"http","url":"${MCP_ENDPOINT}"}}}`;
 
+function renderBrandMarkSvg(prefix: string): string {
+  return `<svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="48 48 416 416" aria-hidden="true" focusable="false"><defs><linearGradient id="${prefix}-bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0A2540"/><stop offset="100%" stop-color="#173A63"/></linearGradient><linearGradient id="${prefix}-n" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient><linearGradient id="${prefix}-s" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient></defs><rect x="48" y="48" width="416" height="416" rx="92" fill="url(#${prefix}-bg)" stroke="#38BDF8" stroke-width="8"/><circle cx="256" cy="256" r="148" fill="none" stroke="#38BDF8" stroke-width="6" opacity="0.38"/><circle cx="256" cy="256" r="124" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.22"/><line x1="256" y1="92" x2="256" y2="118" stroke="#FBBF24" stroke-width="10" stroke-linecap="round"/><line x1="256" y1="394" x2="256" y2="420" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/><line x1="92" y1="256" x2="118" y2="256" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><line x1="394" y1="256" x2="420" y2="256" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><path d="M160 198 Q256 184 352 198" fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round" opacity="0.82"/><line x1="184" y1="220" x2="328" y2="220" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" opacity="0.55"/><g transform="rotate(32 256 256)"><polygon points="256,122 294,256 256,242 218,256" fill="url(#${prefix}-n)"/><polygon points="256,390 294,256 256,270 218,256" fill="url(#${prefix}-s)"/></g><circle cx="256" cy="256" r="20" fill="#0A2540" stroke="#FFFFFF" stroke-width="5"/><circle cx="256" cy="256" r="7" fill="#38BDF8"/></svg>`;
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -94,14 +98,31 @@ const SHARED_STYLES = `
 
   @supports (color: light-dark(white, black)) {
     :root {
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
       --bg-canvas: light-dark(#f6f8fc, #090d16);
       --bg-surface: light-dark(#ffffff, #111827);
       --bg-elevated: light-dark(#eef2f9, #1e293b);
+      --bg-code: light-dark(#0f172a, #060911);
       --text-primary: light-dark(#0f172a, #f1f5f9);
       --text-secondary: light-dark(#334155, #cbd5e1);
       --text-muted: light-dark(#64748b, #94a3b8);
       --border-subtle: light-dark(#dbe3ef, #1e293b);
       --border-strong: light-dark(#cbd5e1, #334155);
+      --accent: light-dark(#1d4ed8, #60a5fa);
+      --accent-hover: light-dark(#1e40af, #93c5fd);
+      --accent-soft: light-dark(#dbeafe, rgba(59, 130, 246, 0.18));
+      --accent-text: light-dark(#1e3a8a, #bfdbfe);
+      --emerald-soft: light-dark(#dcfce7, rgba(34, 197, 94, 0.16));
+      --emerald-text: light-dark(#166534, #86efac);
+      --amber-soft: light-dark(#fef3c7, rgba(245, 158, 11, 0.16));
+      --amber-text: light-dark(#92400e, #fcd34d);
+      --purple-soft: light-dark(#ede9fe, rgba(139, 92, 246, 0.18));
+      --purple-text: light-dark(#5b21b6, #ddd6fe);
     }
   }
 }
@@ -213,11 +234,12 @@ const SHARED_STYLES = `
     font-size: 1.02rem;
   }
 
-  .brand img {
+  .brand img,
+  .brand .brand-svg {
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
   }
 
   .nav-links {
@@ -345,9 +367,14 @@ const SHARED_STYLES = `
     width: 64px;
     height: 64px;
     border-radius: 16px;
-    border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-sm);
     flex-shrink: 0;
+    display: inline-flex;
+  }
+
+  .hero-icon .brand-svg {
+    width: 64px;
+    height: 64px;
   }
 
   .hero h1 {
@@ -401,6 +428,13 @@ const SHARED_STYLES = `
     font-family: var(--font-mono);
     font-size: 0.92rem;
     word-break: break-all;
+  }
+
+  .endpoint-url code {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid #334155;
+    color: #f8fafc;
+    padding: 0.22em 0.55em;
   }
 
   .method-pill {
@@ -595,6 +629,75 @@ const SHARED_STYLES = `
     color: var(--text-secondary);
   }
 
+  .theme-btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .theme-btn:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .quick-install-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+  }
+
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pill-link:hover {
+    background: var(--bg-elevated);
+    color: var(--accent);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .filter-input {
+    flex: 1 1 280px;
+    max-width: 460px;
+    padding: 0.52rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+  }
+
   .table-container {
     container-type: inline-size;
     background: var(--bg-surface);
@@ -605,15 +708,21 @@ const SHARED_STYLES = `
   }
 
   .table-scroll {
-    overflow-x: auto;
-    max-width: 100%;
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(680px, 82vh);
   }
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 0.86rem;
-    min-width: 680px;
+    --label-2: "状態";
+    --label-3: "所管省庁";
+    --label-4: "1号 / 2号";
+    --label-5: "雇用形態";
+    --label-6: "主な固有書類・最新運用ポイント";
   }
 
   caption {
@@ -633,8 +742,14 @@ const SHARED_STYLES = `
     vertical-align: top;
   }
 
+  thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
   thead th {
-    background: var(--bg-surface);
+    background: var(--bg-elevated);
     font-weight: 700;
     color: var(--text-primary);
     white-space: nowrap;
@@ -642,6 +757,38 @@ const SHARED_STYLES = `
 
   tbody tr:hover {
     background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+  }
+
+  tbody tr[hidden] {
+    display: none;
+  }
+
+  @container (width < 640px) {
+    table, tbody, tr, th, td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      margin: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    tbody th {
+      background: var(--bg-elevated);
+      font-weight: 700;
+    }
+
+    tbody td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; color: var(--text-muted); }
+    tbody td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; color: var(--text-muted); }
+    tbody td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; color: var(--text-muted); }
+    tbody td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; color: var(--text-muted); }
+    tbody td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 600; color: var(--text-muted); }
   }
 
   details.prompt-item {
@@ -764,6 +911,79 @@ const SHARED_STYLES = `
 
 const COPY_SCRIPT = `
 (() => {
+  const metaScheme = document.querySelector('meta[name="color-scheme"]');
+  const themeBtn = document.getElementById("theme-toggle");
+  const getSystemScheme = () =>
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const applyScheme = (stored) => {
+    if (!metaScheme) return;
+    const effective = stored === "light" || stored === "dark" ? stored : "light dark";
+    metaScheme.setAttribute("content", effective);
+    if (themeBtn) {
+      const rendered = stored === "light" || stored === "dark" ? stored : getSystemScheme();
+      themeBtn.textContent = rendered === "dark" ? "☀ Light" : "☾ Dark";
+      themeBtn.setAttribute(
+        "aria-label",
+        rendered === "dark" ? "ライトモードに切替 / Switch to light theme" : "ダークモードに切替 / Switch to dark theme"
+      );
+    }
+  };
+  try {
+    applyScheme(window.localStorage.getItem("color-scheme"));
+  } catch {
+    applyScheme(null);
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      let stored = null;
+      try {
+        stored = window.localStorage.getItem("color-scheme");
+      } catch {}
+      const rendered = stored === "light" || stored === "dark" ? stored : getSystemScheme();
+      const target = rendered === "dark" ? "light" : "dark";
+      const system = getSystemScheme();
+      try {
+        if (target === system) {
+          window.localStorage.removeItem("color-scheme");
+          applyScheme(null);
+        } else {
+          window.localStorage.setItem("color-scheme", target);
+          applyScheme(target);
+        }
+      } catch {
+        applyScheme(target);
+      }
+    });
+  }
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      let stored = null;
+      try {
+        stored = window.localStorage.getItem("color-scheme");
+      } catch {}
+      applyScheme(stored);
+    });
+  }
+
+  const filterInput = document.getElementById("sector-filter");
+  const filterCount = document.getElementById("sector-filter-count");
+  if (filterInput instanceof HTMLInputElement) {
+    const rows = Array.from(document.querySelectorAll("#sector-tbody tr"));
+    filterInput.addEventListener("input", () => {
+      const q = filterInput.value.trim().toLowerCase();
+      let visible = 0;
+      for (const row of rows) {
+        const text = (row.textContent || "").toLowerCase();
+        const match = q === "" || text.includes(q);
+        row.toggleAttribute("hidden", !match);
+        if (match) visible += 1;
+      }
+      if (filterCount) {
+        filterCount.textContent = visible + " / " + rows.length + " 分野を表示中";
+      }
+    });
+  }
+
   const statusEl = document.getElementById("copy-live-status");
   document.addEventListener("click", async (event) => {
     const target = event.target;
@@ -1034,7 +1254,13 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="日本の特定技能（SSW）ビザ手続きについて、出入国在留管理庁・関係省庁の一次情報のみを根拠に案内する匿名・読み取り専用の Remote MCP サーバー（提供：スグクル株式会社）。">
+  <meta name="description" content="日本の特定技能（SSW）ビザ手続きについて、出入国在留管理庁・関係省庁の一次情報のみを根拠に案内する匿名・読み取り専用の Remote MCP サーバー（令和8年10月手数料・様式改定・全18分野対応／提供：スグクル株式会社）。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SSW Compass Japan — 特定技能ビザ手続 Remote MCP サーバー">
+  <meta property="og:description" content="出入国在留管理庁・関係省庁の公開一次情報のみを根拠に特定技能（全18分野・令和8年10月改定対応）の申請種別・必要書類・省略条件・法定期限を案内する匿名 Remote MCP サーバー。">
+  <meta property="og:url" content="https://mcp.ssw-compass.jp/docs">
+  <meta property="og:image" content="https://mcp.ssw-compass.jp/.well-known/icon-512.png">
+  <link rel="canonical" href="https://mcp.ssw-compass.jp/docs">
   <link rel="icon" type="image/png" sizes="192x192" href="/.well-known/icon-192.png">
   <title>SSW Compass Japan — 特定技能ビザ手続 Remote MCP サーバー / Documentation / Dokumentasi</title>
   <style>${SHARED_STYLES}</style>
@@ -1046,7 +1272,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand" href="/docs">
-        <img src="/.well-known/icon-192.png" alt="SSW Compass icon" width="34" height="34">
+        ${renderBrandMarkSvg("nav")}
         <span>SSW Compass Japan</span>
         <span class="badge badge--blue">v2.2.0</span>
       </a>
@@ -1054,11 +1280,13 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
         <ul class="nav-links">
           <li><a href="#connect">接続方法</a></li>
           <li><a href="#tools">6つのツール</a></li>
+          <li><a href="#highlights">2026最新改正</a></li>
           <li><a href="#spotlight">実務ケース解説</a></li>
           <li><a href="#sectors">全18対象分野</a></li>
           <li><a href="#examples">動作例プロンプト</a></li>
           <li><a href="#boundary">境界・仕様</a></li>
           <li><a href="/.well-known/mcp.json">Server Card</a></li>
+          <li><button type="button" id="theme-toggle" class="theme-btn" aria-label="テーマ切替 / Toggle color theme">☾ Dark</button></li>
         </ul>
       </nav>
     </div>
@@ -1074,7 +1302,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
       </div>
 
       <div class="hero-top">
-        <img class="hero-icon" src="/.well-known/icon-192.png" alt="" width="64" height="64">
+        <span class="hero-icon">${renderBrandMarkSvg("hero")}</span>
         <div>
           <h1 id="hero-title">SSW Compass Japan — 特定技能ビザ手続コンパス</h1>
           <p class="hero-lead">特定技能（SSW）ビザ手続きについて、出入国在留管理庁・関係省庁の公開一次情報源のみを根拠に案内する、匿名・読み取り専用の MCP（Model Context Protocol）サーバーです。法律相談や代理提出は行いません。</p>
@@ -1092,6 +1320,13 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
           <code>${MCP_ENDPOINT}</code>
         </div>
         <button type="button" class="copy-btn" data-copy="${MCP_ENDPOINT}">エンドポイント URL をコピー / Copy</button>
+      </div>
+
+      <div class="quick-install-row" aria-label="クイックリンク / Quick links">
+        <a class="pill-link" href="https://cursor.com/install-mcp?name=ssw-compass&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5zc3ctY29tcGFzcy5qcC9tY3AifQ==">⚡ Cursor にワンクリック追加</a>
+        <a class="pill-link" href="https://vscode.dev/redirect/mcp/install?name=ssw-compass&amp;config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.ssw-compass.jp%2Fmcp%22%7D">⚡ VS Code にワンクリック追加</a>
+        <a class="pill-link" href="${REPO_URL}">★ GitHub (${REPO_URL.replace("https://github.com/", "")})</a>
+        <a class="pill-link" href="/.well-known/mcp.json">📄 MCP Server Card</a>
       </div>
 
       <div class="stats-strip">
@@ -1307,50 +1542,73 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
       </div>
     </section>
 
+    <section aria-labelledby="highlights">
+      <div class="section-head">
+        <h2 id="highlights">令和8年（2026年）入管庁最新改正の反映状況 / Latest 2026 ISA Updates</h2>
+        <p class="section-sub">出入国在留管理庁（<code>moj.go.jp/isa</code>）一次資料を実機検証して収録（最終レビュー日：2026-12-05）</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <h3>2026年10月1日 在留許可手数料の大幅改定・オンライン印紙廃止</h3>
+            <span class="badge badge--amber">重要・2026-10-01施行</span>
+          </div>
+          <p>変更・更新許可の手数料が在留期間別区分制へ改定されました（<strong>1年許可：窓口33,000円／オンライン27,000円＋決済手数料330円＝計27,330円</strong>、4月・6月：18,000円／15,000円＋330円）。オンライン申請は収入印紙が廃止され、審査完了メール後にコンビニ決済又は銀行決済で納付します（認定申請は引き続き無料）。</p>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h3>2026年10月1日「物流倉庫」受入開始（全18対象分野化）＆10月9日様式改定</h3>
+            <span class="badge badge--green">18分野対応済み</span>
+          </div>
+          <p>リネンサプライ（2026年6月）に続き、<strong>物流倉庫（<code>logistics_warehouse</code>）</strong>の要領別冊・第3表の10（認定 <code>001471194.xlsx</code>・変更 <code>001471211.xlsx</code>）・分野参考様式第20-1号／20-2号と、令和8年10月9日改定の第1表・第2表・雇用条件書（第1-6号 <code>001472154.docx</code>）を完全反映しています。</p>
+        </article>
+      </div>
+    </section>
+
     <section class="case-spotlight" aria-labelledby="spotlight">
       <div class="section-head">
         <div>
-          <span class="badge badge--blue">実務ケーススタディ（令和8年10月9日入管庁改定版準拠）</span>
-          <h2 id="spotlight">上場企業 × 初回受入れ × 特定技能1号 × 介護分野（直接雇用）の必要書類整理</h2>
+          <span class="badge badge--blue">実務ケーススタディ（令和8年10月入管庁改定・新料金準拠）</span>
+          <h2 id="spotlight">上場企業 × 初回受入れ × 特定技能1号 × 介護分野（直接雇用）—「申請人」と「受入企業」の書類分担</h2>
         </div>
         <button type="button" class="copy-btn" data-copy="${escapeHtml(featuredPromptJa)}">この質問プロンプトをコピー</button>
       </div>
-      <p class="section-sub"><code>classify_procedure</code> と <code>list_visa_documents</code> を組み合わせることで、海外からの呼寄せ（認定 <code>coe</code>）と国内からの切替え（変更 <code>change</code>）の差分および上場企業の省略条件を一次資料に基づき即座に比較できます。</p>
+      <p class="section-sub"><code>classify_procedure</code> と <code>list_visa_documents</code> を組み合わせることで、申請人が用意する書類と上場企業（旧東証一部＝現プライム市場等を含む）が用意する書類、海外呼寄せ（認定 <code>coe</code>）と国内切替え（変更 <code>change</code>）の差分を一次資料に基づき即座に整理できます。</p>
 
       <div class="case-columns">
         <div class="case-box">
-          <h3>① 申請人・契約・支援共通（第1表）</h3>
+          <h3>① 申請人本人が用意・署名する書類</h3>
           <ul>
-            <li><strong>特定技能雇用契約書の写し</strong>（参考様式第1-5号）＋<strong>雇用条件書の写し・賃金の支払</strong>（第1-6号・最新改定版）［本人理解言語・署名］</li>
-            <li><strong>健康診断個人票＋受診者の申告書</strong>（参考様式第1-3号）</li>
-            <li><strong>1号特定技能外国人支援計画書</strong>（参考様式第1-17号）［全部委託時は第1-25号も添付］</li>
-            <li><strong>事前手続（2025年4月施行）：</strong>申請前に事業所・住居地の市区町村へ<strong>「協力確認書」</strong>を提出し、申請書に提出日・提出先を記載</li>
+            <li><strong>規格写真1葉</strong>（縦4cm×横3cm）＋［国内変更時］<strong>旅券・在留カード提示</strong></li>
+            <li><strong>健康診断個人票（参考様式第1-3号）＋受診者の申告書（別紙）</strong>［母国語確認・署名］</li>
+            <li><strong>介護試験合格証3点（試験ルート）：</strong>①介護技能評価試験 ＋ ②<strong>介護日本語評価試験</strong>（介護固有） ＋ ③JFT-Basic 又は JLPT N4以上（介護職種の技能実習2号良好修了等は免除）</li>
+            <li>［国内変更時のみ］<strong>個人住民税の課税・納税証明書＆源泉徴収票写し</strong>＋（該当者）<strong>国保・国民年金納付証明［記号番号・基礎年金番号マスキング必須］</strong></li>
           </ul>
         </div>
 
         <div class="case-box">
-          <h3>② 上場企業の提出・省略（第2表の1）</h3>
+          <h3>② 受入企業（上場企業）が作成・事前手続する書類</h3>
           <ul>
-            <li><strong>提出は2点のみ：</strong>①<strong>四季報の写し又は上場証明文書</strong> ＋ ②<strong>書類省略に当たっての誓約書（参考様式第1-29号）</strong></li>
-            <li><strong>省略可能：</strong>第2表の2一式（登記事項証明書・決算書・納税証明・社保／労保納付証明・所属機関概要書［1-11-1］等）＋第1表の<strong>報酬説明書（1-4）</strong>・<strong>雇用の経緯説明書（1-16）</strong></li>
-            <li><strong>重要注意：</strong>第2表の1適用には<strong>「オンライン申請＋電子届出＋過去3年指導勧告・改善命令なし」</strong>が必須（窓口紙申請の場合は第2表の2が必要）</li>
+            <li><strong>特定技能雇用契約書（第1-5号）＋雇用条件書・賃金の支払（第1-6号）＋1号支援計画書（第1-17号）</strong>［企業作成→申請人母国語確認＆署名。自社支援なら第1-25号は不要］</li>
+            <li><strong>申請前の市区町村手続：</strong>事業所・住居地の市区町村へ<strong>「協力確認書」</strong>を事前提出し、申請書に提出日・提出先を記載</li>
+            <li><strong>介護固有（第3表の1）：</strong><strong>介護分野特定技能協議会の構成員証明書</strong>（<strong>初回受入企業も申請前入会・取得必須</strong>）＋分野参考様式<strong>第1-1号</strong>（介護誓約書）＋<strong>第1-2号</strong>（事業所概要書）</li>
           </ul>
         </div>
 
         <div class="case-box">
-          <h3>③ 介護分野固有（第3表の1）</h3>
+          <h3>③ 上場企業区分（第2表の1）の提出2点と省略条件</h3>
           <ul>
-            <li><strong>試験合格証3点（一般ルート）：</strong>①介護技能評価試験 ＋ ②<strong>介護日本語評価試験</strong>（介護固有） ＋ ③JFT-Basic 又は JLPT N4以上（介護技能実習2号良好修了等は免除）</li>
-            <li><strong>分野参考様式第1-1号</strong>（介護分野誓約書）＋ <strong>第1-2号</strong>（事業所の概要書）</li>
-            <li><strong>介護分野特定技能協議会の構成員証明書：</strong>令和6年6月15日以降、<strong>初回受入企業も在留諸申請前の入会・証明書取得が必須</strong>（裏面に事業所名・種別コード記載）</li>
+            <li><strong>第2表の提出は2点のみ：</strong>①<strong>四季報の写し又は上場証明文書</strong>（旧東証一部＝現プライム等の上場企業） ＋ ②<strong>書類省略に当たっての誓約書（参考様式第1-29号）</strong></li>
+            <li><strong>省略できる書類：</strong>第2表の2一式（登記事項証明書・決算書・納税証明・社保／労保納付証明・所属機関概要書［1-11-1］等）＋第1表の<strong>報酬説明書（1-4）</strong>・<strong>雇用の経緯説明書（1-16）</strong></li>
+            <li><strong>必須前提：</strong><strong>「オンライン申請＋電子届出＋過去3年指導勧告・改善命令なし」</strong>が必要（窓口紙申請時は第2表の2一式が必要）</li>
           </ul>
         </div>
 
         <div class="case-box">
-          <h3>④ 海外呼寄せ（認定）vs 国内切替え（変更）</h3>
+          <h3>④ 海外呼寄せ（認定）vs 国内切替え（変更）＆新料金</h3>
           <ul>
-            <li><strong>海外にいる場合（<code>coe</code>）：</strong>在留資格認定証明書交付申請書（別記第6号の3）＋規格写真1葉（手数料無料・窓口時は返信用封筒／レターパック）</li>
-            <li><strong>日本国内にいる場合（<code>change</code>）：</strong>在留資格変更許可申請書（別記第30号）＋旅券・在留カード提示＋<strong>個人住民税の課税・納税証明書＆源泉徴収票写し</strong>＋（該当者）<strong>国保・国民年金の納付証明［記号番号・基礎年金番号マスキング必須］</strong>＋許可時手数料（窓口6,000円／オンライン5,500円）</li>
+            <li><strong>海外にいる場合（<code>coe</code>）：</strong>在留資格認定証明書交付申請書（別記第6号の3）＋（特定国籍のみ）二国間取決MOC書類。<strong>入管手数料は無料</strong>（窓口時は返信用封筒／レターパック）</li>
+            <li><strong>日本国内にいる場合（<code>change</code>）：</strong>在留資格変更許可申請書（別記第30号）＋上記①の税・社保書類＋<strong>2026年10月1日改定の許可手数料</strong>（<strong>1年許可：窓口33,000円［印紙］／オンライン27,000円＋決済手数料330円［コンビニ・銀行決済］</strong>、4〜6月許可：18,000円／15,000円＋330円）</li>
           </ul>
         </div>
       </div>
@@ -1360,6 +1618,12 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
       <div class="section-head">
         <h2 id="sectors">特定技能 全18対象分野＋準備中1分野マトリクス / All 18 Active SSW Sectors</h2>
         <p class="section-sub">出入国在留管理庁「特定技能」第3表・分野別運用要領（2026年12月確認）に基づく一覧</p>
+      </div>
+
+      <div class="filter-bar">
+        <label class="sr-only" for="sector-filter">対象分野を検索 / Filter sectors</label>
+        <input type="search" id="sector-filter" class="filter-input" placeholder="分野名・industryキー・省庁・要件で絞り込み（例: 介護, 派遣, logistics_warehouse）">
+        <span id="sector-filter-count" class="section-sub" aria-live="polite">19 / 19 分野を表示中</span>
       </div>
 
       <div class="table-container">
@@ -1376,7 +1640,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
                 <th scope="col">主な固有書類・最新運用ポイント</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="sector-tbody">
               ${sectorTableRows}
             </tbody>
           </table>
@@ -1591,7 +1855,7 @@ export function renderPolicyPageWithCsp(title: string, bodyText: string): Render
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand" href="/docs">
-        <img src="/.well-known/icon-192.png" alt="SSW Compass icon" width="34" height="34">
+        ${renderBrandMarkSvg("policy-nav")}
         <span>SSW Compass Japan</span>
       </a>
       <nav aria-label="ポリシーナビゲーション / Policy navigation">

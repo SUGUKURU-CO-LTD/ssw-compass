@@ -8,6 +8,7 @@ import {
   ALLOWED_PRIMARY_URI_REGEXP,
   attachCopyButton,
   type ClipboardHostCapabilities,
+  DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   escapeHtml,
   type OpenLinkAppLike,
@@ -202,7 +203,10 @@ export function render(
     `;
     setInnerHTML(
       rootEl,
-      DOMPurify.sanitize(html, { ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP }),
+      DOMPurify.sanitize(html, {
+        ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+        ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
+      }),
     );
     wireLanguageToggle(rootEl, cb.onLangChange);
     wireExternalGovLinks(rootEl, cb.app);
@@ -291,7 +295,10 @@ export function render(
 
   setInnerHTML(
     rootEl,
-    DOMPurify.sanitize(html, { ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP }),
+    DOMPurify.sanitize(html, {
+      ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+      ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
+    }),
   );
   wireLanguageToggle(rootEl, cb.onLangChange);
 

@@ -7,6 +7,7 @@ import {
 } from "@ssw/shared-types";
 import {
   ALLOWED_PRIMARY_URI_REGEXP,
+  DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   escapeHtml,
   renderDisclaimerNote,
@@ -43,6 +44,27 @@ const I18N = {
     recommendedAction: "推奨される確認事項",
     escalate: "行政書士または弁護士による確認を推奨します。",
     monitor: "在留期限の定期確認を続けてください。",
+    industryNames: {
+      nursing_care: "介護 (nursing_care)",
+      building_cleaning: "ビルクリーニング (building_cleaning)",
+      linen_supply: "リネンサプライ (linen_supply)",
+      industrial_products_manufacturing: "工業製品製造業 (industrial_products_manufacturing)",
+      construction: "建設 (construction)",
+      shipbuilding: "造船・舶用工業 (shipbuilding)",
+      automobile_maintenance: "自動車整備 (automobile_maintenance)",
+      aviation: "航空 (aviation)",
+      accommodation: "宿泊 (accommodation)",
+      automobile_transportation: "自動車運送業 (automobile_transportation)",
+      railway: "鉄道 (railway)",
+      logistics_warehouse: "物流倉庫 (logistics_warehouse)",
+      agriculture: "農業 (agriculture)",
+      fishery: "漁業 (fishery)",
+      food_manufacturing: "飲食料品製造業 (food_manufacturing)",
+      food_service: "外食業 (food_service)",
+      forestry: "林業 (forestry)",
+      wood_products: "木材産業 (wood_products)",
+      resource_circulation: "資源循環 (resource_circulation)",
+    },
   },
   en: {
     heading: "Status–work compatibility",
@@ -67,6 +89,28 @@ const I18N = {
     recommendedAction: "Recommended checks",
     escalate: "Consultation with a gyoseishoshi or lawyer is recommended.",
     monitor: "Continue to monitor the residence expiry date regularly.",
+    industryNames: {
+      nursing_care: "Nursing care (nursing_care)",
+      building_cleaning: "Building cleaning (building_cleaning)",
+      linen_supply: "Linen supply (linen_supply)",
+      industrial_products_manufacturing:
+        "Industrial products mfg (industrial_products_manufacturing)",
+      construction: "Construction (construction)",
+      shipbuilding: "Shipbuilding (shipbuilding)",
+      automobile_maintenance: "Automobile maintenance (automobile_maintenance)",
+      aviation: "Aviation (aviation)",
+      accommodation: "Accommodation (accommodation)",
+      automobile_transportation: "Automobile transportation (automobile_transportation)",
+      railway: "Railway (railway)",
+      logistics_warehouse: "Logistics warehouse (logistics_warehouse)",
+      agriculture: "Agriculture (agriculture)",
+      fishery: "Fishery (fishery)",
+      food_manufacturing: "Food & beverage mfg (food_manufacturing)",
+      food_service: "Food service (food_service)",
+      forestry: "Forestry (forestry)",
+      wood_products: "Wood products (wood_products)",
+      resource_circulation: "Resource circulation (resource_circulation)",
+    },
   },
   id: {
     heading: "Kecocokan status–pekerjaan",
@@ -91,6 +135,28 @@ const I18N = {
     recommendedAction: "Pemeriksaan yang disarankan",
     escalate: "Disarankan berkonsultasi dengan gyoseishoshi atau pengacara.",
     monitor: "Terus pantau tanggal berakhirnya izin tinggal secara berkala.",
+    industryNames: {
+      nursing_care: "Perawatan lansia (nursing_care)",
+      building_cleaning: "Pembersihan gedung (building_cleaning)",
+      linen_supply: "Pasokan linen (linen_supply)",
+      industrial_products_manufacturing:
+        "Manufaktur produk industri (industrial_products_manufacturing)",
+      construction: "Konstruksi (construction)",
+      shipbuilding: "Perkapalan (shipbuilding)",
+      automobile_maintenance: "Perawatan mobil (automobile_maintenance)",
+      aviation: "Penerbangan (aviation)",
+      accommodation: "Akomodasi (accommodation)",
+      automobile_transportation: "Transportasi mobil (automobile_transportation)",
+      railway: "Perkeretaapian (railway)",
+      logistics_warehouse: "Gudang logistik (logistics_warehouse)",
+      agriculture: "Pertanian (agriculture)",
+      fishery: "Perikanan (fishery)",
+      food_manufacturing: "Manufaktur makanan (food_manufacturing)",
+      food_service: "Layanan makanan (food_service)",
+      forestry: "Kehutanan (forestry)",
+      wood_products: "Industri kayu (wood_products)",
+      resource_circulation: "Sirkulasi sumber daya (resource_circulation)",
+    },
   },
 } as const;
 
@@ -159,7 +225,7 @@ export function render(
       <select id="ssw-validate-industry" class="control-select">
         ${SSW_INDUSTRIES_ACTIVE.map((ind) => {
           const selected = ind === cb.intendedIndustry ? " selected" : "";
-          return `<option value="${escapeAttr(ind)}"${selected}>${escapeHtml(ind)}</option>`;
+          return `<option value="${escapeAttr(ind)}"${selected}>${escapeHtml(t.industryNames[ind] ?? ind)}</option>`;
         }).join("")}
       </select>
     </div>
@@ -216,7 +282,10 @@ export function render(
 
   setInnerHTML(
     rootEl,
-    DOMPurify.sanitize(html, { ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP }),
+    DOMPurify.sanitize(html, {
+      ALLOWED_URI_REGEXP: ALLOWED_PRIMARY_URI_REGEXP,
+      ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
+    }),
   );
   wireLanguageToggle(rootEl, cb.onLangChange);
 

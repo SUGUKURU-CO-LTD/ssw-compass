@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ALLOWED_PRIMARY_URI_REGEXP,
+  DOMPURIFY_URI_SAFE_ATTR,
   formatNeutralizedUrl,
   openExternalGovLink,
   openExternalSignedLink,
@@ -109,5 +110,14 @@ describe("openExternalGovLink and openExternalSignedLink", () => {
       via: "host-openLink",
     });
     expect(openLink).toHaveBeenCalledTimes(1);
+  });
+
+  it("DOMPURIFY_URI_SAFE_ATTR never includes URL-bearing attributes", () => {
+    for (const forbidden of ["href", "src", "srcset", "action", "formaction", "xlink:href"]) {
+      expect(DOMPURIFY_URI_SAFE_ATTR).not.toContain(forbidden);
+    }
+    expect(DOMPURIFY_URI_SAFE_ATTR).toContain("type");
+    expect(DOMPURIFY_URI_SAFE_ATTR).toContain("target");
+    expect(DOMPURIFY_URI_SAFE_ATTR).toContain("rel");
   });
 });

@@ -116,7 +116,7 @@ const FIXTURE_CHUNKS: readonly GroundedChunk[] = [
       "特定技能1号への在留資格変更を希望する場合、所属機関との雇用契約、" +
       "技能試験・日本語試験の合格証、支援計画書等の添付が必要です。" +
       "処理期間の目安は標準で1〜3ヶ月です。",
-    uri: "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00201.html",
+    uri: "https://www.moj.go.jp/isa/applications/ssw/nyuukokukanri07_00201.html",
     confidence: 0.9,
     publishedAt: "2026-01-15",
     docId: "moj-isa-tg1-henkou-tebiki-2026-01",
@@ -140,7 +140,7 @@ const FIXTURE_CHUNKS: readonly GroundedChunk[] = [
       "工業製品製造業・建設・造船舶用工業・自動車整備・航空・宿泊・自動車運送業・鉄道・物流倉庫・農業・漁業・" +
       "飲食料品製造業・外食業・林業・木材産業）。資源循環は追加決定済みで受入れ開始準備中です。" +
       "農業分野では農林水産省所管の運用要領を参照してください。",
-    uri: "https://www.moj.go.jp/isa/policies/policies/ssw/index.html",
+    uri: "https://www.moj.go.jp/isa/applications/ssw/index.html",
     confidence: 0.9,
     publishedAt: "2026-10-09",
     docId: "moj-isa-ssw-overview-2026-10",
@@ -508,11 +508,16 @@ export interface SearchClientLike {
     dataStore: string,
     servingConfig: string,
   ): string;
-  search(request: {
-    servingConfig: string;
-    query: string;
-    pageSize?: number;
-  }): Promise<[readonly SearchResult[], unknown, unknown]>;
+  search(
+    request: {
+      servingConfig: string;
+      query: string;
+      pageSize?: number;
+    },
+    options?: {
+      autoPaginate?: boolean;
+    },
+  ): Promise<[readonly SearchResult[], unknown, unknown]>;
 }
 
 let _client: SearchClientLike | null = null;
@@ -547,11 +552,14 @@ async function realSearch(
     dataStoreId,
     config.servingConfig,
   );
-  const [results] = await client.search({
-    servingConfig: servingConfigPath,
-    query: args.query,
-    pageSize: 10,
-  });
+  const [results] = await client.search(
+    {
+      servingConfig: servingConfigPath,
+      query: args.query,
+      pageSize: 10,
+    },
+    { autoPaginate: false },
+  );
   const chunks: GroundedChunk[] = [];
   for (const r of results) {
     const chunk = resultToChunk(r);

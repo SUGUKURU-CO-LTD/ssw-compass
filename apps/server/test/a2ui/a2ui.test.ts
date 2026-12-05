@@ -445,7 +445,7 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
             impact_severity: "major",
             status: "active",
             source_urls: [
-              "https://www.moj.go.jp/isa/01_00518.html",
+              "https://www.moj.go.jp/isa/01_00644.html",
               "https://untrusted.example.org/skip",
             ],
           },
@@ -461,7 +461,7 @@ describe("8 SSW Compass A2UI Surface Builders", () => {
     const comps = (msgs[1] as { updateComponents: { components: A2uiComponent[] } })
       .updateComponents.components;
     const urls = collectOpenUrls(comps);
-    expect(urls).toContain("https://www.moj.go.jp/isa/01_00518.html");
+    expect(urls).toContain("https://www.moj.go.jp/isa/01_00644.html");
     expect(urls).not.toContain("https://untrusted.example.org/skip");
   });
 
