@@ -356,20 +356,30 @@ function normalizeRcProtocolVersionForSdk(req: Request): void {
 }
 
 export function handleServerDiscover(req: Request, res: Response): boolean {
-  // MCP 2026-07-28 RC replaces initialize with server/discover for up-front discovery.
-  // Reference: https://mcp-staging.mintlify.app/specification/draft/basic/lifecycle
+  // MCP 2026-07-28 replaces initialize with server/discover for up-front discovery.
+  // Returns DiscoverResult (resultType, supportedVersions, capabilities, _meta serverInfo,
+  // ttlMs, cacheScope) while retaining protocolVersions/serverInfo for backward compatibility.
   if (bodyMethod(req.body) !== "server/discover") {
     return false;
   }
   const id = recordBody(req.body)?.["id"] ?? null;
+  const serverInfo = { name: "ssw-mcp", version: "2.2.0" };
+  const versions = ["2025-11-25", RC_PROTOCOL_VERSION];
   res.status(200).json({
     jsonrpc: "2.0",
     id,
     result: {
-      protocolVersions: ["2025-11-25", RC_PROTOCOL_VERSION],
+      resultType: "complete",
+      supportedVersions: versions,
+      protocolVersions: versions,
       // T10 ③: serverInfo.version は server.ts SERVER_INFO / Server Card と統一 (2.2.0)。
-      serverInfo: { name: "ssw-mcp", version: "2.2.0" },
+      serverInfo,
       capabilities: { tools: {}, resources: {}, prompts: {} },
+      _meta: {
+        "io.modelcontextprotocol/serverInfo": serverInfo,
+      },
+      ttlMs: 3_600_000,
+      cacheScope: "public",
     },
   });
   return true;
