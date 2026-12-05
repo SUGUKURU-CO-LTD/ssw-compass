@@ -1981,6 +1981,7 @@ function buildStructuredDataJson(): string {
         url: `${SITE_ORIGIN}/docs`,
         softwareVersion: "2.2.0",
         license: "https://www.apache.org/licenses/LICENSE-2.0",
+        codeRepository: REPO_URL,
         image: `${SITE_ORIGIN}/ogp.png`,
         screenshot: UI_SHOWCASE_ITEMS.map((item) => `${SITE_ORIGIN}${item.imagePath}`),
         description:
@@ -2234,6 +2235,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
           <a class="pill-link" href="${CLAUDE_HELP_URL}" target="_blank" rel="noopener noreferrer">Claude 公式接続ヘルプ ↗</a>
           <a class="pill-link" href="/llms.txt">🤖 AI向け仕様 (/llms.txt)</a>
           <a class="pill-link" href="/.well-known/mcp.json">📄 Server Card</a>
+          <a class="pill-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">🐙 GitHub (OSS) ↗</a>
         </div>
       </div>
 
@@ -2469,14 +2471,14 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
           <div class="tab-panel-inner">
             <div class="card-head">
               <h3>Google Antigravity プラグイン &amp; ステートレス JSON-RPC 疎通確認</h3>
-              <span class="badge badge--amber">Developer / CLI</span>
+              <span class="badge badge--green">OSS / Developer CLI</span>
             </div>
             <div class="note-box">
-              <strong>リポジトリ公開状態に関するご案内：</strong>ソースリポジトリ（<code>SUGUKURU-CO-LTD/ssw-compass</code>）は現在ディレクトリ審査・公開準備に伴いプライベート管理としているため、権限付与済み環境以外からは上記の<strong>リモート MCP エンドポイント（<code>${MCP_ENDPOINT}</code>）への直接接続</strong>をご利用ください。
+              <strong>オープンソース公開中（Apache-2.0）：</strong>ソースリポジトリ（<a href="${REPO_URL}" target="_blank" rel="noopener noreferrer"><code>SUGUKURU-CO-LTD/ssw-compass</code> ↗</a>）は Apache-2.0 ライセンスで一般公開されています。Google Antigravity プラグインのワンコマンド導入、または公開<strong>リモート MCP エンドポイント（<code>${MCP_ENDPOINT}</code>）への直接接続</strong>をご利用ください。
             </div>
             <div class="code-wrap">
               <div class="code-toolbar">
-                <span>Google Antigravity CLI（リポジトリ権限環境 / 公開後）</span>
+                <span>Google Antigravity CLI（公開リポジトリから導入）</span>
                 <button type="button" class="copy-btn" data-copy="${AGY_INSTALL_CMD}">コマンドをコピー</button>
               </div>
               <pre><code>${AGY_INSTALL_CMD}</code></pre>
@@ -2766,8 +2768,8 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
             </tr>
             <tr>
               <th scope="row">GitHub リポジトリ / Antigravity</th>
-              <td><span class="badge badge--amber">プライベート管理（公開準備中）</span></td>
-              <td><code>SUGUKURU-CO-LTD/ssw-compass</code>（審査・公開準備中は非公開設定。一般利用は公開エンドポイント <code>${MCP_ENDPOINT}</code> へ直接接続してください）</td>
+              <td><span class="badge badge--green">公開中（Apache-2.0）</span></td>
+              <td><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer"><code>SUGUKURU-CO-LTD/ssw-compass</code> ↗</a>（Apache-2.0 オープンソース公開中 ／ <code>${AGY_INSTALL_CMD}</code> で即導入可能）</td>
             </tr>
             <tr>
               <th scope="row">AI クローラー向け Markdown 仕様</th>
@@ -2962,6 +2964,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
         <a href="https://sugu-kuru.co.jp/mcp" target="_blank" rel="noopener noreferrer">スグクル公開MCP一覧</a> ·
         <a href="https://sugu-kuru.co.jp/mcp/houjin" target="_blank" rel="noopener noreferrer">法人番号・インボイスMCP</a> ·
         <a href="https://mcp.bid-jp.com" target="_blank" rel="noopener noreferrer">JP Bids 入札MCP</a> ·
+        <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub</a> ·
         <a href="/llms.txt">/llms.txt</a> ·
         <a href="/privacy">プライバシーポリシー</a> ·
         <a href="/terms">利用規約</a> ·

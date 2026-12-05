@@ -91,6 +91,9 @@ describe("GET /docs (public documentation page)", () => {
 
     expect(html).toContain("mcp.ssw-compass.jp/mcp");
     expect(html).toContain("agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass");
+    expect(html).toContain('href="https://github.com/SUGUKURU-CO-LTD/ssw-compass"');
+    expect(html).toContain("公開中（Apache-2.0）");
+    expect(html).not.toContain("プライベート管理（公開準備中）");
     expect(html).toContain("info@sugu-kuru.co.jp");
     expect(html).toContain("classify_procedure");
     expect(html).toContain("logistics_warehouse");
