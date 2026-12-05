@@ -390,6 +390,66 @@ describe("inspector-style MCP contract", () => {
       datasetReviewedDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
   });
+
+  it("handles MCP 2026-07-28 RC non-initialize requests (tools/list, tools/call, resources/read with Mcp-Name URI)", async () => {
+    const rcList = await postMcp(
+      baseUrl,
+      { jsonrpc: "2.0", id: "rc-list", method: "tools/list", params: {} },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "tools/list",
+      },
+    );
+    expect(rcList.status).toBe(200);
+    expect(toolNames(rcList.body)).toContain("list_visa_documents");
+
+    const rcCall = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "rc-call-docs",
+        method: "tools/call",
+        params: {
+          name: "list_visa_documents",
+          arguments: {
+            visaCategory: "tokutei_ginou_1",
+            industry: "nursing_care",
+            procedure: "coe",
+            receiving_organization_profile: "listed_company",
+            employment_arrangement: "direct",
+            language: "ja",
+          },
+        },
+      },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "list_visa_documents",
+      },
+    );
+    expect(rcCall.status).toBe(200);
+    expect(rcCall.body.error).toBeUndefined();
+    expect(rcCall.body.result?.["isError"]).toBeFalsy();
+
+    const rcRead = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "rc-read-manifest",
+        method: "resources/read",
+        params: { uri: "ssw://catalog/manifest" },
+      },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "resources/read",
+        "Mcp-Name": "ssw://catalog/manifest",
+      },
+    );
+    expect(rcRead.status).toBe(200);
+    expect(rcRead.body.error).toBeUndefined();
+    const contents = rcRead.body.result?.["contents"] as Array<{ uri: string }> | undefined;
+    expect(contents?.[0]?.uri).toBe("ssw://catalog/manifest");
+  });
 });
 
 describe("stateless transport (no hidden per-connection state)", () => {

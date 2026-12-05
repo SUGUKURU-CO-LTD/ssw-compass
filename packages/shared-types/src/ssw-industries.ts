@@ -4,10 +4,10 @@
  * Konstanta industri untuk program pekerja berketerampilan khusus (特定技能)
  *
  * Source: 出入国在留管理庁 moj.go.jp/isa/applications/ssw/
- * Confirmed: 2026-07-22 against the ISA update feed, application-form page,
+ * Confirmed: 2026-12-05 against specifiedskilledworker.html, nyuukokukanri07_00201.html,
  * and the 2026-01-23 Cabinet Decision.
- * Active application forms: 17 fields (the former 16 + linen supply).
- * Designated but pending activation: logistics warehouse and resource circulation.
+ * Active application forms: 18 fields (including linen supply [2026-06-01] and logistics warehouse [2026-10-01]).
+ * Designated but pending activation: resource circulation (supplementary standards notice published 2026-07-30; awaiting Table 3 forms).
  *
  * Naming: Does NOT embed the count in the constant name (SSW_INDUSTRIES_ACTIVE,
  * not SSW_16_INDUSTRIES). Count-free name is resilient to future field additions.
@@ -37,6 +37,8 @@ export const SSW_INDUSTRIES_ACTIVE = [
   "railway", // 鉄道
   "forestry", // 林業
   "wood_products", // 木材産業
+  // ── 2026年1月23日 閣議決定 追加分野（申請様式・運用要領公開済み） ──────
+  "logistics_warehouse", // 物流倉庫 (2026-09-18 要領別冊制定・2026-10-01 受入開始・第3表の10掲載)
 ] as const;
 
 export type SswIndustry = (typeof SSW_INDUSTRIES_ACTIVE)[number];
@@ -46,13 +48,10 @@ export type SswIndustry = (typeof SSW_INDUSTRIES_ACTIVE)[number];
  * Cabinet-designated fields awaiting activation in the ISA application-form catalog.
  * Bidang yang telah ditetapkan kabinet tetapi masih menunggu aktivasi pada katalog formulir ISA.
  *
- * 物流倉庫は上乗せ基準告示が 2026-06-26 に掲載済みだが、2026-07-22 時点で
- * 第3表の分野別申請様式一覧には未掲載。資源循環は上乗せ基準告示の公布・施行待ち。
+ * 資源循環は上乗せ基準告示が 2026-07-30 に掲載済みだが、2026-12-05 時点で
+ * 運用要領別冊および第3表の分野別申請様式一覧には未掲載。
  */
-export const SSW_INDUSTRIES_PENDING_ACTIVATION = [
-  "logistics_warehouse",
-  "resource_circulation",
-] as const;
+export const SSW_INDUSTRIES_PENDING_ACTIVATION = ["resource_circulation"] as const;
 
 export type PendingSswIndustry = (typeof SSW_INDUSTRIES_PENDING_ACTIVATION)[number];
 

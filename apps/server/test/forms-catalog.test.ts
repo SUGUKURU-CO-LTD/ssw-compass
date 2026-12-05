@@ -1,8 +1,14 @@
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { FormsCatalogEntry } from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
-import { buildFormBundle, loadFormsCatalog } from "../src/forms-catalog.js";
+import { buildDataFileCandidates, resolveDataFilePath } from "../src/data-paths.js";
+import {
+  __resetFormsCatalogCacheForTesting,
+  buildFormBundle,
+  loadFormsCatalog,
+} from "../src/forms-catalog.js";
 
 async function readCatalogLines(): Promise<unknown[]> {
   const text = await readFile(
@@ -29,10 +35,62 @@ describe("forms-catalog", () => {
     const ids = entries.map((entry) => entry.id);
     expect(ids).toContain("ssw1-change-table1");
     expect(ids).toContain("ssw1-agriculture-table3");
+    expect(ids).toContain("ssw1-logistics_warehouse-table3");
+    expect(ids).toContain("ref-sector-logistics_warehouse-20-1-docx");
     expect(ids).toContain("ref-1-17-support-plan");
     expect(ids).toContain("ref-1-29-omission-pledge");
     expect(ids).toContain("org-profile-same-fiscal-year-repeat");
     expect(ids).toContain("applicant-profile-technical-intern-2-same-field");
+  });
+
+  it("resolves data files across Docker (/app/dist -> /app/data) and SSW_DATA_ROOT", async () => {
+    const dockerCandidates = buildDataFileCandidates("/app/dist", "/app", "forms-catalog.jsonl");
+    expect(dockerCandidates[0]).toBe(resolve("/app/dist", "..", "data", "forms-catalog.jsonl"));
+
+    const tempRoot = await mkdtemp(join(tmpdir(), "ssw-data-root-"));
+    const prevDataRoot = process.env["SSW_DATA_ROOT"];
+    const prevOverride = process.env["SSW_FORMS_CATALOG_PATH"];
+    try {
+      const sampleLine = JSON.stringify({
+        id: "ssw1-logistics_warehouse-table3",
+        kind: "form_bundle",
+        procedure: "all",
+        sswLevel: "i",
+        section: "table3",
+        industry: "logistics_warehouse",
+        title_ja: "第3表の10 物流倉庫",
+        officialReferencePage:
+          "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+        url: "https://www.moj.go.jp/isa/content/001471194.xlsx",
+        revisedAt: "2026-10-01",
+        stability: "unstable_content_url",
+        notes: "test",
+      });
+      const sampleFile = join(tempRoot, "forms-catalog.jsonl");
+      await writeFile(sampleFile, `${sampleLine}\n`, "utf8");
+
+      delete process.env["SSW_FORMS_CATALOG_PATH"];
+      process.env["SSW_DATA_ROOT"] = tempRoot;
+      __resetFormsCatalogCacheForTesting();
+
+      expect(resolveDataFilePath("forms-catalog.jsonl", "SSW_FORMS_CATALOG_PATH")).toBe(sampleFile);
+      const loaded = await loadFormsCatalog();
+      expect(loaded).toHaveLength(1);
+      expect(loaded[0]?.id).toBe("ssw1-logistics_warehouse-table3");
+    } finally {
+      if (prevDataRoot === undefined) {
+        delete process.env["SSW_DATA_ROOT"];
+      } else {
+        process.env["SSW_DATA_ROOT"] = prevDataRoot;
+      }
+      if (prevOverride === undefined) {
+        delete process.env["SSW_FORMS_CATALOG_PATH"];
+      } else {
+        process.env["SSW_FORMS_CATALOG_PATH"] = prevOverride;
+      }
+      __resetFormsCatalogCacheForTesting();
+      await rm(tempRoot, { recursive: true, force: true });
+    }
   });
 
   it("all public URLs stay on moj.go.jp official origins", async () => {

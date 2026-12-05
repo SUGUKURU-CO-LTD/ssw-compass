@@ -1,6 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   FormBundle,
   type FormBundle as FormBundleType,
@@ -8,16 +6,16 @@ import {
   FormsCatalogEntry,
   type FormsCatalogEntry as FormsCatalogEntryType,
 } from "@ssw/shared-types";
+import { resolveDataFilePath } from "./data-paths.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 let cachedEntries: readonly FormsCatalogEntryType[] | null = null;
 
+export function __resetFormsCatalogCacheForTesting(): void {
+  cachedEntries = null;
+}
+
 function resolveCatalogPath(): string {
-  const override = process.env["SSW_FORMS_CATALOG_PATH"];
-  if (override !== undefined && override.length > 0) {
-    return override;
-  }
-  return resolve(__dirname, "..", "..", "..", "data", "forms-catalog.jsonl");
+  return resolveDataFilePath("forms-catalog.jsonl", "SSW_FORMS_CATALOG_PATH");
 }
 
 export async function loadFormsCatalog(): Promise<readonly FormsCatalogEntryType[]> {

@@ -119,27 +119,28 @@ const DEADLINE_FACTS: Record<
   },
   bridge_preparation: {
     label: {
-      ja: "特定活動 (特定技能移行準備) 期間",
-      en: "Designated Activities (bridge to SSW) preparation period",
-      id: "Periode persiapan Kegiatan Khusus (masa transisi SSW)",
+      ja: "特定活動 (特定技能1号移行準備) 期間",
+      en: "Designated Activities (SSW(i) transition preparation) period",
+      id: "Periode persiapan Kegiatan Khusus (masa transisi SSW(i))",
     },
     relativeLabel: {
-      ja: "概ね4ヶ月以内",
-      en: "approximately within 4 months",
-      id: "kira-kira dalam 4 bulan",
+      ja: "原則6ヶ月 (通算5年上限に算入)",
+      en: "6 months in principle (counted toward 5-year cap)",
+      id: "pada prinsipnya 6 bulan (dihitung dalam batas 5 tahun)",
     },
     description: {
       ja:
-        "技能実習修了者が特定技能1号へ移行する際の特定活動期間は、概ね4ヶ月を目安として運用されています。" +
-        "この期間内に必要な試験等の準備を完了することが求められます。",
+        "特定技能1号への移行を希望する方が申請準備のために変更できる特定活動（就労可）の在留期間は、" +
+        "2024年1月9日以降「4月」から「6月」に改定されています（更新はやむを得ない事情がある場合1回限り）。" +
+        "この在留期間は特定技能1号の通算5年上限に算入されます。",
       en:
-        "When transitioning from Technical Intern Training to Specified Skilled Worker (i), the " +
-        "Designated Activities bridge period is generally operated as a roughly four-month window " +
-        "in which the required assessments should be prepared for.",
+        "Since January 9, 2024, the Designated Activities (work-permitted) bridge period for preparing an SSW(i) " +
+        "transition has been revised from 4 months to 6 months (renewable at most once under unavoidable circumstances). " +
+        "Time spent under this status counts toward the cumulative 5-year SSW(i) cap.",
       id:
-        "Saat beralih dari Pemagangan Teknis ke Specified Skilled Worker (i), periode Kegiatan " +
-        "Khusus sebagai jembatan umumnya dijalankan sebagai jendela sekitar empat bulan di mana " +
-        "penilaian yang diperlukan harus dipersiapkan.",
+        "Sejak 9 Januari 2024, masa tinggal Kegiatan Khusus (diizinkan bekerja) untuk persiapan transisi ke SSW(i) " +
+        "telah direvisi dari 4 bulan menjadi 6 bulan (dapat diperpanjang maksimal satu kali bila ada alasan mendesak). " +
+        "Masa tinggal ini dihitung dalam batas kumulatif 5 tahun SSW(i).",
     },
   },
 };

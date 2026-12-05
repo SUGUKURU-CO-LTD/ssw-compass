@@ -1,5 +1,10 @@
-import { type ListVisaDocumentsInput, ListVisaDocumentsInputV4 } from "@ssw/shared-types";
+import {
+  DISCLAIMER_BY_LANG,
+  type ListVisaDocumentsInput,
+  ListVisaDocumentsInputV4,
+} from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
+import { __resetFormsCatalogCacheForTesting } from "../../../src/forms-catalog.js";
 import { lookupDocuments } from "../../../src/tools/list-visa-documents/document-catalog.js";
 import { listVisaDocumentsHandler } from "../../../src/tools/list-visa-documents/handler.js";
 
@@ -169,5 +174,86 @@ describe("lookupDocuments — catalog", () => {
       resource: { mimeType: "application/a2ui+json" },
       annotations: { audience: ["user"] },
     });
+  });
+
+  it("distinguishes overseas COE vs domestic Change for Listed Company × SSW-1 × Nursing Care", async () => {
+    const coeDocs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      procedure: "coe",
+      receiving_organization_profile: "listed_company",
+      employment_arrangement: "direct",
+      applicant_profile: "no_exemption",
+      language: "ja",
+    });
+    const coeIds = coeDocs.map((d) => d.id);
+    expect(coeIds).toContain("listed_company_proof");
+    expect(coeIds).toContain("catalog:ref-1-29-omission-pledge");
+    expect(coeDocs.find((d) => d.id === "catalog:ref-1-29-omission-pledge")?.status).toBe(
+      "required",
+    );
+    expect(coeIds).toContain("nursing_care_japanese_test_certificate");
+    expect(coeIds).toContain("nursing_care_council_certificate");
+    expect(coeIds).toContain("catalog:ref-sector-nursing_care-1-1-docx");
+    expect(coeIds).toContain("catalog:ref-sector-nursing_care-1-2-docx");
+    expect(coeIds).toContain("catalog:ref-local-coexistence-cooperation");
+    expect(coeIds).toContain("coe_return_envelope_and_travel_doc_copy");
+    expect(coeIds).not.toContain("domestic_applicant_resident_tax_docs");
+    expect(coeDocs.find((d) => d.id === "catalog:ref-1-4-remuneration-explanation")?.status).toBe(
+      "omitted_due_to_category",
+    );
+    expect(coeDocs.find((d) => d.id === "catalog:ref-1-16-employment-background")?.status).toBe(
+      "omitted_due_to_category",
+    );
+
+    const changeDocs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      procedure: "change",
+      receiving_organization_profile: "listed_company",
+      employment_arrangement: "direct",
+      applicant_profile: "no_exemption",
+      language: "ja",
+    });
+    const changeIds = changeDocs.map((d) => d.id);
+    expect(changeIds).toContain("domestic_applicant_resident_tax_docs");
+    expect(changeIds).toContain("domestic_applicant_nhi_pension_docs");
+    expect(changeIds).toContain("domestic_fee_payment_sheet");
+    expect(changeIds).not.toContain("coe_return_envelope_and_travel_doc_copy");
+  });
+
+  it("supports the newly activated logistics_warehouse sector", async () => {
+    const docs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "logistics_warehouse",
+      procedure: "coe",
+      language: "ja",
+    });
+    const ids = docs.map((d) => d.id);
+    expect(ids).toContain("catalog:ssw1-logistics_warehouse-table3");
+    expect(ids).toContain("catalog:ref-sector-logistics_warehouse-20-1-docx");
+  });
+
+  it("returns structured tool error with disclaimer when catalog file is missing", async () => {
+    const prevOverride = process.env["SSW_FORMS_CATALOG_PATH"];
+    try {
+      process.env["SSW_FORMS_CATALOG_PATH"] = "/nonexistent-ssw-path/forms-catalog.jsonl";
+      __resetFormsCatalogCacheForTesting();
+      const result = await listVisaDocumentsHandler({
+        visaCategory: "tokutei_ginou_1",
+        industry: "nursing_care",
+        language: "ja",
+      });
+      expect(result.isError).toBe(true);
+      expect((result.content[0] as { text: string }).text).toContain(DISCLAIMER_BY_LANG.ja);
+      expect(result.structuredContent).toBeDefined();
+    } finally {
+      if (prevOverride === undefined) {
+        delete process.env["SSW_FORMS_CATALOG_PATH"];
+      } else {
+        process.env["SSW_FORMS_CATALOG_PATH"] = prevOverride;
+      }
+      __resetFormsCatalogCacheForTesting();
+    }
   });
 });

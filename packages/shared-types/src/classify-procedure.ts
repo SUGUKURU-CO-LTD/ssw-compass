@@ -54,6 +54,7 @@ export const CLASSIFY_INDUSTRY = [
   "electronics",
   "automobile_transportation",
   "railway",
+  "logistics_warehouse",
   "forestry",
   "wood_products",
   "other",

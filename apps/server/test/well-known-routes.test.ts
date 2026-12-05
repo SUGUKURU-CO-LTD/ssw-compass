@@ -9,6 +9,7 @@
  * - /terms: 利用規約ドラフト (Server Card `termsOfService` の参照先)。
  */
 
+import { createHash } from "node:crypto";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -64,15 +65,34 @@ describe("self-hosted icon routes (/.well-known/icon-*.png)", () => {
 });
 
 describe("GET /docs (public documentation page)", () => {
-  it("returns 200 HTML containing the connect instructions and example prompts", async () => {
+  it("returns 200 HTML containing the connect instructions, 18 sectors, and hash-locked strict CSP", async () => {
     const res = await fetch(`${baseUrl}/docs`);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/html");
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).not.toContain("'unsafe-eval'");
+
     const html = await res.text();
+    const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(html);
+    const scriptMatch = /<script>([\s\S]*?)<\/script>/.exec(html);
+    expect(styleMatch?.[1]).toBeDefined();
+    expect(scriptMatch?.[1]).toBeDefined();
+    const expectedStyleHash = createHash("sha256")
+      .update(styleMatch?.[1] ?? "", "utf8")
+      .digest("base64");
+    const expectedScriptHash = createHash("sha256")
+      .update(scriptMatch?.[1] ?? "", "utf8")
+      .digest("base64");
+    expect(csp).toContain(`'sha256-${expectedStyleHash}'`);
+    expect(csp).toContain(`'sha256-${expectedScriptHash}'`);
+
     expect(html).toContain("mcp.ssw-compass.jp/mcp");
     expect(html).toContain("agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass");
     expect(html).toContain("info@sugu-kuru.co.jp");
     expect(html).toContain("classify_procedure");
+    expect(html).toContain("logistics_warehouse");
     expect(html).toContain("/privacy");
     expect(html).toContain("/terms");
   });

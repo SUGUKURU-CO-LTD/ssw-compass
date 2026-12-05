@@ -122,16 +122,16 @@ export const PROCEDURE_RATIONALE: Record<ClassifyProcedureType, Record<Lang, str
   },
   tokutei_katsudo_bridge: {
     ja:
-      "技能実習2号・3号を良好に修了した方が特定技能1号へ移行する場合、試験準備等のため一時的に特定活動 " +
-      "(特定技能移行準備) への在留資格変更を行う運用が一般的です。最長で概ね4ヶ月が目安とされています。",
+      "技能実習2号・3号を良好に修了した方が特定技能1号へ移行する場合、移行手続準備等のため一時的に特定活動 " +
+      "(特定技能1号移行準備・就労可) への在留資格変更を行う運用が認められています。2024年1月9日以降、在留期間は原則「6月」とされ、この期間は特定技能1号の通算在留期間上限（5年）に算入されます。",
     en:
       "When a person who has successfully completed Technical Intern Training 2 or 3 transitions to Specified Skilled " +
-      "Worker (i), it is common practice to first change to Designated Activities (bridge to SSW) while preparing for " +
-      "any required assessments. The general guideline period is up to approximately four months.",
+      "Worker (i), they may temporarily change to Designated Activities (SSW(i) transition preparation, work permitted) while completing " +
+      "filing preparations. Since January 9, 2024, the granted period is generally 6 months, and counts toward the 5-year cumulative SSW(i) cap.",
     id:
       "Ketika seseorang yang telah menyelesaikan Pemagangan Teknis 2 atau 3 beralih ke Specified Skilled Worker (i), " +
-      "praktik umumnya adalah mengubah status terlebih dahulu ke Kegiatan Khusus (masa transisi SSW) sambil menyiapkan " +
-      "penilaian yang diperlukan. Pedoman umum adalah hingga sekitar empat bulan.",
+      "mereka dapat beralih sementara ke Kegiatan Khusus (persiapan transisi SSW(i), diizinkan bekerja) selama menyiapkan dokumen permohonan. " +
+      "Sejak 9 Januari 2024, masa tinggal yang diberikan umumnya 6 bulan dan dihitung dalam batas kumulatif 5 tahun SSW(i).",
   },
   not_applicable: {
     ja:

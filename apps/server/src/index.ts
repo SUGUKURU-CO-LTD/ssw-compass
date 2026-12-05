@@ -20,7 +20,7 @@ import { CACHE_TIERS, type CacheMetadata, lawUpdatesCacheGeneration } from "./ca
 import { loadIconAsset } from "./icon-assets.js";
 import { isLawUpdatesDatasetStale, lawUpdatesDatasetAgeDays } from "./law-updates/active-filter.js";
 import { logger } from "./logger.js";
-import { renderDocsPage } from "./marketing/docs-page.js";
+import { renderDocsPageWithCsp, renderPolicyPageWithCsp } from "./marketing/docs-page.js";
 import { installProRoutes } from "./marketing/pro-routes.js";
 import { getRegisteredSdkShutdown, initOtelSdk } from "./otel-sdk.js";
 import { PRIVACY_POLICY_TEXT } from "./privacy/policy.js";
@@ -37,31 +37,6 @@ const ALLOWED_MCP_ORIGINS = new Set([
   "https://chatgpt.com",
   "https://chat.openai.com",
 ]);
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function renderPolicyHtml(title: string, bodyText: string): string {
-  return `<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)}</title>
-</head>
-<body>
-  <main>
-    <h1>${escapeHtml(title)}</h1>
-    <pre>${escapeHtml(bodyText)}</pre>
-  </main>
-</body>
-</html>`;
-}
 
 function publicDiscoveryCors(_req: Request, res: Response, next: NextFunction): void {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -102,6 +77,35 @@ function bodyMethod(body: unknown): string | undefined {
 function bodyToolName(body: unknown): string | undefined {
   const record = recordBody(body);
   const params = recordBody(record?.["params"]);
+  const name = params?.["name"];
+  return typeof name === "string" ? name : undefined;
+}
+
+/**
+ * MCP 2026-07-28 SEP-2243 の `Mcp-Name` ルーティング対象を抽出する。
+ * - `tools/call`, `prompts/get`: `params.name`
+ * - `resources/read`, `resources/subscribe`, `resources/unsubscribe`: `params.uri`
+ * - `completion/complete`: `params.ref.name` または `params.ref.uri`
+ */
+function bodyRoutingTargetName(body: unknown): string | undefined {
+  const method = bodyMethod(body);
+  const record = recordBody(body);
+  const params = recordBody(record?.["params"]);
+  if (
+    method === "resources/read" ||
+    method === "resources/subscribe" ||
+    method === "resources/unsubscribe"
+  ) {
+    const uri = params?.["uri"];
+    return typeof uri === "string" ? uri : undefined;
+  }
+  if (method === "completion/complete") {
+    const ref = recordBody(params?.["ref"]);
+    const refName = ref?.["name"];
+    if (typeof refName === "string") return refName;
+    const refUri = ref?.["uri"];
+    return typeof refUri === "string" ? refUri : undefined;
+  }
   const name = params?.["name"];
   return typeof name === "string" ? name : undefined;
 }
@@ -312,11 +316,33 @@ export function validateMcpRoutingHeaders(req: Request, res: Response): boolean 
     rejectHeaderMismatch(res, "Mcp-Method header does not match JSON-RPC method");
     return false;
   }
-  if (nameHeader !== undefined && nameHeader !== bodyToolName(req.body)) {
-    rejectHeaderMismatch(res, "Mcp-Name header does not match JSON-RPC params.name");
+  if (nameHeader !== undefined && nameHeader !== bodyRoutingTargetName(req.body)) {
+    rejectHeaderMismatch(res, "Mcp-Name header does not match JSON-RPC params.name or params.uri");
     return false;
   }
   return true;
+}
+
+function normalizeRcProtocolVersionForSdk(req: Request): void {
+  if (req.header("MCP-Protocol-Version") !== RC_PROTOCOL_VERSION) {
+    return;
+  }
+  // @modelcontextprotocol/sdk 1.29.0 validates MCP-Protocol-Version against
+  // SUPPORTED_PROTOCOL_VERSIONS (up to 2025-11-25) on non-initialize requests,
+  // and @hono/node-server constructs Web Request headers from req.rawHeaders.
+  // After RC routing headers are validated, normalize the transport header to
+  // 2025-11-25 while leaving JSON-RPC initialize negotiation untouched.
+  req.headers["mcp-protocol-version"] = "2025-11-25";
+  if (Array.isArray(req.rawHeaders)) {
+    for (let i = 0; i < req.rawHeaders.length; i += 2) {
+      if (
+        req.rawHeaders[i]?.toLowerCase() === "mcp-protocol-version" &&
+        req.rawHeaders[i + 1] === RC_PROTOCOL_VERSION
+      ) {
+        req.rawHeaders[i + 1] = "2025-11-25";
+      }
+    }
+  }
 }
 
 export function handleServerDiscover(req: Request, res: Response): boolean {
@@ -531,20 +557,16 @@ export function createApp(): Express {
   // 文面の確定は行政書士・人間レビューが必須 (AGENTS.md の免責境界)。
   app.get("/privacy", (req: Request, res: Response) => {
     if (req.accepts(["text/plain", "text/html"]) === "text/html") {
+      const rendered = renderPolicyPageWithCsp(
+        "SSW Compass — プライバシーポリシー / Privacy Policy",
+        PRIVACY_POLICY_TEXT,
+      );
       res
         .status(200)
         .set("Cache-Control", "public, max-age=86400")
-        .set(
-          "Content-Security-Policy",
-          "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
-        )
+        .set("Content-Security-Policy", rendered.csp)
         .type("text/html; charset=utf-8")
-        .send(
-          renderPolicyHtml(
-            "SSW Compass — プライバシーポリシー / Privacy Policy",
-            PRIVACY_POLICY_TEXT,
-          ),
-        );
+        .send(rendered.html);
       return;
     }
     res
@@ -558,30 +580,29 @@ export function createApp(): Express {
   // Policy / Connectors Directory submission form: a stable page with setup
   // steps and at least 3 example prompts a reviewer can test unaided.
   app.get("/docs", (_req: Request, res: Response) => {
+    const rendered = renderDocsPageWithCsp();
     res
       .status(200)
       .set("Cache-Control", "public, max-age=3600")
-      .set(
-        "Content-Security-Policy",
-        "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
-      )
+      .set("Content-Security-Policy", rendered.csp)
       .type("text/html; charset=utf-8")
-      .send(renderDocsPage());
+      .send(rendered.html);
   });
 
   // Terms of Service (see src/terms/policy.ts). Distinct from /privacy per
   // directory submission guidance; termsOfService in the Server Card points here.
   app.get("/terms", (req: Request, res: Response) => {
     if (req.accepts(["text/plain", "text/html"]) === "text/html") {
+      const rendered = renderPolicyPageWithCsp(
+        "SSW Compass — 利用規約 / Terms of Service",
+        TERMS_OF_SERVICE_TEXT,
+      );
       res
         .status(200)
         .set("Cache-Control", "public, max-age=86400")
-        .set(
-          "Content-Security-Policy",
-          "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; connect-src 'none'",
-        )
+        .set("Content-Security-Policy", rendered.csp)
         .type("text/html; charset=utf-8")
-        .send(renderPolicyHtml("SSW Compass — 利用規約 / Terms of Service", TERMS_OF_SERVICE_TEXT));
+        .send(rendered.html);
       return;
     }
     res
@@ -632,6 +653,7 @@ export function createApp(): Express {
     if (!enforceScopes(req, res)) {
       return;
     }
+    normalizeRcProtocolVersionForSdk(req);
     const authCtx = (req as AuthedRequest).authContext ?? ANONYMOUS_AUTH_CONTEXT;
     const cacheMetadata = cacheableListReadMetadata(bodyMethod(req.body), authCtx);
     if (cacheMetadata !== null) {

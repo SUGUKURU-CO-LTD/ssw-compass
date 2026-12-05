@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { resolveDataFilePath } from "../data-paths.js";
 
 type SourceEntry = {
   id: string;
@@ -22,7 +22,7 @@ const FETCH_TIMEOUT_MS = Number(process.env["OPS_URL_HEALTH_TIMEOUT_MS"] ?? 15_0
 const USER_AGENT = "ssw-compass-ops-maintenance/1.0 (+https://mcp.ssw-compass.jp)";
 
 async function readSourceIndex(): Promise<SourceEntry[]> {
-  const raw = await readFile(resolve(process.cwd(), "data/source-index.jsonl"), "utf8");
+  const raw = await readFile(resolveDataFilePath("source-index.jsonl"), "utf8");
   return raw
     .split(/\r?\n/)
     .map((line) => line.trim())

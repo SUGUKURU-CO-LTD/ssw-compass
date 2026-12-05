@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { SearchServiceClient } from "@google-cloud/discoveryengine";
+import { resolveDataFilePath } from "./data-paths.js";
 
 /**
  * Vertex AI Search client — Sprint 2 Batch 4.
@@ -88,6 +87,7 @@ const INDUSTRY_TITLE_TERMS_BY_TAG: Readonly<Record<string, readonly string[]>> =
   shipbuilding: ["造船", "舶用工業"],
   automobile_transportation: ["自動車運送業"],
   railway: ["鉄道"],
+  logistics_warehouse: ["物流倉庫"],
   forestry: ["林業"],
   wood_products: ["木材産業"],
 };
@@ -122,16 +122,28 @@ const FIXTURE_CHUNKS: readonly GroundedChunk[] = [
     docId: "moj-isa-tg1-henkou-tebiki-2026-01",
   },
   {
+    title: "特定の分野に係る要領別冊（物流倉庫分野）",
+    snippet:
+      "物流倉庫分野は特定技能1号の対象分野として2026年10月1日より受入れが開始されました。" +
+      "営業倉庫・物流センター等における荷役・検品・仕分け等の業務区分、分野参考様式第20-1号・第20-2号、" +
+      "協議会加入要件は出入国在留管理庁・国土交通省の運用要領別冊で確認します。",
+    uri: "https://www.moj.go.jp/isa/content/001470697.pdf",
+    confidence: 0.9,
+    publishedAt: "2026-09-18",
+    docId: "moj-isa-ssw-logistics-warehouse-guide-2026-09",
+    tags: ["ssw_1", "logistics_warehouse", "guide_appendix"],
+  },
+  {
     title: "特定技能制度の対象分野と必要書類",
     snippet:
-      "特定技能1号の申請様式が公開されている対象分野は現在17分野。" +
-      "物流倉庫・資源循環は追加決定済みだが受入れ開始準備中です。分野ごとに所管省庁が定める" +
-      "運用要領に従い必要書類を整える必要があります。" +
+      "特定技能1号の申請様式が公開されている対象分野は現在18分野（介護・ビルクリーニング・リネンサプライ・" +
+      "工業製品製造業・建設・造船舶用工業・自動車整備・航空・宿泊・自動車運送業・鉄道・物流倉庫・農業・漁業・" +
+      "飲食料品製造業・外食業・林業・木材産業）。資源循環は追加決定済みで受入れ開始準備中です。" +
       "農業分野では農林水産省所管の運用要領を参照してください。",
     uri: "https://www.moj.go.jp/isa/policies/policies/ssw/index.html",
     confidence: 0.9,
-    publishedAt: "2026-02-20",
-    docId: "moj-isa-ssw-overview-2026-02",
+    publishedAt: "2026-10-09",
+    docId: "moj-isa-ssw-overview-2026-10",
   },
 ];
 
@@ -161,21 +173,17 @@ let datastoreRoutingCache: DatastoreRoutingFile | null | undefined;
 
 function readDatastoreRouting(): DatastoreRoutingFile | null {
   if (datastoreRoutingCache !== undefined) return datastoreRoutingCache;
-  const candidates = [
-    resolve(process.cwd(), "data/datastore-routing.json"),
-    resolve(process.cwd(), "../../data/datastore-routing.json"),
-    resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/datastore-routing.json"),
-  ];
-  for (const path of candidates) {
-    try {
-      const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
-      if (typeof parsed !== "object" || parsed === null) continue;
+  try {
+    const path = resolveDataFilePath("datastore-routing.json");
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    if (typeof parsed === "object" && parsed !== null) {
       const groups = (parsed as Record<string, unknown>)["groups"];
-      if (typeof groups !== "object" || groups === null) continue;
-      datastoreRoutingCache = { groups: groups as Record<string, DatastoreRoutingGroup> };
-      return datastoreRoutingCache;
-    } catch {}
-  }
+      if (typeof groups === "object" && groups !== null) {
+        datastoreRoutingCache = { groups: groups as Record<string, DatastoreRoutingGroup> };
+        return datastoreRoutingCache;
+      }
+    }
+  } catch {}
   datastoreRoutingCache = null;
   return null;
 }

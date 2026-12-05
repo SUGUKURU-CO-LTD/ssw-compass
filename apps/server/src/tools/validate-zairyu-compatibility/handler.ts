@@ -65,6 +65,7 @@ const INDUSTRY_MATCH_KEYWORDS: Record<SswIndustry, readonly string[]> = {
     "タクシー",
   ],
   railway: ["railway", "鉄道"],
+  logistics_warehouse: ["logistics warehouse", "logistics", "warehouse", "物流倉庫", "倉庫"],
   forestry: ["forestry", "林業"],
   wood_products: ["wood products", "木材産業", "木材"],
 };

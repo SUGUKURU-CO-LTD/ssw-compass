@@ -36,6 +36,59 @@ describe("MCP 2026-07-28 transport adapter", () => {
     expect(holder.status).toBe(400);
   });
 
+  it("accepts Mcp-Name matching params.uri on resources/read (Claude-User SEP-2243)", () => {
+    const req = makeReq({
+      body: {
+        jsonrpc: "2.0",
+        method: "resources/read",
+        params: { uri: "ui://compass/search/1.0.0.html" },
+      },
+      headers: {
+        "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "resources/read",
+        "Mcp-Name": "ui://compass/search/1.0.0.html",
+      },
+    });
+    const { res } = makeRes();
+
+    expect(validateMcpRoutingHeaders(req, res)).toBe(true);
+  });
+
+  it("rejects mismatched Mcp-Name on resources/read with 400", () => {
+    const req = makeReq({
+      body: {
+        jsonrpc: "2.0",
+        method: "resources/read",
+        params: { uri: "ui://compass/search/1.0.0.html" },
+      },
+      headers: {
+        "Mcp-Method": "resources/read",
+        "Mcp-Name": "ui://compass/checklist/1.0.0.html",
+      },
+    });
+    const { res, holder } = makeRes();
+
+    expect(validateMcpRoutingHeaders(req, res)).toBe(false);
+    expect(holder.status).toBe(400);
+  });
+
+  it("accepts Mcp-Name matching params.ref on completion/complete", () => {
+    const req = makeReq({
+      body: {
+        jsonrpc: "2.0",
+        method: "completion/complete",
+        params: { ref: { type: "ref/resource", uri: "ssw://catalog/forms/{industry}" } },
+      },
+      headers: {
+        "Mcp-Method": "completion/complete",
+        "Mcp-Name": "ssw://catalog/forms/{industry}",
+      },
+    });
+    const { res } = makeRes();
+
+    expect(validateMcpRoutingHeaders(req, res)).toBe(true);
+  });
+
   it("requires Mcp-Method for the RC protocol version", () => {
     const req = makeReq({
       body: { jsonrpc: "2.0", method: "tools/call", params: { name: "search_visa" } },

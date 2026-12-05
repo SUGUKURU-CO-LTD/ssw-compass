@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { TIMELINE_EVENT_CONTEXT } from "@ssw/shared-types";
+import { resolveDataFilePath } from "../data-paths.js";
 
 const SOURCE_INDEX_URI = "ssw://catalog/source-index";
 const FORMS_CATALOG_URI = "ssw://catalog/forms-catalog";
@@ -30,6 +30,7 @@ const FORM_INDUSTRIES = [
   "industrial_products_manufacturing",
   "automobile_transportation",
   "railway",
+  "logistics_warehouse",
   "forestry",
   "wood_products",
 ] as const;
@@ -54,6 +55,7 @@ const SOURCE_INDUSTRIES = [
   "electronics",
   "automobile_transportation",
   "railway",
+  "logistics_warehouse",
   "forestry",
   "wood_products",
 ] as const;
@@ -129,7 +131,7 @@ const NOTIFICATION_FORMS_BY_CONTEXT: Record<NotificationEventContext, Notificati
 };
 
 function dataPath(fileName: string): string {
-  return resolve(process.cwd(), "data", fileName);
+  return resolveDataFilePath(fileName);
 }
 
 async function readJsonl(fileName: string): Promise<unknown[]> {
@@ -323,7 +325,7 @@ export function registerCatalogResources(server: McpServer): void {
     {
       title: "SSW industry resource candidates",
       description:
-        "JSONL staging catalog for normalized official resources across all 16 SSW industries.",
+        "JSONL staging catalog for normalized official resources across all active SSW industries.",
       mimeType: "application/x-ndjson",
     },
     async () =>

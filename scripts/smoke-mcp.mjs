@@ -45,6 +45,7 @@ const REQUIRED_RESOURCE_TEMPLATES = [
 
 const REQUIRED_DYNAMIC_RESOURCES = [
   "ssw://catalog/forms/agriculture",
+  "ssw://catalog/forms/logistics_warehouse",
   "ssw://catalog/sources/agriculture",
   "ssw://catalog/notifications/regular_report",
 ];
@@ -80,10 +81,11 @@ function parseSse(text) {
   return JSON.parse(line.slice("data: ".length));
 }
 
-async function rpc(method, params, id, sessionId) {
+async function rpc(method, params, id, sessionId, extraHeaders = {}) {
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
+    ...extraHeaders,
   };
   if (mcpAuthToken !== undefined && mcpAuthToken.length > 0) {
     headers.Authorization = `Bearer ${mcpAuthToken}`;
@@ -288,6 +290,50 @@ const routePromptText = routePrompt.payload.result?.messages?.[0]?.content?.text
 expect(
   typeof routePromptText === "string" && routePromptText.includes("classify_procedure"),
   "ssw_route_and_documents prompt mentions classify_procedure",
+);
+
+const docsCallCoe = await rpc(
+  "tools/call",
+  {
+    name: "list_visa_documents",
+    arguments: {
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      procedure: "coe",
+      receiving_organization_profile: "listed_company",
+      employment_arrangement: "direct",
+      language: "ja",
+    },
+  },
+  50,
+  sessionId,
+  {
+    "MCP-Protocol-Version": "2026-07-28",
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "list_visa_documents",
+  },
+);
+expect(
+  !docsCallCoe.payload.result?.isError &&
+    Array.isArray(docsCallCoe.payload.result?.structuredContent?.documents) &&
+    docsCallCoe.payload.result.structuredContent.documents.length > 8,
+  "list_visa_documents (listed_company × nursing_care × coe) succeeds under RC routing headers",
+);
+
+const rcUiRead = await rpc(
+  "resources/read",
+  { uri: "ui://compass/search/1.0.0.html" },
+  51,
+  sessionId,
+  {
+    "MCP-Protocol-Version": "2026-07-28",
+    "Mcp-Method": "resources/read",
+    "Mcp-Name": "ui://compass/search/1.0.0.html",
+  },
+);
+expect(
+  rcUiRead.payload.result?.contents?.[0]?.mimeType === "text/html;profile=mcp-app",
+  "resources/read succeeds with SEP-2243 Mcp-Name URI under MCP-Protocol-Version 2026-07-28",
 );
 
 console.log("\nMCP smoke completed.");

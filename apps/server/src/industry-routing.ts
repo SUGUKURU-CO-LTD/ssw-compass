@@ -91,6 +91,11 @@ const ROUTES: Record<string, IndustryRoute> = {
     ["automobile_transportation", "ssw_1"],
   ),
   railway: route(["www.mlit.go.jp", MOJ_HOST], ["mlit", "moj"], ["railway", "ssw_1"]),
+  logistics_warehouse: route(
+    ["www.mlit.go.jp", MOJ_HOST],
+    ["mlit", "moj"],
+    ["logistics_warehouse", "ssw_1"],
+  ),
   forestry: route(
     ["www.rinya.maff.go.jp", "www.zenmori.org", MOJ_HOST],
     ["rinya", "maff", "moj"],

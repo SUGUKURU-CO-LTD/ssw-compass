@@ -88,6 +88,7 @@ FROM gcr.io/distroless/nodejs22-debian12:nonroot AS runtime
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV UI_DIST_ROOT=/app/ui
+ENV SSW_DATA_ROOT=/app/data
 WORKDIR /app
 
 COPY --from=builder --chown=nonroot:nonroot /app/node_modules ./node_modules
