@@ -2166,7 +2166,9 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
   <link rel="canonical" href="${SITE_ORIGIN}/docs">
   <link rel="alternate" type="text/markdown" href="${SITE_ORIGIN}/llms.txt" title="LLM-friendly summary (Markdown)">
   <link rel="alternate" type="text/markdown" href="${SITE_ORIGIN}/llms-full.txt" title="LLM-friendly full reference (Markdown)">
-  <link rel="icon" type="image/png" sizes="192x192" href="/.well-known/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/.well-known/icon-192.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/.well-known/icon-512.png?v=2">
+  <link rel="apple-touch-icon" sizes="192x192" href="/.well-known/icon-192.png?v=2">
   <title>${escapeHtml(pageTitle)}</title>
   <script type="application/ld+json">${jsonLd}</script>
   <style>${SHARED_STYLES}</style>
@@ -3001,7 +3003,9 @@ export function renderPolicyPageWithCsp(title: string, bodyText: string): Render
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" type="image/png" sizes="192x192" href="/.well-known/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/.well-known/icon-192.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/.well-known/icon-512.png?v=2">
+  <link rel="apple-touch-icon" sizes="192x192" href="/.well-known/icon-192.png?v=2">
   <title>${escapeHtml(title)}</title>
   <style>${SHARED_STYLES}</style>
 </head>

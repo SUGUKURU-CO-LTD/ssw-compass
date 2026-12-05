@@ -55,6 +55,15 @@ describe("self-hosted icon routes (/.well-known/icon-*.png)", () => {
     expect(buffer.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   });
 
+  it("serves /favicon.ico as image/png with a cache header", async () => {
+    const res = await fetch(`${baseUrl}/favicon.ico`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(res.headers.get("cache-control")).toContain("public");
+    const buffer = Buffer.from(await res.arrayBuffer());
+    expect(buffer.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  });
+
   it("matches the URLs referenced by the Server Card icons field", async () => {
     const card = buildServerCard();
     expect(card.icons).toBeDefined();

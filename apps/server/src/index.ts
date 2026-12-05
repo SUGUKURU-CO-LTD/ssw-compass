@@ -490,6 +490,7 @@ export function createApp(): Express {
     };
   app.get("/.well-known/icon-192.png", serveIcon("icon-192.png"));
   app.get("/.well-known/icon-512.png", serveIcon("icon-512.png"));
+  app.get("/favicon.ico", serveIcon("icon-192.png"));
   app.options("/ogp.png", publicDiscoveryCors);
   app.get("/ogp.png", publicDiscoveryCors, serveIcon("ogp.png"));
 
