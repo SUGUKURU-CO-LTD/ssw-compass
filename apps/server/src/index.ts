@@ -760,6 +760,30 @@ export function createApp(): Express {
   // Handler MCP yang sama disajikan di beberapa path; /mcp kanonik, /v1/mcp adalah alias.
   const MCP_PATHS = ["/mcp", "/v1/mcp"];
   const handleMcpPost = async (req: Request, res: Response): Promise<void> => {
+    const rpcBody = recordBody(req.body);
+    const rpcMethod = bodyMethod(req.body);
+    const rpcParams = recordBody(rpcBody?.["params"]);
+    const rpcClientInfo = rpcMethod === "initialize" ? recordBody(rpcParams?.["clientInfo"]) : null;
+    logger.info(
+      {
+        event: "mcp_post_request",
+        method: rpcMethod ?? null,
+        bodyProtocolVersion:
+          typeof rpcParams?.["protocolVersion"] === "string" ? rpcParams["protocolVersion"] : null,
+        headerProtocolVersion: req.header("MCP-Protocol-Version") ?? null,
+        accept: req.header("Accept") ?? null,
+        hasMcpMethodHeader: req.header("Mcp-Method") !== undefined,
+        hasMcpSessionId: req.header("Mcp-Session-Id") !== undefined,
+        clientInfoName:
+          typeof rpcClientInfo?.["name"] === "string" ? rpcClientInfo["name"].slice(0, 64) : null,
+        clientInfoVersion:
+          typeof rpcClientInfo?.["version"] === "string"
+            ? rpcClientInfo["version"].slice(0, 32)
+            : null,
+        userAgent: req.header("User-Agent")?.slice(0, 80) ?? null,
+      },
+      "mcp_post_request",
+    );
     if (!validateMcpRoutingHeaders(req, res)) {
       return;
     }
