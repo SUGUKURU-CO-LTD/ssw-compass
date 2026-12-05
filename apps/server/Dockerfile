@@ -50,6 +50,7 @@ COPY packages/ui-bridge ./packages/ui-bridge
 # it ships as part of this directory copy.
 COPY apps/server ./apps/server
 COPY data ./data
+COPY docs/screenshots ./docs/screenshots
 COPY ui ./ui
 # CSP postbuild hook runs scripts/compute-csp-hashes.mjs per UI.
 COPY scripts ./scripts
@@ -100,6 +101,7 @@ COPY --from=builder --chown=nonroot:nonroot /app/package.json ./package.json
 COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/dist ./dist
 COPY --from=builder --chown=nonroot:nonroot /workspace/apps/server/assets ./assets
 COPY --from=builder --chown=nonroot:nonroot /workspace/data ./data
+COPY --from=builder --chown=nonroot:nonroot /workspace/docs/screenshots ./docs/screenshots
 # Ship the hardened single-file UI bundles so the server can serve
 # ui://compass/<name>/1.0.0.html resources at runtime. UI_DIST_ROOT is
 # read by [apps/server/src/ui-assets.ts](apps/server/src/ui-assets.ts).

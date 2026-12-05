@@ -161,4 +161,38 @@ describe("validate_zairyu_compatibility", () => {
     expect(sc.escalate_to_professional).toBe(true);
     expect(sc.legal_basis).toContain("入管法 §73-2");
   });
+
+  it("flags tokutei_ginou_2 in SSW-1-only sectors (nursing_care, logistics_warehouse) and home-visit nursing care or gijinkoku/ginou_jisshu mismatches as WARNING", async () => {
+    const ssw2Nursing = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_2",
+      intended_industry: "nursing_care",
+      intended_task: "身体介護",
+      expiry_date: FUTURE,
+    });
+    expect((ssw2Nursing.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+    expect((ssw2Nursing.content[0] as { text: string }).text).toContain("介護福祉士");
+
+    const visitCare = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "nursing_care",
+      intended_task: "訪問介護サービス",
+      expiry_date: FUTURE,
+    });
+    expect((visitCare.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+    expect((visitCare.content[0] as { text: string }).text).toContain("適合確認書");
+
+    const gijinkokuFactory = await validateZairyuCompatibilityHandler({
+      zairyu_status: "gijinkoku",
+      intended_industry: "food_manufacturing",
+      intended_task: "弁当製造ライン作業",
+      expiry_date: FUTURE,
+    });
+    expect((gijinkokuFactory.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+  });
 });

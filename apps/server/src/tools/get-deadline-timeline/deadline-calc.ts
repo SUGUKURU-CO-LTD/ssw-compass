@@ -32,16 +32,17 @@ const DEADLINE_FACTS: Record<
     },
     description: {
       ja:
-        "雇用契約の終了・開始、所属機関の名称・所在地変更等の事由が発生した際、" +
-        "出入国在留管理庁への届出を事由発生から14日以内に行う必要があります。",
+        "雇用契約の終了・開始、契約内容の変更、支援計画の変更、所属機関の名称・所在地変更等の事由が発生した際、" +
+        "出入国在留管理庁への届出を事由発生から14日以内に行う必要があります（出入国在留管理庁電子届出システムまたは窓口・郵送。" +
+        "なお第2表の1による申請書類省略を利用する機関は電子届出の利用が必須要件です）。",
       en:
-        "When events such as employment contract termination/commencement or changes to the " +
+        "When events such as employment contract termination/commencement, contract/support-plan modifications, or changes to the " +
         "accepting organisation's name or address occur, the notification to the Immigration " +
-        "Services Agency must be filed within 14 days of the event.",
+        "Services Agency must be filed within 14 days of the event (electronic notification is required when using Table 2-1 document omissions).",
       id:
-        "Ketika terjadi peristiwa seperti pengakhiran/pemulaian kontrak kerja atau perubahan " +
+        "Ketika terjadi peristiwa seperti pengakhiran/pemulaian kontrak kerja, perubahan kontrak/rencana dukungan, atau perubahan " +
         "nama atau alamat organisasi penerima, pemberitahuan kepada Immigration Services Agency " +
-        "harus diajukan dalam 14 hari sejak kejadian.",
+        "harus diajukan dalam 14 hari sejak kejadian (pelaporan elektronik wajib bila menggunakan pengecualian dokumen Tabel 2-1).",
     },
   },
   annual_report: {
@@ -57,14 +58,14 @@ const DEADLINE_FACTS: Record<
     },
     description: {
       ja:
-        "受入機関は、前年度の活動状況等について毎年4月1日から5月31日までの期間に" +
-        "定期届出を行うことが求められています。",
+        "2025年4月より定期届出は四半期ごとから年1回（新参考様式第3-6号『受入れ・活動・支援実施状況に係る届出書』）に一本化されました。" +
+        "受入機関は前年度（前年4月1日〜当年3月31日）の実施状況を毎年4月1日から5月31日までの間に届け出る必要があります。",
       en:
-        "Receiving organisations are required to file an annual report covering the previous " +
-        "fiscal year's activity between April 1 and May 31 each year.",
+        "Since April 2025, periodic reporting has been consolidated from quarterly into an annual filing (Reference Form 3-6). " +
+        "Receiving organisations must file the report covering April 1 through March 31 of the previous fiscal year between April 1 and May 31 each year.",
       id:
-        "Organisasi penerima diwajibkan mengajukan laporan tahunan yang mencakup kegiatan tahun " +
-        "fiskal sebelumnya antara 1 April dan 31 Mei setiap tahun.",
+        "Sejak April 2025, pelaporan berkala digabungkan dari triwulanan menjadi tahunan (Formulir Referensi 3-6). " +
+        "Organisasi penerima wajib mengajukan laporan kegiatan periode 1 April hingga 31 Maret tahun fiskal sebelumnya antara 1 April dan 31 Mei setiap tahun.",
     },
   },
   renewal_earliest: {
@@ -81,14 +82,13 @@ const DEADLINE_FACTS: Record<
     description: {
       ja:
         "在留期間更新許可申請は、一般に在留期限の約3ヶ月前から受け付けられます。" +
-        "早めに準備し、期限内に申請することが推奨されています。",
+        "2026年10月1日以降の申請では許可在留期間別の新料金（例：1年許可は窓口33,000円／オンライン27,000円＋決済手数料330円）が適用されます。",
       en:
         "Period-of-stay renewal applications are generally accepted from about three months " +
-        "before the current period expires. Early preparation and filing within the window is " +
-        "recommended.",
+        "before the current period expires. Applications filed on or after October 1, 2026 follow the period-tiered fee schedule (e.g., 1-year grant: ¥33,000 counter / ¥27,000 + ¥330 fee online).",
       id:
         "Permohonan perpanjangan masa tinggal umumnya diterima sekitar tiga bulan sebelum masa " +
-        "berlaku habis. Persiapan dan pengajuan lebih awal dalam jangka waktu tersebut dianjurkan.",
+        "berlaku habis. Permohonan mulai 1 Oktober 2026 mengikuti tarif berjenjang baru (mis. izin 1 tahun: ¥33.000 loket / ¥27.000 + ¥330 daring).",
     },
   },
   tokutei_ginou_1_cap: {
@@ -104,17 +104,14 @@ const DEADLINE_FACTS: Record<
     },
     description: {
       ja:
-        "特定技能1号の在留期間は通算で5年を上限とされています。" +
-        "開始年月や中断期間によって満了時期は変わるため、正確な計算は出入国在留管理庁または" +
-        "行政書士に個別に確認してください。",
+        "特定技能1号の在留期間は通算で5年が上限です（特定活動［移行準備6月］期間等も算入）。" +
+        "上限満了後の長期就労は、対象11分野では特定技能2号への変更、介護分野（2号なし）では介護福祉士国家資格取得による在留資格『介護』への変更が必要です。正確な通算期間は出入国在留管理庁または行政書士に確認してください。",
       en:
-        "Specified Skilled Worker (i) is subject to a cumulative five-year cap. Because the exact " +
-        "end depends on the start date and any interruptions, confirm the precise calculation with " +
-        "the Immigration Services Agency or a gyoseishoshi.",
+        "Specified Skilled Worker (i) is subject to a cumulative five-year cap (including any 6-month Designated Activities bridge stay). " +
+        "Continued long-term employment requires transitioning to SSW (ii) in the 11 eligible sectors, or to the 'Nursing Care' (介護) status via Certified Care Worker qualification in nursing care. Confirm exact calculations with the ISA or a gyoseishoshi.",
       id:
-        "Specified Skilled Worker (i) tunduk pada batas kumulatif lima tahun. Karena berakhirnya " +
-        "tepat bergantung pada tanggal mulai dan gangguan apa pun, konfirmasikan perhitungan tepat " +
-        "dengan Immigration Services Agency atau gyoseishoshi.",
+        "Specified Skilled Worker (i) tunduk pada batas kumulatif lima tahun (termasuk masa tinggal Kegiatan Khusus transisi 6 bulan). " +
+        "Untuk bekerja jangka panjang setelahnya diperlukan peralihan ke SSW (ii) pada 11 sektor yang memenuhi syarat, atau ke status 'Perawatan Lansia' (介護) melalui sertifikasi Kaigo Fukushishi untuk bidang perawatan. Konfirmasikan perhitungan tepat dengan ISA atau gyoseishoshi.",
     },
   },
   bridge_preparation: {

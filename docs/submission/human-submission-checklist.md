@@ -12,6 +12,8 @@ This repository contains the submission artifacts and verification steps. Final 
 - OpenAI domain challenge: `https://mcp.ssw-compass.jp/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE_TOKEN`)
 - OpenAPI document: `https://mcp.ssw-compass.jp/.well-known/openapi.json`
 - Documentation page (setup + example prompts): `https://mcp.ssw-compass.jp/docs`
+- LLM documentation: `https://mcp.ssw-compass.jp/llms.txt` and `https://mcp.ssw-compass.jp/llms-full.txt`
+- Open Graph image (1200×630 PNG): `https://mcp.ssw-compass.jp/ogp.png`
 - Privacy policy: `https://mcp.ssw-compass.jp/privacy`
 - Terms of Service: `https://mcp.ssw-compass.jp/terms`
 - Support email: `info@sugu-kuru.co.jp`
@@ -63,4 +65,5 @@ Before clicking submit:
 
 - [ ] Deploy `v2.2.0` to production and verify all URLs in "Shared Values" return `200` (with Cloudflare Bot Fight Mode **OFF**).
 - [ ] Verify anonymous `tools/list` (6 tools) and representative calls in Claude Web/Desktop, ChatGPT, and Google Antigravity.
-- [ ] Confirm the 17 active fields model (including `リネンサプライ` / linen supply) matches the latest ISA notices.
+- [ ] Confirm the 18 active fields model (including `リネンサプライ` / linen supply and `物流倉庫` / logistics warehouse, 11 SSW-2 fields vs 7 SSW-1-only fields) matches the latest ISA notices.
+- [ ] Review repository visibility (`https://github.com/SUGUKURU-CO-LTD/ssw-compass`, currently private during pre-release review) before publishing Antigravity / public GitHub install badges.

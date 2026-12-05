@@ -78,3 +78,51 @@ export const DISPATCH_ALLOWED_INDUSTRIES = [
 ] as const satisfies readonly SswIndustry[];
 
 export type DispatchAllowedIndustry = (typeof DISPATCH_ALLOWED_INDUSTRIES)[number];
+
+/**
+ * 特定技能2号が設定されている特定産業分野（11分野）
+ * Industries where Specified Skilled Worker (ii) (特定技能2号) is established (11 fields)
+ *
+ * Basis: 出入国在留管理庁 moj.go.jp/isa/applications/status/specifiedskilledworker.html
+ * - 介護（nursing_care）は専門的・技術的分野の在留資格「介護」（介護福祉士国家資格取得）が
+ *   独立して存在するため特定技能2号の対象外。
+ * - 2024年追加4分野（自動車運送業・鉄道・林業・木材産業）および2026年追加2分野
+ *   （リネンサプライ・物流倉庫）は特定技能1号のみ対象。
+ */
+export const SSW2_ELIGIBLE_INDUSTRIES = [
+  "building_cleaning",
+  "industrial_products_manufacturing",
+  "construction",
+  "shipbuilding",
+  "automobile_maintenance",
+  "aviation",
+  "accommodation",
+  "agriculture",
+  "fishery",
+  "food_manufacturing",
+  "food_service",
+] as const satisfies readonly SswIndustry[];
+
+export type Ssw2EligibleIndustry = (typeof SSW2_ELIGIBLE_INDUSTRIES)[number];
+
+/**
+ * 特定技能1号のみが設定されている分野（特定技能2号の対象外・7分野）
+ * Industries limited to Specified Skilled Worker (i) only (7 active fields)
+ */
+export const SSW1_ONLY_INDUSTRIES = [
+  "nursing_care",
+  "linen_supply",
+  "automobile_transportation",
+  "railway",
+  "logistics_warehouse",
+  "forestry",
+  "wood_products",
+] as const satisfies readonly SswIndustry[];
+
+export type Ssw1OnlyIndustry = (typeof SSW1_ONLY_INDUSTRIES)[number];
+
+const SSW2_ELIGIBLE_SET: ReadonlySet<string> = new Set<string>(SSW2_ELIGIBLE_INDUSTRIES);
+
+export function isSsw2EligibleIndustry(industry: string): industry is Ssw2EligibleIndustry {
+  return SSW2_ELIGIBLE_SET.has(industry);
+}

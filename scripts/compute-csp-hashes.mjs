@@ -101,7 +101,8 @@ async function hardenHtml(path) {
 
 async function main() {
   const args = argv.slice(2);
-  const paths = args.length > 0 ? args : REGISTERED_UI_BUNDLES.map((p) => resolve(process.cwd(), p));
+  const paths =
+    args.length > 0 ? args : REGISTERED_UI_BUNDLES.map((p) => resolve(process.cwd(), p));
   for (const p of paths) {
     await hardenHtml(p);
   }

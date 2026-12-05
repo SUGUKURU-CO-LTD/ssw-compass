@@ -17,6 +17,7 @@ import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
 import { toToolErrorResult } from "../tool-error.js";
 import {
+  buildSectorClassifyGuidance,
   classifyProcedure,
   PROCEDURE_LABEL,
   PROCEDURE_NEXT_STEPS,
@@ -103,11 +104,21 @@ export const classifyProcedureHandler = instrumentTool(
       };
     });
 
+    const sectorGuidance = buildSectorClassifyGuidance(args, decision, uiLanguage);
+    const baseRationale = PROCEDURE_RATIONALE[decision.type][uiLanguage];
+    const combinedRationale =
+      sectorGuidance.rationaleSuffix !== undefined
+        ? `${baseRationale}\n${sectorGuidance.rationaleSuffix}`
+        : baseRationale;
+
     const payload = ClassifyProcedureOutput.parse({
       procedureType: decision.type,
       procedureLabel: PROCEDURE_LABEL[decision.type],
-      rationale: PROCEDURE_RATIONALE[decision.type][uiLanguage],
-      nextSteps: [...PROCEDURE_NEXT_STEPS[decision.type][uiLanguage]],
+      rationale: combinedRationale,
+      nextSteps: [
+        ...PROCEDURE_NEXT_STEPS[decision.type][uiLanguage],
+        ...sectorGuidance.extraNextSteps,
+      ],
       formBundle:
         args.targetStatus === "tokutei_ginou_1" &&
         args.industry !== undefined &&
@@ -138,6 +149,7 @@ export const classifyProcedureHandler = instrumentTool(
         ...(args.applicantProfile === undefined
           ? ["Applicant test-exemption eligibility was not provided; no exemption was inferred."]
           : []),
+        ...sectorGuidance.extraAssumptions,
       ],
       references: sanitizedReferences,
       disclaimer: DISCLAIMER_BY_LANG[args.language],

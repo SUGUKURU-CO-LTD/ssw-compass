@@ -20,6 +20,7 @@
 | **OpenAI Domain Challenge** | `https://mcp.ssw-compass.jp/.well-known/openai-apps-challenge` | `OPENAI_APPS_CHALLENGE_TOKEN` 設定時に `200 text/plain` |
 | **OpenAPI Schema** | `https://mcp.ssw-compass.jp/.well-known/openapi.json` | 公開 HTTP ルート記述 |
 | **Documentation / Privacy / Terms** | `https://mcp.ssw-compass.jp/docs`<br>`https://mcp.ssw-compass.jp/privacy`<br>`https://mcp.ssw-compass.jp/terms` | `text/html` および `text/plain` 両対応（確定版、`2026-12-04`） |
+| **LLM Docs / OGP** | `https://mcp.ssw-compass.jp/llms.txt`<br>`https://mcp.ssw-compass.jp/llms-full.txt`<br>`https://mcp.ssw-compass.jp/ogp.png` | AI クローラ向け Markdown 仕様書 & 1200×630 OGP 画像 |
 | **Icons** | `https://mcp.ssw-compass.jp/.well-known/icon-192.png`<br>`https://mcp.ssw-compass.jp/.well-known/icon-512.png` | 自ドメイン配信 PNG (`assets/logo/ssw-compass-icon-*.png`) + `assets/logo.svg` |
 
 ---
@@ -69,7 +70,7 @@
 | `get_deadline_timeline` | `ui://compass/timeline/1.0.0.html` | `a2ui://ssw-compass/timeline/*` | 法定期限タイムライン（14日・定期・更新・5年上限） |
 | `list_visa_documents` | `ui://compass/checklist/1.0.0.html` | `a2ui://ssw-compass/checklist/*` | 必要書類チェックリスト（省略候補・直接/派遣対応） |
 | `validate_zairyu_compatibility` | `ui://compass/validate/1.0.0.html` | `a2ui://ssw-compass/validate/*` | 在留資格×業務適合性（H06・派遣2分野・特例期間） |
-| `list_law_updates` | `ui://compass/law-updates/1.0.0.html` | `a2ui://ssw-compass/law-updates/*` | 制度変動フィード（第17分野リネンサプライ等） |
+| `list_law_updates` | `ui://compass/law-updates/1.0.0.html` | `a2ui://ssw-compass/law-updates/*` | 制度変動フィード（令和8年10月手数料改定・物流倉庫/リネンサプライ含む全18分野） |
 
 > Pro tier 3 ツール（`prepare_document_package`, `submit_gyoseishoshi_approval`, `get_package_status` + `ui://compass/package/1.0.0.html`, `ui://compass/approval/1.0.0.html`）は認証済み Pro コンテキストのみ露出し、匿名 `tools/list` には含まれません。デフォルトで `/pro*`, `/billing*`, `/oauth*`, `/.well-known/oauth-*` ルートも無効（`SSW_PRO_ROUTES_ENABLED !== "true"` で 404）。
 

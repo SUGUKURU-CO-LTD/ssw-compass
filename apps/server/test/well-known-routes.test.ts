@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SCREENSHOT_ASSET_NAMES } from "../src/icon-assets.js";
 import { createApp } from "../src/index.js";
 import { buildServerCard } from "../src/server-card.js";
 
@@ -100,15 +101,82 @@ describe("GET /docs (public documentation page)", () => {
     expect(html).toContain('id="sector-filter"');
     expect(html).toContain("/privacy");
     expect(html).toContain("/terms");
+    expect(html).toContain("https://claude.ai/settings/connectors");
+    expect(html).toContain('property="og:image" content="https://mcp.ssw-compass.jp/ogp.png"');
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(html).toContain("鹿児島県霧島市");
+    expect(html).not.toContain("鹿児島県鹿児島市");
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"SoftwareApplication"');
+    expect(html).toContain(
+      'rel="alternate" type="text/markdown" href="https://mcp.ssw-compass.jp/llms.txt"',
+    );
+    expect(html).toContain(
+      'rel="alternate" type="text/markdown" href="https://mcp.ssw-compass.jp/llms-full.txt"',
+    );
+
+    // Every <script ...> and <style> block must have a matching SHA-256 hash in CSP, and zero inline style=/on*= attributes
+    const allScripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
+    expect(allScripts.length).toBeGreaterThanOrEqual(2);
+    for (const match of allScripts) {
+      const digest = createHash("sha256")
+        .update(match[1] ?? "", "utf8")
+        .digest("base64");
+      expect(csp).toContain(`'sha256-${digest}'`);
+    }
+    expect(html).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(html).not.toMatch(/\sstyle\s*=/i);
   });
 
-  it("serves GET /robots.txt allowing /docs and /.well-known/", async () => {
+  it("serves /ogp.png (1200x630 PNG) and all 6 MCP Apps UI screenshots while rejecting unknown filenames", async () => {
+    const ogpRes = await fetch(`${baseUrl}/ogp.png`);
+    expect(ogpRes.status).toBe(200);
+    expect(ogpRes.headers.get("content-type")).toBe("image/png");
+    expect(ogpRes.headers.get("access-control-allow-origin")).toBe("*");
+    const ogpBuf = Buffer.from(await ogpRes.arrayBuffer());
+    expect(ogpBuf.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(ogpBuf.readUInt32BE(16)).toBe(1200);
+    expect(ogpBuf.readUInt32BE(20)).toBe(630);
+
+    for (const shot of SCREENSHOT_ASSET_NAMES) {
+      const shotRes = await fetch(`${baseUrl}/docs/screenshots/${shot}`);
+      expect(shotRes.status, shot).toBe(200);
+      expect(shotRes.headers.get("content-type"), shot).toBe("image/png");
+      const shotBuf = Buffer.from(await shotRes.arrayBuffer());
+      expect(shotBuf.subarray(0, 8).toString("hex"), shot).toBe("89504e470d0a1a0a");
+    }
+
+    const unknownRes = await fetch(`${baseUrl}/docs/screenshots/not-in-allowlist.png`);
+    expect(unknownRes.status).toBe(404);
+  });
+
+  it("serves GET /llms.txt and GET /llms-full.txt as Markdown with public CORS", async () => {
+    for (const path of ["/llms.txt", "/llms-full.txt"]) {
+      const res = await fetch(`${baseUrl}${path}`);
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get("content-type"), path).toContain("text/markdown");
+      expect(res.headers.get("access-control-allow-origin"), path).toBe("*");
+      const md = await res.text();
+      expect(md, path).toContain("https://mcp.ssw-compass.jp/mcp");
+      expect(md, path).toContain("classify_procedure");
+      expect(md, path).toContain("list_visa_documents");
+    }
+    const fullMd = await (await fetch(`${baseUrl}/llms-full.txt`)).text();
+    expect(fullMd).toContain("logistics_warehouse");
+    expect(fullMd).toContain("在留資格「介護」");
+  });
+
+  it("serves GET /robots.txt allowing /docs, /llms.txt, /.well-known/ and AI crawlers", async () => {
     const res = await fetch(`${baseUrl}/robots.txt`);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/plain");
     const body = await res.text();
     expect(body).toContain("Allow: /docs");
+    expect(body).toContain("Allow: /llms.txt");
+    expect(body).toContain("Allow: /llms-full.txt");
     expect(body).toContain("Allow: /.well-known/");
+    expect(body).toContain("User-agent: GPTBot");
+    expect(body).toContain("User-agent: ClaudeBot");
   });
 });
 

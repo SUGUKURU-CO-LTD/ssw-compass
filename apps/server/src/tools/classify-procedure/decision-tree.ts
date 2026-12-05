@@ -1,4 +1,9 @@
-import type { ClassifyProcedureInput, ClassifyProcedureType } from "@ssw/shared-types";
+import {
+  type ClassifyProcedureInput,
+  type ClassifyProcedureType,
+  isSsw2EligibleIndustry,
+  type SswIndustry,
+} from "@ssw/shared-types";
 
 /**
  * Rule-based procedure classifier (Sprint 2 Batch 2).
@@ -122,15 +127,15 @@ export const PROCEDURE_RATIONALE: Record<ClassifyProcedureType, Record<Lang, str
   },
   tokutei_katsudo_bridge: {
     ja:
-      "技能実習2号・3号を良好に修了した方が特定技能1号へ移行する場合、移行手続準備等のため一時的に特定活動 " +
-      "(特定技能1号移行準備・就労可) への在留資格変更を行う運用が認められています。2024年1月9日以降、在留期間は原則「6月」とされ、この期間は特定技能1号の通算在留期間上限（5年）に算入されます。",
+      "技能実習2号・3号を良好に修了した方が特定技能1号へ移行する場合、必要書類や分野別協議会の構成員証明書等が在留期限内に整えば直接『特定技能1号』への在留資格変更許可申請が可能であり、" +
+      "申請準備に時間を要する場合には一時的に特定活動 (特定技能1号移行準備・就労可) への在留資格変更を行う運用が認められています。2024年1月9日以降、在留期間は原則「6月」とされ、この期間は特定技能1号の通算在留期間上限（5年）に算入されます。",
     en:
       "When a person who has successfully completed Technical Intern Training 2 or 3 transitions to Specified Skilled " +
-      "Worker (i), they may temporarily change to Designated Activities (SSW(i) transition preparation, work permitted) while completing " +
+      "Worker (i), they may file directly for a Change of Status to SSW(i) if all required documents and council certificates are ready before expiry, or temporarily change to Designated Activities (SSW(i) transition preparation, work permitted) while completing " +
       "filing preparations. Since January 9, 2024, the granted period is generally 6 months, and counts toward the 5-year cumulative SSW(i) cap.",
     id:
       "Ketika seseorang yang telah menyelesaikan Pemagangan Teknis 2 atau 3 beralih ke Specified Skilled Worker (i), " +
-      "mereka dapat beralih sementara ke Kegiatan Khusus (persiapan transisi SSW(i), diizinkan bekerja) selama menyiapkan dokumen permohonan. " +
+      "mereka dapat langsung mengajukan Perubahan Status ke SSW(i) bila dokumen dan sertifikat dewan sudah siap sebelum masa tinggal habis, atau beralih sementara ke Kegiatan Khusus (persiapan transisi SSW(i), diizinkan bekerja) selama menyiapkan dokumen permohonan. " +
       "Sejak 9 Januari 2024, masa tinggal yang diberikan umumnya 6 bulan dan dihitung dalam batas kumulatif 5 tahun SSW(i).",
   },
   not_applicable: {
@@ -252,3 +257,131 @@ export const PROCEDURE_NEXT_STEPS: Record<
     ],
   },
 };
+
+function normalizeClassifyIndustry(
+  industry: ClassifyProcedureInput["industry"],
+): SswIndustry | undefined {
+  if (industry === undefined || industry === "other") return undefined;
+  if (industry === "manufacturing" || industry === "electronics") {
+    return "industrial_products_manufacturing";
+  }
+  if (industry === "automobile_repair") return "automobile_maintenance";
+  if (industry === "lodging") return "accommodation";
+  return industry;
+}
+
+const SECTOR_GUIDANCE_JA: Readonly<Record<SswIndustry, string>> = {
+  nursing_care:
+    "【介護分野の重要ポイント】①特定技能は1号のみ設定（長期就労は国家資格『介護福祉士』取得により在留資格『介護』へ変更）、②試験ルートは介護技能評価試験＋介護日本語評価試験＋JFT-Basic/JLPT N4以上の3点が必須（介護職種の技能実習2号良好修了・介護福祉士養成施設修了・EPA介護福祉士候補者4年満了は全免除。他分野の技能実習2号修了者はJFT-Basic/N4のみ免除で介護技能・介護日本語は必須）、③初回受入企業も在留諸申請前に厚労省『介護分野における特定技能協議会』への入会・構成員証明書取得が必須、④直接雇用のみ（派遣不可）、⑤2025年4月より初任者研修等修了＋原則実務1年以上＋巡回訪問等実施機関（JICWELS等）の事前適合確認を受けた事業所で訪問系サービスへの従事が可能。",
+  building_cleaning:
+    "【ビルクリーニング分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。受入事業場は建築物衛生法に基づく建築物清掃業／建築物環境衛生総合管理業の登録、または建築物環境衛生管理技術者の選任が必要です。",
+  linen_supply:
+    "【リネンサプライ分野の重要ポイント】2026年6月1日運用開始（特定技能1号のみ・直接雇用のみ）。クリーニング業法届出および所定の衛生基準認定工場等の施設要件・分野参考様式第19-1号の確認が必要です。",
+  industrial_products_manufacturing:
+    "【工業製品製造業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。在留諸申請の前に経済産業省『製造業特定技能外国人材受入協議・連絡会（特定技能外国人受入事業実施法人）』への登録確認が必要です。",
+  construction:
+    "【建設分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。在留諸申請の前に国土交通大臣による『建設特定技能受入計画』のオンライン認定、建設技能人材機構（JAC）等への加入、建設キャリアアップシステム（CCUS）の事業者・技能者登録および月給制等の報酬要件充足が必須です。",
+  shipbuilding:
+    "【造船・舶用工業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ・6業務区分）。造船・舶用工業分野特定技能協議会への加入および分野参考様式第7-1号が必要です。",
+  automobile_maintenance:
+    "【自動車整備分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。地方運輸局長による自動車分解整備事業の認証を受けた事業場での受入れ・自動車整備分野特定技能協議会への加入が必要です。",
+  aviation:
+    "【航空分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ・空港グランドハンドリング／航空機整備）。航空分野特定技能協議会への加入および令和8年7月・10月改定の分野参考様式を確認してください。",
+  accommodation:
+    "【宿泊分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。旅館業法上の旅館・ホテル営業許可施設が対象（風俗営業関連施設は対象外）で、宿泊分野特定技能協議会への加入が必要です。",
+  automobile_transportation:
+    "【自動車運送業分野の重要ポイント】特定技能1号のみ・直接雇用のみ。トラック（第一種運転免許＋N4/JFT-Basic以上）、タクシー・バス（第二種運転免許＋新任運転者研修修了＋原則JLPT N3以上）の要件および働きやすい職場認証等の事業所要件が必要です（外免切替・研修準備には特定活動『特定自動車運送業準備』［トラック6月・バス/タクシー1年］あり）。",
+  railway:
+    "【鉄道分野の重要ポイント】特定技能1号のみ・直接雇用のみ。軌道整備・電気設備整備・車両整備・車両製造・運輸係員の5区分（運輸係員はJLPT N3以上必須）および鉄道分野特定技能協議会加入を確認してください。",
+  logistics_warehouse:
+    "【物流倉庫分野の重要ポイント】2026年10月1日受入開始（特定技能1号のみ・直接雇用のみ）。営業倉庫等における対象業務区分、物流倉庫分野特定技能協議会への加入、第3表の10および分野参考様式第20-1号／第20-2号を確認してください。",
+  agriculture:
+    "【農業分野の重要ポイント】特定技能1号・2号対応（耕種農業・畜産農業）。特定技能で労働者派遣形態が認められる2分野の1つであり、初回受入時も申請前に農林水産省『農業特定技能協議会』への加入・構成員証明書取得が必要です。",
+  fishery:
+    "【漁業分野の重要ポイント】特定技能1号・2号対応（漁業・養殖業）。特定技能で労働者派遣形態が認められる2分野の1つであり、申請前に水産庁『漁業特定技能協議会』への加入・構成員証明書取得が必要です。",
+  food_manufacturing:
+    "【飲食料品製造業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ・酒類製造除く、一部スーパー惣菜製造を含む）。食品産業特定技能協議会への加入および分野参考様式第13-1号を確認してください。",
+  food_service:
+    "【外食業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。外食業1号は受入上限5万人到達見込みに伴い、2026年4月13日以降に受理された在留資格認定証明書交付申請（海外新規）は不交付となる運用制限があります（国内変更・更新とは取扱いが異なるため入管庁一次資料 03_00001.html を必ず確認してください）。",
+  forestry:
+    "【林業分野の重要ポイント】特定技能1号のみ・直接雇用のみ（育林・素材生産等）。林業特定技能協議会への加入および分野参考様式第17-1号を確認してください。",
+  wood_products:
+    "【木材産業分野の重要ポイント】特定技能1号のみ・直接雇用のみ（製材・合板製造等の木材加工）。木材産業特定技能協議会への加入および分野参考様式第18-1号を確認してください。",
+};
+
+export interface SectorClassifyGuidance {
+  rationaleSuffix?: string;
+  extraNextSteps: string[];
+  extraAssumptions: string[];
+}
+
+export function buildSectorClassifyGuidance(
+  args: ClassifyProcedureInput,
+  decision: ClassifyDecision,
+  lang: Lang,
+): SectorClassifyGuidance {
+  const sector = normalizeClassifyIndustry(args.industry);
+  const extraNextSteps: string[] = [];
+  const extraAssumptions: string[] = [];
+  const rationaleNotes: string[] = [];
+
+  if (
+    args.targetStatus === "tokutei_ginou_2" &&
+    sector !== undefined &&
+    !isSsw2EligibleIndustry(sector)
+  ) {
+    if (sector === "nursing_care") {
+      rationaleNotes.push(
+        lang === "ja"
+          ? "【重要注意：介護分野には特定技能2号はありません】介護分野は特定技能2号の対象外であり、国家資格『介護福祉士』を取得して専門的・技術的分野の在留資格『介護』（更新回数制限なし・家族帯同可）へ在留資格変更許可申請を行う制度設計となっています。"
+          : lang === "id"
+            ? "[Penting] Bidang Perawatan Lansia (Kaigo) tidak memiliki SSW (ii); jalur jangka panjangnya adalah memperoleh kualifikasi nasional Kaigo Fukushishi lalu beralih ke status tinggal 'Perawatan Lansia' (介護)."
+            : "[Important] Nursing Care is not covered by Specified Skilled Worker (ii); the official long-term pathway is obtaining the national Certified Care Worker (介護福祉士) qualification and changing to the 'Nursing Care' (介護) status of residence.",
+      );
+      extraAssumptions.push(
+        "Nursing Care (nursing_care) is SSW(i)-only; long-term transition uses the separate 'Nursing Care' (介護) status via Certified Care Worker qualification rather than SSW(ii).",
+      );
+    } else {
+      rationaleNotes.push(
+        lang === "ja"
+          ? `【重要注意：特定技能2号対象外分野】指定された分野（${sector}）は現在『特定技能1号』のみが対象であり、『特定技能2号』の対象11分野には含まれていません。`
+          : lang === "id"
+            ? `[Penting] Sektor '${sector}' saat ini hanya mencakup SSW (i) dan belum termasuk dalam 11 sektor SSW (ii).`
+            : `[Important] The '${sector}' sector currently covers Specified Skilled Worker (i) only and is not among the 11 sectors eligible for SSW (ii).`,
+      );
+      extraAssumptions.push(
+        `Sector '${sector}' is currently eligible for SSW(i) only, not SSW(ii).`,
+      );
+    }
+  }
+
+  if (sector !== undefined && lang === "ja") {
+    rationaleNotes.push(SECTOR_GUIDANCE_JA[sector]);
+  }
+
+  if (decision.type !== "not_applicable") {
+    if (decision.type === "ninte_shoumeisho_koufu") {
+      extraNextSteps.push(
+        lang === "ja"
+          ? "初回受入時は申請前に事業所・住居地の市区町村へ『協力確認書』を提出し、在留資格認定証明書交付申請書（手数料無料）に提出日・提出先を記載する。"
+          : lang === "id"
+            ? "Untuk penerimaan pertama, ajukan 'Surat Konfirmasi Kerja Sama' ke pemerintah daerah sebelum permohonan COE (bebas biaya imigrasi)."
+            : "For first-time acceptance, file the municipal 'Cooperation Confirmation' before the COE application (immigration fee: ¥0) and record the filing date on the form.",
+      );
+    } else {
+      extraNextSteps.push(
+        lang === "ja"
+          ? "2026年10月1日以降の国内変更・更新申請では在留期間別新料金（例：1年許可は窓口33,000円［印紙］／オンライン27,000円＋決済手数料330円［コンビニ・銀行決済］、6月許可は18,000円／15,000円＋330円）を確認する。"
+          : lang === "id"
+            ? "Untuk permohonan perubahan/perpanjangan mulai 1 Oktober 2026, periksa tarif berjenjang baru (mis. izin 1 tahun: ¥33.000 loket / ¥27.000 + ¥330 daring; 6 bulan: ¥18.000 / ¥15.000 + ¥330)."
+            : "For domestic Change/Extension filings on or after October 1, 2026, verify the period-tiered fee schedule (e.g., 1-year grant: ¥33,000 counter / ¥27,000 + ¥330 fee online; 6-month grant: ¥18,000 / ¥15,000 + ¥330).",
+      );
+    }
+  }
+
+  return {
+    ...(rationaleNotes.length > 0 ? { rationaleSuffix: rationaleNotes.join(" ") } : {}),
+    extraNextSteps,
+    extraAssumptions,
+  };
+}

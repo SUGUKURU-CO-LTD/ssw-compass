@@ -136,7 +136,7 @@ Combine SSW Compass with SUGUKURU's companion public MCP servers for end-to-end 
 - **Zero PII Input & Storage**: Inputs containing residence card numbers, passport numbers, My Number, full names, or full dates of birth are blocked before tool execution (`scrubInputForPII` + Cloud DLP + output sanitizer). Only `YYYY-MM` is accepted for dates.
 - **Dual-Protocol Support**: Default `2025-11-25` with backward-compatible `2026-07-28` RC capabilities (`server/discover`, `Mcp-Method`/`Mcp-Name`, Server Card dual `protocolVersions: ["2025-11-25", "2026-07-28"]`).
 - **7-Year WORM Audit Trail**: Pro compliance events are recorded in GCS bucket-locked 7-year WORM storage (`asia-northeast1`, zero cross-border PII transfer).
-- **Discovery Endpoints**: `/.well-known/mcp.json`, `/.well-known/mcp-server-card.json`, `/.well-known/ai-catalog.json`, `/.well-known/ai-plugin.json`, `/.well-known/openapi.json`, `/.well-known/openai-apps-challenge`, `/docs`, `/privacy`, `/terms`, `/health`.
+- **Discovery Endpoints**: `/.well-known/mcp.json`, `/.well-known/mcp-server-card.json`, `/.well-known/ai-catalog.json`, `/.well-known/ai-plugin.json`, `/.well-known/openapi.json`, `/.well-known/openai-apps-challenge`, `/llms.txt`, `/llms-full.txt`, `/ogp.png`, `/docs`, `/privacy`, `/terms`, `/health`.
 
 ---
 

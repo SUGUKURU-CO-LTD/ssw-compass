@@ -17,10 +17,16 @@ import { resolveAuth } from "./auth/resolve-auth.js";
 import { buildWwwAuthenticate, hasScope, requiredScopeForTool } from "./auth/scopes.js";
 import { buildScopeDenialBody } from "./auth/upgrade-notice.js";
 import { CACHE_TIERS, type CacheMetadata, lawUpdatesCacheGeneration } from "./cache.js";
-import { loadIconAsset } from "./icon-assets.js";
+import {
+  type IconAssetName,
+  isScreenshotAssetName,
+  loadIconAsset,
+  loadScreenshotAsset,
+} from "./icon-assets.js";
 import { isLawUpdatesDatasetStale, lawUpdatesDatasetAgeDays } from "./law-updates/active-filter.js";
 import { logger } from "./logger.js";
 import { renderDocsPageWithCsp, renderPolicyPageWithCsp } from "./marketing/docs-page.js";
+import { renderLlmsFullTxt, renderLlmsTxt } from "./marketing/llms-docs.js";
 import { installProRoutes } from "./marketing/pro-routes.js";
 import { getRegisteredSdkShutdown, initOtelSdk } from "./otel-sdk.js";
 import { PRIVACY_POLICY_TEXT } from "./privacy/policy.js";
@@ -382,22 +388,57 @@ export function createApp(): Express {
 
   app.options("/robots.txt", publicDiscoveryCors);
   app.get("/robots.txt", publicDiscoveryCors, (_req: Request, res: Response) => {
+    const commonRules = [
+      "Allow: /docs",
+      "Allow: /docs/screenshots/",
+      "Allow: /llms.txt",
+      "Allow: /llms-full.txt",
+      "Allow: /ogp.png",
+      "Allow: /privacy",
+      "Allow: /terms",
+      "Allow: /.well-known/",
+      "Disallow: /mcp",
+      "Disallow: /v1/mcp",
+    ];
+    const aiAgents = [
+      "GPTBot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "ClaudeBot",
+      "Claude-User",
+      "PerplexityBot",
+      "Google-Extended",
+      "Applebot-Extended",
+    ];
+    const lines = [
+      "User-agent: *",
+      ...commonRules,
+      "",
+      ...aiAgents.flatMap((agent) => [`User-agent: ${agent}`, ...commonRules, ""]),
+    ];
     res
       .status(200)
       .set("Cache-Control", "public, max-age=86400")
       .type("text/plain; charset=utf-8")
-      .send(
-        [
-          "User-agent: *",
-          "Allow: /docs",
-          "Allow: /privacy",
-          "Allow: /terms",
-          "Allow: /.well-known/",
-          "Disallow: /mcp",
-          "Disallow: /v1/mcp",
-          "",
-        ].join("\n"),
-      );
+      .send(lines.join("\n"));
+  });
+
+  app.options("/llms.txt", publicDiscoveryCors);
+  app.get("/llms.txt", publicDiscoveryCors, (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=3600")
+      .type("text/markdown; charset=utf-8")
+      .send(renderLlmsTxt());
+  });
+
+  app.options("/llms-full.txt", publicDiscoveryCors);
+  app.get("/llms-full.txt", publicDiscoveryCors, (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .set("Cache-Control", "public, max-age=3600")
+      .type("text/markdown; charset=utf-8")
+      .send(renderLlmsFullTxt());
   });
 
   app.use("/.well-known", publicDiscoveryCors);
@@ -432,7 +473,7 @@ export function createApp(): Express {
   // per Anthropic Software Directory Policy F: developers must own/control
   // any endpoint their Software connects to or renders).
   const serveIcon =
-    (name: "icon-192.png" | "icon-512.png") =>
+    (name: IconAssetName) =>
     async (_req: Request, res: Response): Promise<void> => {
       try {
         const buffer = await loadIconAsset(name);
@@ -449,6 +490,33 @@ export function createApp(): Express {
     };
   app.get("/.well-known/icon-192.png", serveIcon("icon-192.png"));
   app.get("/.well-known/icon-512.png", serveIcon("icon-512.png"));
+  app.options("/ogp.png", publicDiscoveryCors);
+  app.get("/ogp.png", publicDiscoveryCors, serveIcon("ogp.png"));
+
+  app.options("/docs/screenshots/:name", publicDiscoveryCors);
+  app.get(
+    "/docs/screenshots/:name",
+    publicDiscoveryCors,
+    async (req: Request, res: Response): Promise<void> => {
+      const rawName = req.params["name"] ?? "";
+      if (!isScreenshotAssetName(rawName)) {
+        res.status(404).json({ error: "Screenshot not found" });
+        return;
+      }
+      try {
+        const buffer = await loadScreenshotAsset(rawName);
+        res
+          .status(200)
+          .set("Cache-Control", "public, max-age=86400")
+          .type("image/png")
+          .send(buffer);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "unknown";
+        logger.error({ err: message, screenshot: rawName }, "screenshot_asset_load_failed");
+        res.status(404).json({ error: "Screenshot asset not found" });
+      }
+    },
+  );
 
   if (process.env["SSW_PRO_ROUTES_ENABLED"] === "true") {
     installProRoutes(app);
@@ -569,6 +637,29 @@ export function createApp(): Express {
               operationId: "documentation",
               summary: "Connector setup and examples",
               responses: { "200": { description: "Public documentation page" } },
+            },
+          },
+          "/llms.txt": {
+            get: {
+              operationId: "llmsSummary",
+              summary: "LLM-friendly Markdown overview",
+              responses: { "200": { description: "Markdown summary for AI crawlers and agents" } },
+            },
+          },
+          "/llms-full.txt": {
+            get: {
+              operationId: "llmsFullSpec",
+              summary: "LLM-friendly complete Markdown specification",
+              responses: {
+                "200": { description: "Complete Markdown specification of tools and 18 sectors" },
+              },
+            },
+          },
+          "/ogp.png": {
+            get: {
+              operationId: "openGraphImage",
+              summary: "1200x630 Open Graph preview image",
+              responses: { "200": { description: "PNG Open Graph card" } },
             },
           },
         },

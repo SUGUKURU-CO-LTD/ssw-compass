@@ -36,6 +36,7 @@ const INDUSTRY_SUGGESTIONS = [
   "宿泊",
   "自動車運送業",
   "鉄道",
+  "物流倉庫",
   "林業",
   "木材産業",
 ] as const;

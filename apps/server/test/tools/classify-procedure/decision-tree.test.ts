@@ -1,6 +1,9 @@
 import type { ClassifyProcedureInput } from "@ssw/shared-types";
 import { describe, expect, it } from "vitest";
-import { classifyProcedure } from "../../../src/tools/classify-procedure/decision-tree.js";
+import {
+  buildSectorClassifyGuidance,
+  classifyProcedure,
+} from "../../../src/tools/classify-procedure/decision-tree.js";
 
 type Lang = ClassifyProcedureInput["language"];
 
@@ -104,5 +107,20 @@ describe("classifyProcedure — decision tree", () => {
     );
     expect(withIndustry.type).toBe(withoutIndustry.type);
     expect(withIndustry.ruleId).toBe(withoutIndustry.ruleId);
+  });
+
+  it("enriches sector-specific guidance and SSW-2 eligibility warnings without altering decision type", () => {
+    const nursingSsw2Args = mkArgs({
+      currentStatus: "tokutei_ginou_1",
+      targetStatus: "tokutei_ginou_2",
+      location: "japan",
+      industry: "nursing_care",
+    });
+    const decision = classifyProcedure(nursingSsw2Args);
+    const guidance = buildSectorClassifyGuidance(nursingSsw2Args, decision, "ja");
+    expect(guidance.rationaleSuffix).toContain("介護福祉士");
+    expect(guidance.rationaleSuffix).toContain("介護日本語評価試験");
+    expect(guidance.extraAssumptions[0]).toContain("SSW(i)-only");
+    expect(guidance.extraNextSteps.join(" ")).toContain("33,000円");
   });
 });

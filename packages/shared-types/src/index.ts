@@ -119,10 +119,15 @@ export {
   type DesignatedSswIndustry,
   DISPATCH_ALLOWED_INDUSTRIES,
   type DispatchAllowedIndustry,
+  isSsw2EligibleIndustry,
   type PendingSswIndustry,
   SSW_INDUSTRIES_ACTIVE,
   SSW_INDUSTRIES_DESIGNATED,
   SSW_INDUSTRIES_PENDING_ACTIVATION,
+  SSW1_ONLY_INDUSTRIES,
+  SSW2_ELIGIBLE_INDUSTRIES,
+  type Ssw1OnlyIndustry,
+  type Ssw2EligibleIndustry,
   type SswIndustry,
 } from "./ssw-industries.js";
 export type { GetDeadlineTimelineInputV4 as GetDeadlineTimelineInputV4Type } from "./tools/get-deadline-timeline-v4.js";

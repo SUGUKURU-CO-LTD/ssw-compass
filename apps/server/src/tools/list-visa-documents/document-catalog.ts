@@ -1,12 +1,13 @@
-import type {
-  ApplicantProfileType,
-  DocumentEntry,
-  FormProcedureType,
-  FormSectionType,
-  FormsCatalogEntryType,
-  ListVisaDocumentsInput,
-  ReceivingOrganizationProfileType,
-  SupportedLanguage,
+import {
+  type ApplicantProfileType,
+  type DocumentEntry,
+  type FormProcedureType,
+  type FormSectionType,
+  type FormsCatalogEntryType,
+  isSsw2EligibleIndustry,
+  type ListVisaDocumentsInput,
+  type ReceivingOrganizationProfileType,
+  type SupportedLanguage,
 } from "@ssw/shared-types";
 import { loadFormsCatalog } from "../../forms-catalog.js";
 
@@ -264,7 +265,7 @@ const DOC_NURSING_CARE_JP_TEST: DocumentEntry = {
     "Salinan sertifikat lulus Ujian Evaluasi Bahasa Jepang Perawatan Lansia (wajib selain JFT-Basic/JLPT N4)",
   ),
   description:
-    "【申請人側】介護分野の特定技能1号（試験ルート）では、介護技能評価試験およびJFT-Basic／JLPT N4以上に加えて『介護日本語評価試験』の合格証明書写しが必須です（介護職種の技能実習2号良好修了者・介護福祉士養成施設卒業者・EPA介護福祉士候補者4年満了者は免除）。",
+    "【申請人側】介護分野の特定技能1号（試験ルート）では、介護技能評価試験およびJFT-Basic／JLPT N4以上に加えて『介護日本語評価試験』の合格証明書写しが必須です（介護職種の技能実習2号良好修了者・介護福祉士養成施設修了者・EPA介護福祉士候補者4年満了者［直近の国家試験で合格基準点5割以上等の要件充足］は全試験免除。なお農業・製造等の他分野の技能実習2号良好修了者はJFT-Basic／JLPT N4のみ免除となり、介護技能評価試験と介護日本語評価試験の2つは免除されず受験必須です）。",
   category: "conditional",
   status: "applicant_specific",
   group: "table3",
@@ -288,6 +289,108 @@ const DOC_NURSING_CARE_COUNCIL_CERT: DocumentEntry = {
   ministry: "厚生労働省・出入国在留管理庁",
   trustLevel: "primary_source",
   sourceUrl: "https://www.moj.go.jp/isa/content/001446507.xlsx",
+};
+
+const DOC_NURSING_CARE_HOME_VISIT: DocumentEntry = {
+  id: "nursing_care_home_visit_verification",
+  label: label(
+    "訪問系サービス従事に関する適合確認書等の写し（2025年4月施行・訪問介護等に従事させる事業所のみ必須）",
+    "Home-visit care compliance verification certificate (effective Apr 2025 — required ONLY when assigning home-visit care)",
+    "Salinan surat konfirmasi kepatuhan layanan kunjungan rumah (berlaku Apr 2025 — wajib HANYA bila ditugaskan pada kunjungan rumah)",
+  ),
+  description:
+    "【受入企業側＋申請人要件（訪問系サービス従事時のみ・施設系のみは不要）】2025年4月施行。訪問介護等の訪問系サービスに従事させる場合、外国人本人の介護職員初任者研修課程等の修了および原則介護事業所での実務経験1年以上に加え、受入事業所が5つの遵守事項（研修・同行OJT・キャリアアップ計画・ハラスメント対策・ICT等環境整備）を満たすことについて巡回訪問等実施機関（国際厚生事業団 JICWELS等）の事前審査を受け、『適合確認書』の交付を受けていることが必要です。",
+  category: "conditional",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "厚生労働省",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.mhlw.go.jp/stf/newpage_000117702.html",
+};
+
+const DOC_CONSTRUCTION_MLIT_PLAN: DocumentEntry = {
+  id: "construction_mlit_acceptance_plan_cert",
+  label: label(
+    "建設特定技能受入計画の認定証の写し（国土交通大臣事前認定・JAC加入・CCUS登録必須）",
+    "Copy of MLIT Construction SSW Acceptance Plan certification (prior MLIT approval, JAC membership & CCUS registration required)",
+    "Salinan sertifikat Rencana Penerimaan SSW Konstruksi MLIT (wajib persetujuan awal MLIT, keanggotaan JAC & registrasi CCUS)",
+  ),
+  description:
+    "【受入企業側（在留諸申請前の事前認定必須）】建設分野では、出入国在留管理庁への申請前に国土交通省オンライン申請システムで『建設特定技能受入計画』の認定を受ける必要があります。建設技能人材機構（JAC）または正会員団体への加入、建設キャリアアップシステム（CCUS）への事業者・技能者登録、および月給制による安定的な報酬要件の充足が必須です。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "国土交通省・出入国在留管理庁",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.moj.go.jp/isa/content/001471187.xlsx",
+};
+
+const DOC_MANUFACTURING_COUNCIL_CERT: DocumentEntry = {
+  id: "industrial_manufacturing_council_registration",
+  label: label(
+    "製造業特定技能外国人材受入協議・連絡会（特定技能外国人受入事業実施法人）の登録確認書類",
+    "METI Manufacturing SSW Council / Implementing Body registration confirmation",
+    "Bukti registrasi Dewan / Badan Pelaksana Penerimaan SSW Manufaktur METI",
+  ),
+  description:
+    "【受入企業側】工業製品製造業分野（旧素形材・産業機械・電気電子情報関連の3分野統合）では、在留諸申請に当たり経済産業省『特定技能外国人受入事業実施法人（製造業特定技能外国人材受入協議・連絡会）』への加入・登録手続きと分野参考様式第3-1号・第3-3号・第3-4号の確認が必要です。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "経済産業省・出入国在留管理庁",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.meti.go.jp/policy/mono_info_service/gaikokujinzai/index.html",
+};
+
+const DOC_AUTO_TRANSPORT_LICENSE: DocumentEntry = {
+  id: "automobile_transport_license_and_training",
+  label: label(
+    "日本の自動車運転免許証の写し・新任運転者研修修了証等（バス・タクシーは第二種免許＋原則JLPT N3以上必須）",
+    "Copy of Japanese driver's license & newly appointed driver training certificate (Class 2 license + JLPT N3+ required for bus/taxi)",
+    "Salinan SIM Jepang & sertifikat pelatihan pengemudi baru (SIM Kelas 2 + JLPT N3+ wajib untuk bus/taksi)",
+  ),
+  description:
+    "【申請人側＋受入企業側】自動車運送業分野では、トラック区分は日本の第一種運転免許＋JFT-Basic又はJLPT N4以上、タクシー・バス区分は日本の第二種運転免許＋新任運転者研修修了＋原則JLPT N3以上が必須です（外免切替や新任運転者研修を日本国内で行うための在留資格『特定活動（特定自動車運送業準備）』［トラック6月・バス/タクシー1年］からの切替ルートあり）。受入企業には運転者職場環境良好度認証（働きやすい職場認証制度）等の要件があります。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "国土交通省・出入国在留管理庁",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.moj.go.jp/isa/content/001472534.pdf",
+};
+
+const DOC_FOOD_SERVICE_COE_CAP_WARNING: DocumentEntry = {
+  id: "food_service_coe_quota_restriction_notice",
+  label: label(
+    "【重要運用制限】外食業分野（特定技能1号）の認定証明書交付申請の受入上限到達に伴う不交付措置の確認",
+    "[Critical Notice] Food Service SSW(i) COE suspension due to 50,000-worker sector cap (effective Apr 13, 2026)",
+    "[Penting] Pembatasan penolakan COE SSW(i) sektor Layanan Makanan karena batas kuota 50.000 pekerja (mulai 13 Apr 2026)",
+  ),
+  description:
+    "【申請前の最重要確認】外食業分野の特定技能1号は受入上限（5万人）への到達が見込まれるため、2026年4月13日以降に受理された在留資格認定証明書交付申請（海外からの新規呼寄せ）は不交付とされています。国内在留者からの変更許可申請・期間更新許可申請とは取扱いが異なるため、必ず出入国在留管理庁公式案内（03_00001.html）で最新措置を確認してください。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "出入国在留管理庁・農林水産省",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/ssw/03_00001.html",
+};
+
+const DOC_DISPATCH_PROHIBITED_WARNING: DocumentEntry = {
+  id: "dispatch_prohibited_sector_notice",
+  label: label(
+    "【重要注意：派遣不可分野】当該分野は直接雇用（direct）のみ認められており労働者派遣（dispatch）での受入れは不可",
+    "[Critical Warning] Staff dispatch is prohibited in this sector — direct employment (direct) is mandatory",
+    "[Peringatan Penting] Penyaluran tenaga kerja (dispatch) dilarang di sektor ini — wajib hubungan kerja langsung (direct)",
+  ),
+  description:
+    "【法令遵守注意】特定技能制度において労働者派遣形態が認められるのは『農業（agriculture）』と『漁業（fishery）』の2分野のみです。介護・建設・工業製品製造業・外食業・飲食料品製造業・物流倉庫等の他分野では受入企業による直接雇用（direct）が必須であり、労働者派遣は不法就労助長リスクとなります。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "出入国在留管理庁",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
 };
 
 const DOC_MAFF_AGRI_PLAN: DocumentEntry = {
@@ -409,14 +512,30 @@ const DOC_LISTED_COMPANY_PROOF: DocumentEntry = {
   sourceUrl: "https://www.moj.go.jp/isa/content/001446501.xlsx",
 };
 
+function normalizeDocumentsIndustry(
+  industry: DocumentLookupInput["industry"],
+): DocumentLookupInput["industry"] {
+  if (industry === "manufacturing" || industry === "electronics") {
+    return "industrial_products_manufacturing";
+  }
+  if (industry === "automobile_repair") return "automobile_maintenance";
+  if (industry === "lodging") return "accommodation";
+  return industry;
+}
+
 function buildSsw1Baseline(
   industry: DocumentLookupInput["industry"],
   procedure: Exclude<FormProcedureType, "all"> | undefined,
+  employmentArrangement?: "direct" | "dispatch",
 ): DocumentEntry[] {
   const nursingTable3Url =
     procedure === "change"
       ? "https://www.moj.go.jp/isa/content/001446581.xlsx"
       : "https://www.moj.go.jp/isa/content/001446507.xlsx";
+  const constructionTable3Url =
+    procedure === "change"
+      ? "https://www.moj.go.jp/isa/content/001471203.xlsx"
+      : "https://www.moj.go.jp/isa/content/001471187.xlsx";
   const docs: DocumentEntry[] = [
     DOC_EMPLOYMENT_CONTRACT,
     buildApplicationFormDoc(procedure),
@@ -425,14 +544,36 @@ function buildSsw1Baseline(
     DOC_SKILL_TEST,
     DOC_JLPT_CERT,
   ];
+  if (
+    employmentArrangement === "dispatch" &&
+    industry !== undefined &&
+    industry !== "other" &&
+    industry !== "agriculture" &&
+    industry !== "fishery"
+  ) {
+    docs.push(DOC_DISPATCH_PROHIBITED_WARNING);
+  }
   if (industry === "nursing_care") {
     docs.push(
       { ...DOC_NURSING_CARE_JP_TEST, sourceUrl: nursingTable3Url },
       { ...DOC_NURSING_CARE_COUNCIL_CERT, sourceUrl: nursingTable3Url },
+      DOC_NURSING_CARE_HOME_VISIT,
     );
   }
   if (industry === "agriculture") {
     docs.push(DOC_MAFF_AGRI_PLAN);
+  }
+  if (industry === "construction") {
+    docs.push({ ...DOC_CONSTRUCTION_MLIT_PLAN, sourceUrl: constructionTable3Url });
+  }
+  if (industry === "industrial_products_manufacturing") {
+    docs.push(DOC_MANUFACTURING_COUNCIL_CERT);
+  }
+  if (industry === "automobile_transportation") {
+    docs.push(DOC_AUTO_TRANSPORT_LICENSE);
+  }
+  if (industry === "food_service" && procedure === "coe") {
+    docs.push(DOC_FOOD_SERVICE_COE_CAP_WARNING);
   }
   if (procedure === "coe") {
     docs.push(DOC_COE_RETURN_ENVELOPE, DOC_MOC_BILATERAL);
@@ -908,13 +1049,55 @@ function applyMultilingualBaselineUrls(
   });
 }
 
+function buildSsw2NonEligibleNotice(
+  industry: Exclude<DocumentLookupInput["industry"], undefined | "other">,
+): DocumentEntry {
+  if (industry === "nursing_care") {
+    return {
+      id: "ssw2_not_available_nursing_care_transition_notice",
+      label: label(
+        "【重要注意】介護分野には『特定技能2号』はありません — 国家資格『介護福祉士』取得による在留資格『介護』への変更が必要です",
+        "[Important] Nursing Care has NO SSW (ii) — long-term stay uses the 'Nursing Care' (介護) status via Certified Care Worker qualification",
+        "[Penting] Bidang Perawatan Lansia TIDAK memiliki SSW (ii) — jalur jangka panjang adalah status 'Perawatan Lansia' (介護) melalui sertifikasi Kaigo Fukushishi",
+      ),
+      description:
+        "介護分野は特定技能2号（11分野）の対象外です。介護分野で5年を超えて長期就労・家族帯同を行う場合は、国家資格『介護福祉士』に合格・登録の上、専門的・技術的分野の在留資格『介護』（更新回数制限なし）への在留資格変更許可申請を行います（下掲の特定技能2号共通書類は介護分野には適用されません）。",
+      category: "required",
+      status: "sector_specific",
+      group: "table3",
+      ministry: "出入国在留管理庁・厚生労働省",
+      trustLevel: "primary_source",
+      sourceUrl: "https://www.moj.go.jp/isa/applications/status/nursingcare.html",
+    };
+  }
+  return {
+    id: `ssw2_not_available_${industry}_notice`,
+    label: label(
+      `【重要注意】分野「${industry}」は現在『特定技能1号』のみが対象であり、『特定技能2号』の対象11分野には含まれていません`,
+      `[Important] Sector '${industry}' covers Specified Skilled Worker (i) only and is not among the 11 SSW (ii) sectors`,
+      `[Penting] Sektor '${industry}' saat ini hanya mencakup SSW (i) dan tidak termasuk dalam 11 sektor SSW (ii)`,
+    ),
+    description:
+      "特定技能2号の対象分野はビルクリーニング・工業製品製造業・建設・造船舶用工業・自動車整備・航空・宿泊・農業・漁業・飲食料品製造業・外食業の11分野です。リネンサプライ・自動車運送業・鉄道・物流倉庫・林業・木材産業は特定技能1号のみ対象です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
+  };
+}
+
 export async function lookupDocuments(
-  args: DocumentLookupInput,
+  rawArgs: DocumentLookupInput,
 ): Promise<readonly DocumentEntry[]> {
+  const normalizedIndustry = normalizeDocumentsIndustry(rawArgs.industry);
+  const args: DocumentLookupInput =
+    normalizedIndustry === undefined ? rawArgs : { ...rawArgs, industry: normalizedIndustry };
   const { visaCategory, industry } = args;
   if (visaCategory === "tokutei_ginou_1") {
     const entries = await loadFormsCatalog();
-    const baseline = buildSsw1Baseline(industry, args.procedure);
+    const baseline = buildSsw1Baseline(industry, args.procedure, args.employment_arrangement);
     const applicantProfile = entries.find(
       (entry): entry is Extract<FormsCatalogEntryType, { kind: "applicant_profile" }> =>
         entry.kind === "applicant_profile" && entry.profile === args.applicant_profile,
@@ -930,7 +1113,21 @@ export async function lookupDocuments(
   }
   if (visaCategory === "tokutei_ginou_2") {
     const entries = await loadFormsCatalog();
+    const nonEligibleNotice =
+      industry !== undefined && industry !== "other" && !isSsw2EligibleIndustry(industry)
+        ? [buildSsw2NonEligibleNotice(industry)]
+        : [];
+    const dispatchNotice =
+      args.employment_arrangement === "dispatch" &&
+      industry !== undefined &&
+      industry !== "other" &&
+      industry !== "agriculture" &&
+      industry !== "fishery"
+        ? [DOC_DISPATCH_PROHIBITED_WARNING]
+        : [];
     const ssw2Baseline: readonly DocumentEntry[] = [
+      ...nonEligibleNotice,
+      ...dispatchNotice,
       DOC_EMPLOYMENT_CONTRACT,
       buildApplicationFormDoc(args.procedure),
       DOC_RESUME_REQUIRED,

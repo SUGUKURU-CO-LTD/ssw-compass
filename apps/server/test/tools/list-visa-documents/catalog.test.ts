@@ -270,6 +270,96 @@ describe("lookupDocuments — catalog", () => {
     expect(ids).toContain("catalog:ref-sector-logistics_warehouse-20-1-docx");
   });
 
+  it("handles nursing_care home-visit verification, different-field intern exam rules, SSW-2 non-availability, dispatch prohibition, and sector-specific rules", async () => {
+    // 1. Different-field Technical Intern 2 -> Nursing Care: JFT-Basic/N4 exempt, but Nursing Care Skills & Nursing Care Japanese tests STILL required
+    const diffFieldNursing = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      procedure: "change",
+      applicant_profile: "technical_intern_2_different_field",
+      language: "ja",
+    });
+    expect(diffFieldNursing.find((d) => d.id === "japanese_test_certificate")?.status).toBe(
+      "omitted_due_to_category",
+    );
+    expect(diffFieldNursing.find((d) => d.id === "skill_test_certificate")?.status).toBe(
+      "applicant_specific",
+    );
+    expect(
+      diffFieldNursing.find((d) => d.id === "nursing_care_japanese_test_certificate")?.status,
+    ).toBe("applicant_specific");
+    expect(diffFieldNursing.map((d) => d.id)).toContain("nursing_care_home_visit_verification");
+
+    // 2. SSW-2 requested for nursing_care -> explicit notice pointing to Nursing Care (介護) status via Certified Care Worker
+    const ssw2Nursing = await lookupDocuments({
+      visaCategory: "tokutei_ginou_2",
+      industry: "nursing_care",
+      language: "ja",
+    });
+    const ssw2NursingNotice = ssw2Nursing.find(
+      (d) => d.id === "ssw2_not_available_nursing_care_transition_notice",
+    );
+    expect(ssw2NursingNotice).toBeDefined();
+    expect(ssw2NursingNotice?.sourceUrl).toBe(
+      "https://www.moj.go.jp/isa/applications/status/nursingcare.html",
+    );
+
+    // 3. SSW-2 requested for SSW-1-only sector (logistics_warehouse) -> explicit non-eligible notice
+    const ssw2Warehouse = await lookupDocuments({
+      visaCategory: "tokutei_ginou_2",
+      industry: "logistics_warehouse",
+      language: "ja",
+    });
+    expect(ssw2Warehouse.map((d) => d.id)).toContain(
+      "ssw2_not_available_logistics_warehouse_notice",
+    );
+
+    // 4. Dispatch arrangement in non-dispatch sector -> explicit dispatch prohibited warning
+    const badDispatchDocs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "nursing_care",
+      employment_arrangement: "dispatch",
+      language: "ja",
+    });
+    expect(badDispatchDocs.map((d) => d.id)).toContain("dispatch_prohibited_sector_notice");
+
+    // 5. Food Service COE 50k cap warning, Construction MLIT plan, Auto Transport license, legacy manufacturing alias
+    const foodCoe = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "food_service",
+      procedure: "coe",
+      language: "ja",
+    });
+    expect(foodCoe.map((d) => d.id)).toContain("food_service_coe_quota_restriction_notice");
+
+    const constructionChange = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "construction",
+      procedure: "change",
+      language: "ja",
+    });
+    expect(constructionChange.map((d) => d.id)).toContain("construction_mlit_acceptance_plan_cert");
+
+    const autoTransport = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "automobile_transportation",
+      procedure: "coe",
+      language: "ja",
+    });
+    expect(autoTransport.map((d) => d.id)).toContain("automobile_transport_license_and_training");
+
+    const legacyMfg = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "manufacturing",
+      procedure: "coe",
+      language: "ja",
+    });
+    expect(legacyMfg.map((d) => d.id)).toContain(
+      "catalog:ssw1-industrial_products_manufacturing-table3",
+    );
+    expect(legacyMfg.map((d) => d.id)).toContain("industrial_manufacturing_council_registration");
+  });
+
   it("returns structured tool error with disclaimer when catalog file is missing", async () => {
     const prevOverride = process.env["SSW_FORMS_CATALOG_PATH"];
     try {

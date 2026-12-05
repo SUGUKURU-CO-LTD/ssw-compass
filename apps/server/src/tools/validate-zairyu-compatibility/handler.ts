@@ -17,6 +17,7 @@ import {
   assertDispatchAllowed,
   DISCLAIMER_BY_LANG,
   DispatchNotAllowedError,
+  isSsw2EligibleIndustry,
   type SswIndustry,
   type SupportedLanguage,
   ValidateZairyuCompatibilityInput,
@@ -36,9 +37,9 @@ const WORK_INELIGIBLE_STATUSES = new Set([
 ]);
 
 const INDUSTRY_MATCH_KEYWORDS: Record<SswIndustry, readonly string[]> = {
-  nursing_care: ["nursing care", "nursing", "care", "介護"],
-  building_cleaning: ["building cleaning", "ビルクリーニング"],
-  linen_supply: ["linen supply", "linen", "リネンサプライ"],
+  nursing_care: ["nursing care", "nursing", "care", "介護", "訪問介護", "施設介護"],
+  building_cleaning: ["building cleaning", "ビルクリーニング", "清掃", "建築物清掃"],
+  linen_supply: ["linen supply", "linen", "リネンサプライ", "リネン", "繊維製品"],
   industrial_products_manufacturing: [
     "industrial products manufacturing",
     "manufacturing",
@@ -47,15 +48,25 @@ const INDUSTRY_MATCH_KEYWORDS: Record<SswIndustry, readonly string[]> = {
     "産業機械",
     "電気電子",
   ],
-  construction: ["construction", "建設"],
-  shipbuilding: ["shipbuilding", "造船", "舶用工業"],
-  automobile_maintenance: ["automobile maintenance", "automobile repair", "自動車整備"],
-  aviation: ["aviation", "航空"],
-  accommodation: ["accommodation", "lodging", "宿泊"],
+  construction: ["construction", "建設", "土木", "建築", "ライフライン"],
+  shipbuilding: [
+    "shipbuilding",
+    "造船",
+    "舶用工業",
+    "溶接",
+    "塗装",
+    "鉄工",
+    "機械加工",
+    "電気機器組立て",
+    "仕上げ",
+  ],
+  automobile_maintenance: ["automobile maintenance", "automobile repair", "自動車整備", "分解整備"],
+  aviation: ["aviation", "航空", "グランドハンドリング", "航空機整備"],
+  accommodation: ["accommodation", "lodging", "宿泊", "ホテル", "旅館", "フロント", "接客"],
   agriculture: ["agriculture", "農業", "耕種", "畜産"],
   fishery: ["fishery", "fishing", "漁業", "養殖"],
-  food_manufacturing: ["food manufacturing", "飲食料品製造業", "食品製造"],
-  food_service: ["food service", "restaurant", "外食業", "外食"],
+  food_manufacturing: ["food manufacturing", "飲食料品製造業", "食品製造", "惣菜"],
+  food_service: ["food service", "restaurant", "外食業", "外食", "飲食"],
   automobile_transportation: [
     "automobile transportation",
     "transportation",
@@ -64,10 +75,17 @@ const INDUSTRY_MATCH_KEYWORDS: Record<SswIndustry, readonly string[]> = {
     "バス",
     "タクシー",
   ],
-  railway: ["railway", "鉄道"],
-  logistics_warehouse: ["logistics warehouse", "logistics", "warehouse", "物流倉庫", "倉庫"],
-  forestry: ["forestry", "林業"],
-  wood_products: ["wood products", "木材産業", "木材"],
+  railway: ["railway", "鉄道", "軌道", "車両", "電気設備", "運輸係員"],
+  logistics_warehouse: [
+    "logistics warehouse",
+    "logistics",
+    "warehouse",
+    "物流倉庫",
+    "倉庫",
+    "構内物流",
+  ],
+  forestry: ["forestry", "林業", "育林", "素材生産"],
+  wood_products: ["wood products", "木材産業", "木材", "製材", "合板"],
 };
 
 function subcategoryMatchesIndustry(subcategory: string, industry: SswIndustry): boolean {
@@ -166,17 +184,56 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
       }
     }
 
-    // 4. 特定技能と想定業務の整合
+    // 4. 特定技能2号の対象分野（11分野）整合及び特定技能・他資格と想定業務の整合
+    if (args.zairyu_status === "tokutei_ginou_2") {
+      if (!isSsw2EligibleIndustry(args.intended_industry)) {
+        if (compatibility === "OK") compatibility = "WARNING";
+        legalBasis.push("入管法別表第1の2（特定技能2号対象11分野）", "入管法 §19-1");
+        if (args.intended_industry === "nursing_care") {
+          issues.push(
+            "介護分野には『特定技能2号』は設けられていません（介護福祉士国家資格の取得により専門的・技術的分野の在留資格『介護』へ変更する制度設計です）。他分野の特定技能2号のまま介護業務に従事することは資格外活動となるおそれがあります。",
+          );
+        } else {
+          issues.push(
+            `想定業務分野「${args.intended_industry}」は現在『特定技能1号』のみが対象であり、『特定技能2号』の対象分野（11分野）には含まれていません。指定書に記載された特定産業分野・業務区分を必ず確認してください。`,
+          );
+        }
+      }
+    }
+
     if (args.zairyu_status === "tokutei_ginou_1" || args.zairyu_status === "tokutei_ginou_2") {
       if (args.zairyu_status_subcategory !== undefined) {
         if (!subcategoryMatchesIndustry(args.zairyu_status_subcategory, args.intended_industry)) {
           if (compatibility === "OK") compatibility = "WARNING";
+          legalBasis.push("入管法 §19-1（指定書記載の活動範囲）");
           issues.push(
             `在留資格のサブカテゴリ「${args.zairyu_status_subcategory}」と` +
-              `想定業務分野「${args.intended_industry}」に不一致の可能性があります。行政書士に確認してください。`,
+              `想定業務分野「${args.intended_industry}」に不一致の可能性があります。パスポートに貼付された指定書の特定産業分野・業務区分を行政書士に確認してください。`,
           );
         }
       }
+      if (
+        args.intended_industry === "nursing_care" &&
+        /訪問|ホームヘルプ|home[- ]?visit/i.test(args.intended_task)
+      ) {
+        if (compatibility === "OK") compatibility = "WARNING";
+        legalBasis.push("介護分野運用要領（2025年4月訪問系サービス従事要件）");
+        issues.push(
+          "介護分野の特定技能外国人を訪問介護等の訪問系サービスに従事させる場合、介護職員初任者研修等の修了・原則介護事業所での実務経験1年以上に加え、巡回訪問等実施機関（国際厚生事業団 JICWELS等）から事前に『適合確認書』の交付を受けていることが必須です。",
+        );
+      }
+    } else if (args.zairyu_status === "ginou_jisshu") {
+      if (compatibility === "OK") compatibility = "WARNING";
+      legalBasis.push("技能実習法", "入管法 §19-1");
+      issues.push(
+        "在留資格『技能実習』は認定された技能実習計画に基づく実習実施者での活動のみ認められます。特定技能分野の業務や別企業での就労を行うには、就労開始前に『特定技能1号』等への在留資格変更許可を受ける必要があります。",
+      );
+    } else if (args.zairyu_status === "gijinkoku") {
+      if (compatibility === "OK") compatibility = "WARNING";
+      legalBasis.push("入管法別表第1の2（技術・人文知識・国際業務）", "入管法 §19-1");
+      issues.push(
+        "在留資格『技術・人文知識・国際業務』は学術上の素養等を要する専門的・技術的業務に限定されており、特定技能の対象となる現場現業・単純作業に専ら従事させることは資格外活動（不法就労助長リスク）となります。職務内容の適合性または特定技能への変更要否を行政書士に確認してください。",
+      );
     }
 
     const escalate = compatibility !== "OK";
