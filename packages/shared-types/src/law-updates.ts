@@ -267,17 +267,20 @@ export const KNOWN_LAW_UPDATES_FIXTURE: readonly LawUpdate[] = [
     title_en: "SSW food service sector: intake quota restrictions",
     title_id: "Pembatasan kuota penerimaan SSW sektor layanan makanan (gaishoku)",
     summary_ja:
-      "外食業分野の特定技能1号は受入上限5万人への到達が見込まれるため、" +
-      "2026年4月13日以降に受理した在留資格認定証明書交付申請は不交付となる。" +
-      "在留資格変更・更新など他の申請には別の取扱いがあるため、一次ソース本文を確認すること。",
+      "外食業分野の特定技能1号は受入上限（5万人）への到達が見込まれるため、2026年4月13日以降に受理された" +
+      "在留資格認定証明書交付申請（海外新規）は不交付、国内からの在留資格変更許可申請および移行準備の特定活動への変更申請も" +
+      "原則不許可となった（外食業1号からの転職、医療・福祉施設給食製造作業の技能実習修了者、既存の外食業移行準備特定活動からの移行を除く）。" +
+      "在留期間更新許可申請および特定技能2号は通常どおり審査される。",
     summary_en:
-      "Because SSW(i) in the food service sector is projected to reach its 50,000-person cap, " +
-      "Certificate of Eligibility applications accepted on or after April 13, 2026 are denied. " +
-      "Different rules apply to Change of Status and Extension applications; consult the primary source.",
+      "Because SSW(i) in the food service sector is projected to reach its 50,000-person cap, applications accepted on or after April 13, 2026 " +
+      "for Certificates of Eligibility are denied, and domestic Change of Status / SSW(i) bridge Designated Activities applications are also denied in principle " +
+      "(except job changes within Food Service SSW(i), graduates of Technical Intern Training in medical/welfare facility meal preparation, or current Food Service bridge holders). " +
+      "Period of Stay Extensions and SSW(ii) continue to be processed normally.",
     summary_id:
-      "Karena kuota 50.000 pekerja untuk SSW(i) sektor layanan makanan diperkirakan tercapai, " +
-      "permohonan Certificate of Eligibility (COE) yang diterima mulai 13 April 2026 tidak disetujui. " +
-      "Ketentuan berbeda berlaku untuk perubahan status atau perpanjangan; periksa sumber resmi.",
+      "Karena kuota 50.000 pekerja untuk SSW(i) sektor layanan makanan diperkirakan tercapai, permohonan mulai 13 April 2026 untuk " +
+      "Certificate of Eligibility (COE) ditolak, dan permohonan Perubahan Status / Kegiatan Khusus persiapan transisi di dalam negeri juga pada prinsipnya ditolak " +
+      "(kecuali pindah kerja sesama SSW(i) layanan makanan, lulusan pemagangan penyediaan makanan fasilitas medis/kesejahteraan, atau pemegang Kegiatan Khusus transisi layanan makanan). " +
+      "Perpanjangan masa tinggal dan SSW(ii) tetap diproses normal.",
     category: "operational_guidance",
     affecting_roles: ["host_company_hr", "support_org"],
     impact_severity: "major",

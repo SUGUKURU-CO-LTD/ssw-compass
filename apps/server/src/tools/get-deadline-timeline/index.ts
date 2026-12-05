@@ -32,7 +32,7 @@ export function registerGetDeadlineTimelineTool(server: McpServer): void {
         "Returns the statutory deadline timeline (notifications of changes within 14 days, " +
         "annual report April 1 – May 31, earliest renewal 3 months before expiry, " +
         "Specified Skilled Worker (i) 5-year cumulative cap, specified-activity bridge " +
-        "approximately 4 months) for Japanese SSW-class visas, grounded in 出入国在留管理庁 " +
+        "6 months) for Japanese SSW-class visas, grounded in 出入国在留管理庁 " +
         "official rules. " +
         "Use when the user asks when to file a notification, when to file a renewal, or how " +
         "the overall SSW visa timeline looks. Do not use to calculate a named person's exact filing strategy. " +

@@ -195,4 +195,62 @@ describe("validate_zairyu_compatibility", () => {
       "WARNING",
     );
   });
+
+  it("rejects impossible calendar dates (e.g. 2026-99-99 or 2026-02-31) with isError + disclaimer instead of returning OK", async () => {
+    for (const badDate of ["2026-99-99", "2026-02-31"]) {
+      const res = await validateZairyuCompatibilityHandler({
+        zairyu_status: "tokutei_ginou_1",
+        intended_industry: "agriculture",
+        intended_task: "耕種農業",
+        expiry_date: badDate,
+      });
+      expect(res.isError, badDate).toBe(true);
+      expect((res.content[0] as { text: string }).text, badDate).toContain("moj.go.jp/isa");
+    }
+  });
+
+  it("flags shokuro_taishi, other statuses, adult entertainment tasks, and N3/Class-2 transport tasks", async () => {
+    const designated = await validateZairyuCompatibilityHandler({
+      zairyu_status: "shokuro_taishi",
+      intended_industry: "nursing_care",
+      intended_task: "介護業務",
+      expiry_date: FUTURE,
+    });
+    expect((designated.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+    expect(
+      (designated.structuredContent as { escalate_to_professional: boolean })
+        .escalate_to_professional,
+    ).toBe(true);
+
+    const otherStatus = await validateZairyuCompatibilityHandler({
+      zairyu_status: "other",
+      intended_industry: "nursing_care",
+      intended_task: "介護業務",
+      expiry_date: FUTURE,
+    });
+    expect((otherStatus.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+
+    const adultEnt = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "food_service",
+      intended_task: "キャバクラでの接待飲食接客",
+      expiry_date: FUTURE,
+    });
+    expect((adultEnt.structuredContent as { compatibility: string }).compatibility).toBe("ILLEGAL");
+
+    const railwayStaff = await validateZairyuCompatibilityHandler({
+      zairyu_status: "tokutei_ginou_1",
+      intended_industry: "railway",
+      intended_task: "駅の運輸係員業務",
+      expiry_date: FUTURE,
+    });
+    expect((railwayStaff.structuredContent as { compatibility: string }).compatibility).toBe(
+      "WARNING",
+    );
+    expect((railwayStaff.content[0] as { text: string }).text).toContain("N3");
+  });
 });

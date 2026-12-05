@@ -169,7 +169,7 @@ jobs:
           curl -fsS --max-time 10 -H "X-Serverless-Authorization: Bearer $TOKEN" "$URL/health" | tee /tmp/health.json
           jq -e '.status == "ok" and .service == "ssw-mcp"' /tmp/health.json
 
-      - name: MCP tools/list (expect >= 5 tools)
+      - name: MCP tools/list (expect 6 public tools)
         run: |
           set -euo pipefail
           URL="${{ needs.deploy.outputs.service_url }}"
@@ -192,12 +192,8 @@ jobs:
             cp /tmp/tools-raw.txt /tmp/tools.json
           fi
           cat /tmp/tools.json | head -c 300; echo
-          # tools/list is useful, but Streamable HTTP hosts differ in whether
-          # they return direct JSON or SSE and Cloud Run IAM can produce edge
-          # responses that are not JSON. Do not revert a good image solely on
-          # this compatibility smoke; prod and submission endpoints are checked
-          # separately. Keep artefacts for diagnosis.
-          jq -e '.result.tools | length >= 8' /tmp/tools.json || {
+          # Anonymous tools/list returns the 6 public read-only tools (Pro 3 tools hidden).
+          jq -e '.result.tools | length == 6' /tmp/tools.json || {
             echo "::warning::tools/list smoke did not parse as expected; uploading /tmp/tools-raw.txt and continuing"
           }
 

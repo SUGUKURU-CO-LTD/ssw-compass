@@ -23,6 +23,25 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
+import { toToolErrorResult } from "../tool-error.js";
+
+function parseStrictIsoDateUtcMs(isoDate: string): number | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(isoDate);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utcMs = Date.UTC(year, month - 1, day);
+  const check = new Date(utcMs);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return utcMs;
+}
 
 export const listLawUpdatesHandler = instrumentTool(
   "list_law_updates",
@@ -76,7 +95,16 @@ export const listLawUpdatesHandler = instrumentTool(
 
     // since フィルタ
     if (args.since !== undefined) {
-      const sinceMs = new Date(args.since).getTime();
+      const sinceMs = parseStrictIsoDateUtcMs(args.since);
+      if (sinceMs === null) {
+        return toToolErrorResult(
+          {
+            userMessage: `指定日（since: "${args.since}"）が実在する暦日（YYYY-MM-DD）ではありません。`,
+          },
+          "list_law_updates",
+          lang,
+        );
+      }
       entries = entries.filter((e) => {
         if (e.effective_date === "TBD") return false;
         return new Date(e.effective_date).getTime() >= sinceMs;

@@ -122,5 +122,22 @@ describe("classifyProcedure — decision tree", () => {
     expect(guidance.rationaleSuffix).toContain("介護日本語評価試験");
     expect(guidance.extraAssumptions[0]).toContain("SSW(i)-only");
     expect(guidance.extraNextSteps.join(" ")).toContain("33,000円");
+
+    const enGuidance = buildSectorClassifyGuidance(nursingSsw2Args, decision, "en");
+    expect(enGuidance.rationaleSuffix).toContain("Certified Care Worker");
+    expect(enGuidance.rationaleSuffix).toContain("JICWELS");
+
+    const foodChangeArgs = mkArgs({
+      currentStatus: "other",
+      targetStatus: "tokutei_ginou_1",
+      location: "japan",
+      industry: "food_service",
+    });
+    const foodGuidanceJa = buildSectorClassifyGuidance(
+      foodChangeArgs,
+      classifyProcedure(foodChangeArgs),
+      "ja",
+    );
+    expect(foodGuidanceJa.rationaleSuffix).toContain("原則不許可");
   });
 });

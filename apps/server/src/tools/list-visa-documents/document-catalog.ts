@@ -362,18 +362,248 @@ const DOC_AUTO_TRANSPORT_LICENSE: DocumentEntry = {
 const DOC_FOOD_SERVICE_COE_CAP_WARNING: DocumentEntry = {
   id: "food_service_coe_quota_restriction_notice",
   label: label(
-    "【重要運用制限】外食業分野（特定技能1号）の認定証明書交付申請の受入上限到達に伴う不交付措置の確認",
-    "[Critical Notice] Food Service SSW(i) COE suspension due to 50,000-worker sector cap (effective Apr 13, 2026)",
-    "[Penting] Pembatasan penolakan COE SSW(i) sektor Layanan Makanan karena batas kuota 50.000 pekerja (mulai 13 Apr 2026)",
+    "【最重要運用制限】外食業分野（特定技能1号）5万人受入上限に伴う認定『不交付』・国内変更『原則不許可』措置の確認",
+    "[Critical Notice] Food Service SSW(i) 50,000-cap suspension: COE denied & domestic Change denied in principle (from Apr 13, 2026)",
+    "[Penting] Pembatasan kuota 50.000 SSW(i) Layanan Makanan: COE ditolak & Perubahan Status domestik pada prinsipnya ditolak (mulai 13 Apr 2026)",
   ),
   description:
-    "【申請前の最重要確認】外食業分野の特定技能1号は受入上限（5万人）への到達が見込まれるため、2026年4月13日以降に受理された在留資格認定証明書交付申請（海外からの新規呼寄せ）は不交付とされています。国内在留者からの変更許可申請・期間更新許可申請とは取扱いが異なるため、必ず出入国在留管理庁公式案内（03_00001.html）で最新措置を確認してください。",
+    "【申請前の最重要確認（2026年4月13日施行）】外食業分野の特定技能1号は受入上限（5万人）到達見込みに伴い、2026年4月13日以降に受理された①在留資格認定証明書交付申請（海外からの新規呼寄せ）は『不交付』、②国内からの在留資格変更許可申請および特定活動（移行準備）への変更申請も『原則不許可』（例：留学生等からの新規変更は不許可）とされています。国内変更で審査対象となる例外は、ⓐ既に外食業1号で在留中の方の転職、ⓑ技能実習『医療・福祉施設給食製造作業』修了者の移行、ⓒ既に外食業の特定活動（特定技能1号移行準備）を受けている方の移行のみです（在留期間更新許可申請および特定技能2号は通常どおり審査）。必ず出入国在留管理庁一次資料（03_00001.html）を確認してください。",
   category: "required",
   status: "sector_specific",
   group: "table3",
   ministry: "出入国在留管理庁・農林水産省",
   trustLevel: "primary_source",
   sourceUrl: "https://www.moj.go.jp/isa/applications/ssw/03_00001.html",
+};
+
+const DOC_SECTOR_PREREQ_BY_INDUSTRY: Partial<
+  Readonly<Record<NonNullable<DocumentLookupInput["industry"]>, DocumentEntry>>
+> = {
+  building_cleaning: {
+    id: "building_cleaning_registration_and_council_cert",
+    label: label(
+      "ビルクリーニング分野特定技能協議会の構成員証明書（申請前入会必須）＋建築物清掃業登録証明書又は環境衛生管理技術者免状等の写し",
+      "Building Cleaning SSW Council certificate (prior membership required) + building cleaning registration / engineer license copy",
+      "Sertifikat Dewan SSW Pembersihan Gedung (wajib sebelum pengajuan) + bukti registrasi usaha / lisensi teknisi sanitasi",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】厚生労働省『ビルクリーニング分野特定技能協議会』の構成員証明書（初回受入時も申請前加入必須）に加え、就労事業場が建築物衛生法に基づく建築物清掃業・建築物環境衛生総合管理業の登録を受けていること、または建築物環境衛生管理技術者が選任されていることを証する書類が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "厚生労働省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001446508.xlsx",
+  },
+  linen_supply: {
+    id: "linen_supply_hygiene_and_council_cert",
+    label: label(
+      "リネンサプライ分野特定技能協議会の構成員証明書（申請前入会必須）＋クリーニング所検査確認済証・衛生基準認定証等の写し",
+      "Linen Supply SSW Council certificate (prior membership required) + laundry facility inspection & hygiene certification copy",
+      "Sertifikat Dewan SSW Linen Supply (wajib sebelum pengajuan) + sertifikasi inspeksi fasilitas & standar higienis",
+    ),
+    description:
+      "【受入企業側（2026年6月1日運用開始・申請前入会必須）】厚生労働省『リネンサプライ分野特定技能協議会』の構成員証明書、クリーニング業法に基づくクリーニング所開設検査確認済証等の写し、および医療関連サービスマークまたはリネンサプライ衛生基準認定工場等の施設要件立証資料が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "厚生労働省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471185.xlsx",
+  },
+  shipbuilding: {
+    id: "shipbuilding_council_certificate",
+    label: label(
+      "造船・舶用工業分野特定技能協議会の構成員証明書（初回受入時も申請前入会必須）",
+      "Shipbuilding & Marine Machinery SSW Council membership certificate (mandatory before filing)",
+      "Sertifikat keanggotaan Dewan SSW Perkapalan & Mesin Kelautan (wajib sebelum pengajuan)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】国土交通省『造船・舶用工業分野特定技能協議会』の構成員証明書および6業務区分に応じた事業該当確認資料が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "国土交通省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471188.xlsx",
+  },
+  automobile_maintenance: {
+    id: "automobile_maintenance_certified_shop_and_council_cert",
+    label: label(
+      "自動車整備分野特定技能協議会の構成員証明書（申請前入会必須）＋地方運輸局長の自動車分解整備事業認証書等の写し",
+      "Auto Maintenance SSW Council certificate + Regional Transport Bureau certified maintenance shop proof",
+      "Sertifikat Dewan SSW Perawatan Mobil + bukti bengkel resmi tersertifikasi Biro Transportasi Regional",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】国土交通省『自動車整備分野特定技能協議会』の構成員証明書に加え、就労事業場が道路運送車両法に基づく地方運輸局長の『自動車分解整備事業（特定整備事業）』認証を受けていること（認証工場）を証する書類が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "国土交通省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471189.xlsx",
+  },
+  aviation: {
+    id: "aviation_council_certificate",
+    label: label(
+      "航空分野特定技能協議会の構成員証明書（申請前入会必須・空港グランドハンドリング／航空機整備）",
+      "Aviation SSW Council membership certificate (mandatory before filing — ground handling / aircraft maintenance)",
+      "Sertifikat keanggotaan Dewan SSW Penerbangan (wajib sebelum pengajuan — ground handling / perawatan pesawat)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】国土交通省『航空分野特定技能協議会』の構成員証明書および空港グランドハンドリングまたは航空機整備事業の対象確認書類が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "国土交通省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001472569.xlsx",
+  },
+  accommodation: {
+    id: "accommodation_inn_license_and_council_cert",
+    label: label(
+      "宿泊分野特定技能協議会の構成員証明書（申請前入会必須）＋旅館業法に基づく『旅館・ホテル営業』許可証の写し",
+      "Accommodation SSW Council certificate + Inns and Hotels Act operating permit copy",
+      "Sertifikat Dewan SSW Akomodasi + salinan izin operasional hotel/penginapan resmi",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】観光庁『宿泊分野特定技能協議会』の構成員証明書および旅館業法に基づく『旅館・ホテル営業』許可証の写し（簡易宿所・下宿営業や風俗営業関連施設は対象外）が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "観光庁・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471191.xlsx",
+  },
+  railway: {
+    id: "railway_council_and_jlpt_n3_notice",
+    label: label(
+      "鉄道分野特定技能協議会の構成員証明書（申請前入会必須）＋業務区分別要件（『運輸係員』はJLPT N3以上必須）",
+      "Railway SSW Council certificate (prior membership required) + category criteria (JLPT N3+ mandatory for Transport Staff)",
+      "Sertifikat Dewan SSW Perkeretaapian (wajib sebelum pengajuan) + syarat kategori (JLPT N3+ wajib untuk Staf Transportasi)",
+    ),
+    description:
+      "【受入企業側＋申請人側】国土交通省『鉄道分野特定技能協議会』への事前加入・構成員証明書が必須です。5業務区分（軌道整備・電気設備整備・車両整備・車両製造・運輸係員）のうち、『運輸係員（駅係員・車掌・運転士等）』区分はJFT-Basic／JLPT N4ではなく日本語能力試験（JLPT）N3以上が必須です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "国土交通省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471193.xlsx",
+  },
+  logistics_warehouse: {
+    id: "logistics_warehouse_council_and_facility_cert",
+    label: label(
+      "物流倉庫分野特定技能協議会の構成員証明書（申請前入会必須）＋営業倉庫登録通知書等の対象事業者証明",
+      "Logistics Warehouse SSW Council certificate (prior membership required) + commercial warehouse registration proof",
+      "Sertifikat Dewan SSW Gudang Logistik (wajib sebelum pengajuan) + bukti registrasi gudang komersial",
+    ),
+    description:
+      "【受入企業側（2026年10月1日受入開始・申請前入会必須）】国土交通省『物流倉庫分野特定技能協議会』の構成員証明書および倉庫業法に基づく営業倉庫登録通知書写し等の対象事業所確認書類が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "国土交通省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471194.xlsx",
+  },
+  fishery: {
+    id: "fishery_council_certificate",
+    label: label(
+      "漁業特定技能協議会の構成員証明書（初回受入時も申請前入会必須・直接雇用／派遣対応）",
+      "Fishery SSW Council membership certificate (mandatory before filing — direct or dispatch)",
+      "Sertifikat keanggotaan Dewan SSW Perikanan (wajib sebelum pengajuan — langsung atau penyaluran)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】水産庁『漁業特定技能協議会』の構成員証明書（漁業・養殖業区分）が必要です。農業と並び労働者派遣形態が認められる2分野の1つです。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "水産庁・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471196.xlsx",
+  },
+  food_manufacturing: {
+    id: "food_manufacturing_council_certificate",
+    label: label(
+      "食品産業特定技能協議会の構成員証明書（飲食料品製造業・初回受入時も申請前入会必須）",
+      "Food Industry SSW Council membership certificate (Food & Beverage Manufacturing — mandatory before filing)",
+      "Sertifikat keanggotaan Dewan SSW Industri Pangan (Manufaktur Makanan & Minuman — wajib sebelum pengajuan)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】農林水産省『食品産業特定技能協議会』の構成員証明書および飲食料品製造業（酒類製造を除く、スーパーマーケットの惣菜製造を含む場合は該当確認資料）の対象施設証明が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "農林水産省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471197.xlsx",
+  },
+  food_service: {
+    id: "food_service_council_certificate",
+    label: label(
+      "食品産業特定技能協議会の構成員証明書（外食業・申請前入会必須）＋飲食店営業許可証写し（風俗営業不可）",
+      "Food Industry SSW Council certificate (Food Service — prior membership required) + restaurant permit copy",
+      "Sertifikat Dewan SSW Industri Pangan (Layanan Makanan — wajib sebelum pengajuan) + salinan izin usaha restoran",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】農林水産省『食品産業特定技能協議会』の構成員証明書および食品衛生法に基づく飲食店営業許可証等の写しが必要です（風俗営業及び接待飲食業は全面不可）。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "農林水産省・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471198.xlsx",
+  },
+  forestry: {
+    id: "forestry_council_certificate",
+    label: label(
+      "林業特定技能協議会の構成員証明書（初回受入時も申請前入会必須・育林／素材生産）",
+      "Forestry SSW Council membership certificate (mandatory before filing)",
+      "Sertifikat keanggotaan Dewan SSW Kehutanan (wajib sebelum pengajuan)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】林野庁『林業特定技能協議会』の構成員証明書および林業事業体としての安全衛生・研修体制要件の確認が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "林野庁・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471199.xlsx",
+  },
+  wood_products: {
+    id: "wood_products_council_certificate",
+    label: label(
+      "木材産業特定技能協議会の構成員証明書（初回受入時も申請前入会必須・製材／合板製造等）",
+      "Wood Industry SSW Council membership certificate (mandatory before filing)",
+      "Sertifikat keanggotaan Dewan SSW Industri Kayu (wajib sebelum pengajuan)",
+    ),
+    description:
+      "【受入企業側（申請前入会必須）】林野庁『木材産業特定技能協議会』の構成員証明書および製材業・合板製造業等の対象事業確認資料が必要です。",
+    category: "required",
+    status: "sector_specific",
+    group: "table3",
+    ministry: "林野庁・出入国在留管理庁",
+    trustLevel: "primary_source",
+    sourceUrl: "https://www.moj.go.jp/isa/content/001471200.xlsx",
+  },
+};
+
+const DOC_SSW2_SKILL_AND_EXPERIENCE: DocumentEntry = {
+  id: "ssw2_skill_and_supervisory_experience_cert",
+  label: label(
+    "特定技能2号技能評価試験（又は技能検定1級等）の合格証明書＋実務経験証明書（班長・現場監督等の指導・管理経験）",
+    "SSW (ii) skills evaluation test (or Grade 1 National Trade Skill Test) pass certificate + supervisory practical-experience proof",
+    "Sertifikat lulus ujian keterampilan SSW (ii) + surat bukti pengalaman kerja supervisi/kepemimpinan lapangan",
+  ),
+  description:
+    "【申請人側＋証明機関】特定技能2号（対象11分野）では、熟練した技能を証する2号技能評価試験（または対応する技能検定1級・自動車整備士技能検定2級等）の合格証明書に加え、各分野別運用要領が定める一定年数以上の指導・管理・統括実務経験証明書（自動車整備分野等の一部例外を除く）が必須です（日本語試験の追加受験は原則不要、1号支援計画書も不要）。",
+  category: "required",
+  status: "sector_specific",
+  group: "table3",
+  ministry: "所管省庁・出入国在留管理庁",
+  trustLevel: "primary_source",
+  sourceUrl: "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html",
 };
 
 const DOC_DISPATCH_PROHIBITED_WARNING: DocumentEntry = {
@@ -572,7 +802,10 @@ function buildSsw1Baseline(
   if (industry === "automobile_transportation") {
     docs.push(DOC_AUTO_TRANSPORT_LICENSE);
   }
-  if (industry === "food_service" && procedure === "coe") {
+  if (industry !== undefined && DOC_SECTOR_PREREQ_BY_INDUSTRY[industry] !== undefined) {
+    docs.push(DOC_SECTOR_PREREQ_BY_INDUSTRY[industry]);
+  }
+  if (industry === "food_service" && procedure !== "renewal") {
     docs.push(DOC_FOOD_SERVICE_COE_CAP_WARNING);
   }
   if (procedure === "coe") {
@@ -879,7 +1112,13 @@ function relevantCatalogDocuments(
       if (procedure === "renewal" && entry.id === "ref-local-coexistence-cooperation") return false;
 
       // SSW-1 vs SSW-2 separation (ignore form numbers like 第11－２号 / 第16-2号)
-      const mentionsSsw2 = /(?:^|[^\d０-９\-－第])[2２]号/.test(entry.title_ja);
+      const isAutoMaintSsw2Exp = entry.id.startsWith("ref-sector-automobile_maintenance-8-3-");
+      const isPostAcceptanceConstructionReport =
+        entry.id.startsWith("ref-sector-construction-6-4-") ||
+        entry.id.startsWith("ref-sector-construction-6-5-");
+      if (isPostAcceptanceConstructionReport) return false;
+      const mentionsSsw2 =
+        /(?:^|[^\d０-９\-－第])[2２]号/.test(entry.title_ja) || isAutoMaintSsw2Exp;
       const mentionsSsw1 = /(?:^|[^\d０-９\-－第])[1１]号/.test(entry.title_ja);
       if (sswLevel === "i" && mentionsSsw2 && !mentionsSsw1) return false;
       if (
@@ -1113,10 +1352,9 @@ export async function lookupDocuments(
   }
   if (visaCategory === "tokutei_ginou_2") {
     const entries = await loadFormsCatalog();
-    const nonEligibleNotice =
-      industry !== undefined && industry !== "other" && !isSsw2EligibleIndustry(industry)
-        ? [buildSsw2NonEligibleNotice(industry)]
-        : [];
+    const isNonEligibleSector =
+      industry !== undefined && industry !== "other" && !isSsw2EligibleIndustry(industry);
+    const nonEligibleNotice = isNonEligibleSector ? [buildSsw2NonEligibleNotice(industry)] : [];
     const dispatchNotice =
       args.employment_arrangement === "dispatch" &&
       industry !== undefined &&
@@ -1125,12 +1363,30 @@ export async function lookupDocuments(
       industry !== "fishery"
         ? [DOC_DISPATCH_PROHIBITED_WARNING]
         : [];
+    if (isNonEligibleSector) {
+      return [...nonEligibleNotice, ...dispatchNotice];
+    }
+    const ssw2ProcedureDocs: readonly DocumentEntry[] =
+      args.procedure === "coe"
+        ? [DOC_COE_RETURN_ENVELOPE]
+        : args.procedure === "change" || args.procedure === "renewal"
+          ? [DOC_CHANGE_RESIDENT_TAX, DOC_CHANGE_NHI_PENSION, DOC_CHANGE_FEE_SHEET]
+          : [];
+    const ssw2SectorPrereqs: readonly DocumentEntry[] =
+      industry === "construction"
+        ? [DOC_CONSTRUCTION_MLIT_PLAN]
+        : industry === "industrial_products_manufacturing"
+          ? [DOC_MANUFACTURING_COUNCIL_CERT]
+          : [];
     const ssw2Baseline: readonly DocumentEntry[] = [
       ...nonEligibleNotice,
       ...dispatchNotice,
       DOC_EMPLOYMENT_CONTRACT,
       buildApplicationFormDoc(args.procedure),
       DOC_RESUME_REQUIRED,
+      DOC_SSW2_SKILL_AND_EXPERIENCE,
+      ...ssw2SectorPrereqs,
+      ...ssw2ProcedureDocs,
     ];
     return [
       ...applyMultilingualBaselineUrls(ssw2Baseline, entries, args.language),

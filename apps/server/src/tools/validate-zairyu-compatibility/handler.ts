@@ -29,6 +29,25 @@ import { instrumentTool } from "../../otel.js";
 import { scrubInputForPII } from "../../pii/index.js";
 import { tryBuildA2uiContent } from "../a2ui-attach.js";
 import { errorStructuredContent } from "../error-structured-content.js";
+import { toToolErrorResult } from "../tool-error.js";
+
+function parseStrictIsoDateUtcMs(isoDate: string): number | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(isoDate);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utcMs = Date.UTC(year, month - 1, day);
+  const check = new Date(utcMs);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return utcMs;
+}
 
 /** 就労が基本的に不可な在留資格 */
 const WORK_INELIGIBLE_STATUSES = new Set([
@@ -126,8 +145,18 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
     }
 
     const t0 = performance.now();
-    const today = new Date();
-    const expiryDate = new Date(args.expiry_date);
+    const expiryUtcMs = parseStrictIsoDateUtcMs(args.expiry_date);
+    if (expiryUtcMs === null) {
+      return toToolErrorResult(
+        {
+          userMessage: `在留期限（expiry_date: "${args.expiry_date}"）が実在する暦日（YYYY-MM-DD）ではありません。正しい年月日（月単位で試算する場合は YYYY-MM-01、※生年月日は入力不可）を指定してください。`,
+        },
+        "validate_zairyu_compatibility",
+        lang,
+      );
+    }
+    const now = new Date();
+    const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
     let compatibility: "OK" | "WARNING" | "ILLEGAL" = "OK";
     const legalBasis: string[] = [];
@@ -143,8 +172,19 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
       );
     }
 
+    // 1b. 特定技能における風俗営業・接待飲食業の全面禁止チェック
+    if (
+      /風俗営業|接待飲食|キャバクラ|スナック|ホストクラブ|ナイトクラブ/.test(args.intended_task)
+    ) {
+      compatibility = "ILLEGAL";
+      legalBasis.push("特定技能基準省令（風俗営業等の禁止）", "入管法 §19-1", "入管法 §73-2");
+      issues.push(
+        "特定技能制度（外食業・宿泊分野を含む全分野）では、風俗営業法に規定する営業所および接待飲食業での就労は全面的に禁止されています。",
+      );
+    }
+
     // 2. 在留期限チェック
-    const daysUntilExpiry = Math.floor((expiryDate.getTime() - today.getTime()) / 86400000);
+    const daysUntilExpiry = Math.floor((expiryUtcMs - todayUtcMs) / 86400000);
 
     if (daysUntilExpiry < 0) {
       if (args.renewal_application_accepted === true) {
@@ -222,6 +262,26 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
           "介護分野の特定技能外国人を訪問介護等の訪問系サービスに従事させる場合、介護職員初任者研修等の修了・原則介護事業所での実務経験1年以上に加え、巡回訪問等実施機関（国際厚生事業団 JICWELS等）から事前に『適合確認書』の交付を受けていることが必須です。",
         );
       }
+      if (
+        args.intended_industry === "automobile_transportation" &&
+        /バス|タクシー|旅客|bus|taxi/i.test(args.intended_task)
+      ) {
+        if (compatibility === "OK") compatibility = "WARNING";
+        legalBasis.push("自動車運送業分野運用要領（第二種運転免許・新任運転者研修・JLPT N3要件）");
+        issues.push(
+          "自動車運送業分野でバス・タクシー（旅客運送）に従事させる場合、日本の第二種運転免許・新任運転者研修修了および原則JLPT N3以上の日本語要件を満たしているか必ず確認してください。",
+        );
+      }
+      if (
+        args.intended_industry === "railway" &&
+        /運輸係員|駅係員|車掌|運転士|station|conductor/i.test(args.intended_task)
+      ) {
+        if (compatibility === "OK") compatibility = "WARNING";
+        legalBasis.push("鉄道分野運用要領（運輸係員区分のJLPT N3要件）");
+        issues.push(
+          "鉄道分野の『運輸係員』区分では、JFT-Basic／JLPT N4ではなく日本語能力試験（JLPT）N3以上が必須要件です。指定書および試験合格区分を確認してください。",
+        );
+      }
     } else if (args.zairyu_status === "ginou_jisshu") {
       if (compatibility === "OK") compatibility = "WARNING";
       legalBasis.push("技能実習法", "入管法 §19-1");
@@ -233,6 +293,18 @@ export const validateZairyuCompatibilityHandler = instrumentTool(
       legalBasis.push("入管法別表第1の2（技術・人文知識・国際業務）", "入管法 §19-1");
       issues.push(
         "在留資格『技術・人文知識・国際業務』は学術上の素養等を要する専門的・技術的業務に限定されており、特定技能の対象となる現場現業・単純作業に専ら従事させることは資格外活動（不法就労助長リスク）となります。職務内容の適合性または特定技能への変更要否を行政書士に確認してください。",
+      );
+    } else if (args.zairyu_status === "shokuro_taishi") {
+      if (compatibility === "OK") compatibility = "WARNING";
+      legalBasis.push("入管法別表第1の5（特定活動・指定書記載の活動範囲）", "入管法 §19-1");
+      issues.push(
+        "在留資格『特定活動』は旅券（パスポート）に貼付された『指定書』に記載された受入機関および活動内容（例：特定技能1号移行準備［6月］、特定自動車運送業準備等）に限定して就労が認められます。指定書記載外の業務・別企業での就労は不法就労となるため、必ず指定書原本を行政書士と確認してください。",
+      );
+    } else if (args.zairyu_status === "other") {
+      if (compatibility === "OK") compatibility = "WARNING";
+      legalBasis.push("入管法 §19-1", "入管法 §73-2");
+      issues.push(
+        "在留資格区分が『other（その他）』として指定されています。短期滞在・文化活動・研修等の就労不可資格や、職務が限定される在留資格（技能・介護等）の可能性があるため、在留カードの『就労制限の有無』欄・指定書・就労資格証明書を行政書士に確認するまで就労を開始しないでください。",
       );
     }
 

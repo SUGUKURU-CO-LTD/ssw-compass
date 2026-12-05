@@ -128,7 +128,7 @@ claude mcp add --transport http ssw-compass https://mcp.ssw-compass.jp/mcp
   8. \`agriculture\`（農業・農水省・**直接雇用および労働者派遣可**・農業特定技能協議会事前加入必須）
   9. \`fishery\`（漁業・水産庁・**直接雇用および労働者派遣可**・漁業特定技能協議会事前加入必須）
   10. \`food_manufacturing\`（飲食料品製造業・農水省・直接雇用のみ）
-  11. \`food_service\`（外食業・農水省・直接雇用のみ・**2026年4月13日以降受理の1号認定申請は上限5万人到達見込みにより不交付**）
+  11. \`food_service\`（外食業・農水省・直接雇用のみ・**2026年4月13日以降受理の1号認定申請は上限5万人到達見込みにより不交付、国内からの変更申請・移行準備特定活動も外食業1号転職や医療福祉施設給食製造作業実習修了等の例外を除き原則不許可［期間更新・2号は通常審査］**）
 - **特定技能1号のみの7分野（特定技能2号対象外）**:
   12. \`nursing_care\`（介護・厚労省・直接雇用のみ）：**2号ではなく国家資格「介護福祉士」取得により在留資格「介護」（更新制限なし・家族帯同可）へ移行**。試験ルートは介護技能＋介護日本語＋JFT-Basic/N4の3点必須（介護職種技能実習2号・介護福祉士養成施設修了・EPA4年満了は全免除、他分野技能実習2号は介護技能＋介護日本語が必須）。初回受入時も申請前に介護分野特定技能協議会入会・構成員証明書必須。2025年4月より初任者研修等修了＋原則実務1年以上＋巡回訪問等実施機関（JICWELS等）の事前適合確認で訪問系サービス従事解禁。
   13. \`linen_supply\`（リネンサプライ・厚労省・2026年6月1日運用開始・直接雇用のみ・衛生基準認定工場等）
@@ -151,21 +151,21 @@ claude mcp add --transport http ssw-compass https://mcp.ssw-compass.jp/mcp
 
 1. \`classify_procedure\`:
    - 入力: \`currentStatus\`, \`targetStatus\`, \`location\` (\`"japan"\` | \`"overseas"\`), \`industry?\`, \`receivingOrganizationProfile?\`, \`applicantProfile?\`, \`yearMonth?\` (\`YYYY-MM\`), \`language?\`
-   - 出力: \`procedureType\`, \`procedureLabel\`, \`rationale\`（分野別要件・2号可否注記含む）, \`nextSteps\`, \`formBundle\`, \`references\`, \`disclaimer\`
+   - 出力: \`procedureType\`, \`procedureLabel\`, \`rationale\`（日・英・尼の18分野別要件・2号可否注記含む）, \`nextSteps\`, \`formBundle\`, \`references\`, \`disclaimer\`
 2. \`list_visa_documents\`:
-   - 入力: \`visaCategory\` (default \`"tokutei_ginou_1"\`), \`industry?\`, \`procedure?\` (\`"coe"\` | \`"change"\` | \`"renewal"\`), \`employment_arrangement?\` (\`"direct"\` | \`"dispatch"\`), \`receiving_organization_profile?\`, \`applicant_profile?\`, \`include_omission_conditions?\`, \`language?\`
-   - 出力: \`documents[]\`（\`table1\` / \`table2\` / \`table3\` / \`reference_form\` / \`omission\` 分類、10言語参考様式 URL、申請人・受入企業の役割分担補足付き）, \`disclaimer\`
+   - 入力: \`visaCategory?\` (default \`"tokutei_ginou_1"\`), \`industry?\`, \`procedure?\` (\`"coe"\` | \`"change"\` | \`"renewal"\`), \`employment_arrangement?\` (\`"direct"\` | \`"dispatch"\`), \`receiving_organization_profile?\`, \`applicant_profile?\`, \`include_omission_conditions?\` (default \`true\`), \`output_format?\` (\`"json"\` | \`"html_preview"\`), \`language?\`
+   - 出力: \`documents[]\`（\`table1\` / \`table2\` / \`table3\` / \`reference_form\` / \`omission\` 分類、全18分野の協議会事前加入・施設許認可、10言語参考様式 URL、申請人・受入企業の役割分担補足付き）, \`disclaimer\`
 3. \`get_deadline_timeline\`:
-   - 入力: \`visaCategory\`, \`eventContext\`, \`referenceYearMonth?\` (\`YYYY-MM\`), \`cases?\`（Free最大3件）, \`language?\`
-   - 出力: \`deadlines[]\`（14日以内随時届出・毎年4/1〜5/31定期届出［第3-6号］・更新3か月前・1号通算5年上限・関連様式リンク）, \`disclaimer\`
+   - 入力: \`visaCategory?\` (default \`"tokutei_ginou_1"\`), \`eventContext\`, \`referenceYearMonth?\` (\`YYYY-MM\`), \`cases?\`（Free最大3件：\`case_id\`, \`expiry_date\` [\`YYYY-MM-DD\`], \`application_type\`）, \`alert_thresholds_days?\`, \`visualization?\` (\`"gantt_svg"\` | \`"table"\` | \`"json"\`), \`language?\`
+   - 出力: \`deadlines[]\`（14日以内随時届出・毎年4/1〜5/31定期届出［第3-6号］・更新3か月前・1号通算5年上限・移行準備6月・関連様式リンク）, \`computed_cases?\`, \`disclaimer\`
 4. \`validate_zairyu_compatibility\`:
-   - 入力: \`zairyu_status\`, \`zairyu_status_subcategory?\`, \`intended_industry\`, \`intended_task\`, \`expiry_date\`, \`employment_type?\` (\`"direct"\` | \`"dispatch"\`), \`renewal_application_accepted?\`, \`language?\`
+   - 入力: \`zairyu_status\`, \`zairyu_status_subcategory?\`, \`intended_industry\`, \`intended_task\`, \`expiry_date\`（実在暦日 \`YYYY-MM-DD\`；月単位試算時は \`YYYY-MM-01\`、※生年月日は入力禁止）, \`employment_type?\` (\`"direct"\` | \`"dispatch"\`), \`renewal_application_accepted?\`, \`language?\`
    - 出力: \`compatibility\` (\`"OK"\` | \`"WARNING"\` | \`"ILLEGAL"\`), \`legal_basis[]\`, \`recommended_action\`, \`escalate_to_professional\`, \`disclaimer\`
 5. \`list_law_updates\`:
-   - 入力: \`category?\`, \`affecting_role?\`, \`include_pending?\`, \`language?\`
+   - 入力: \`category?\` (\`"all"\` | \`"fee_revision"\` | \`"immigration_act"\` | \`"industry_pause"\` | \`"form_revision"\` | \`"operational_guidance"\`), \`affecting_role?\` (\`"all"\` | \`"host_company_hr"\` | \`"dispatch_company"\` | \`"support_org"\`), \`since?\` (\`YYYY-MM-DD\`), \`limit?\` (\`1\`〜\`50\`, default \`20\`), \`language?\`
    - 出力: \`updates[]\`, \`datasetReviewedDate\` (\`2026-12-05\`), \`disclaimer\`
 6. \`search_visa\`:
-   - 入力: \`category\`, \`industry?\`, \`query?\`, \`yearMonth?\`, \`language?\`
+   - 入力: \`category\`, \`industry?\`, \`yearMonth?\` (\`YYYY-MM\`), \`response_style?\` (\`"concise"\` | \`"detailed"\` | \`"stepbystep"\`), \`enable_followup_suggestions?\`, \`language?\`
    - 出力: \`results[]\`（\`*.go.jp\` 一次情報・信頼度 >= 0.7）, \`disclaimer\`
 
 ---

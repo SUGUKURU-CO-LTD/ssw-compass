@@ -302,11 +302,89 @@ const SECTOR_GUIDANCE_JA: Readonly<Record<SswIndustry, string>> = {
   food_manufacturing:
     "【飲食料品製造業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ・酒類製造除く、一部スーパー惣菜製造を含む）。食品産業特定技能協議会への加入および分野参考様式第13-1号を確認してください。",
   food_service:
-    "【外食業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ）。外食業1号は受入上限5万人到達見込みに伴い、2026年4月13日以降に受理された在留資格認定証明書交付申請（海外新規）は不交付となる運用制限があります（国内変更・更新とは取扱いが異なるため入管庁一次資料 03_00001.html を必ず確認してください）。",
+    "【外食業分野の重要ポイント】特定技能1号・2号対応（直接雇用のみ・風俗営業及び接待飲食業不可）。外食業1号は受入上限（5万人）到達見込みに伴い、2026年4月13日以降に受理された在留資格認定証明書交付申請（海外新規）は不交付、国内からの在留資格変更許可申請・移行準備特定活動も原則不許可（外食業1号からの転職、医療・福祉施設給食製造作業の技能実習修了者、既存の外食業移行準備特定活動からの移行を除く。在留期間更新・2号は通常審査：入管庁一次資料 03_00001.html 必読）。",
   forestry:
     "【林業分野の重要ポイント】特定技能1号のみ・直接雇用のみ（育林・素材生産等）。林業特定技能協議会への加入および分野参考様式第17-1号を確認してください。",
   wood_products:
     "【木材産業分野の重要ポイント】特定技能1号のみ・直接雇用のみ（製材・合板製造等の木材加工）。木材産業特定技能協議会への加入および分野参考様式第18-1号を確認してください。",
+};
+
+const SECTOR_GUIDANCE_EN: Readonly<Record<SswIndustry, string>> = {
+  nursing_care:
+    "[Nursing Care Key Rules] (1) SSW(i) only — long-term employment uses the separate 'Nursing Care' (介護) status via the national Certified Care Worker exam; (2) Exam route requires 3 passes: Nursing Care Skills + Nursing Care Japanese + JFT-Basic/JLPT N4+ (TITP II in nursing care, Care Worker Training Facility graduates, and 4-yr EPA candidates are fully exempt; TITP II from OTHER fields are exempt ONLY from JFT-Basic/N4 and MUST pass both Nursing Care Skills and Nursing Care Japanese); (3) MHLW Nursing Care SSW Council membership certificate is mandatory BEFORE visa filing even for first-time employers; (4) Direct hire only (dispatch prohibited); (5) Home-visit care (effective Apr 2025) requires initial care training + 1+ yr practical experience + prior JICWELS compliance verification.",
+  building_cleaning:
+    "[Building Cleaning Key Rules] SSW(i) & SSW(ii) eligible (direct hire only). Requires MHLW Building Cleaning SSW Council certificate before filing and statutory building-cleaning registration or licensed environmental sanitation engineer.",
+  linen_supply:
+    "[Linen Supply Key Rules] Activated Jun 1, 2026 — SSW(i) only, direct hire only. Requires Linen Supply SSW Council certificate before filing, Laundry Business Act inspection proof, and certified hygiene facility standards.",
+  industrial_products_manufacturing:
+    "[Industrial Products Manufacturing Key Rules] SSW(i) & SSW(ii) eligible (direct hire only). Prior registration with METI's Manufacturing SSW Council / Implementing Body is mandatory before filing.",
+  construction:
+    "[Construction Key Rules] SSW(i) & SSW(ii) eligible (direct hire only). Prior MLIT Construction SSW Acceptance Plan certification, JAC membership, CCUS company & worker registration, and monthly salary terms are mandatory before ISA filing.",
+  shipbuilding:
+    "[Shipbuilding & Marine Machinery Key Rules] SSW(i) & SSW(ii) eligible (direct hire only, 6 job categories). Requires MLIT Shipbuilding SSW Council membership certificate before filing.",
+  automobile_maintenance:
+    "[Automobile Maintenance Key Rules] SSW(i) & SSW(ii) eligible (direct hire only). Requires MLIT Auto Maintenance SSW Council certificate before filing and Regional Transport Bureau certified maintenance shop status.",
+  aviation:
+    "[Aviation Key Rules] SSW(i) & SSW(ii) eligible (direct hire only — ground handling & aircraft maintenance). Requires MLIT Aviation SSW Council certificate before filing.",
+  accommodation:
+    "[Accommodation Key Rules] SSW(i) & SSW(ii) eligible (direct hire only). Requires Tourism Agency Accommodation SSW Council certificate before filing and an Inns and Hotels Act hotel/ryokan operating permit.",
+  automobile_transportation:
+    "[Automobile Transportation Key Rules] SSW(i) only, direct hire only. Trucks require a Japanese Class 1 license + N4/JFT-Basic+; buses & taxis require a Japanese Class 2 license + newly appointed driver training + JLPT N3+ (Designated Activities prep stay available: 6m truck / 1y bus-taxi).",
+  railway:
+    "[Railway Key Rules] SSW(i) only, direct hire only (5 categories; Transport Staff requires JLPT N3+). Requires MLIT Railway SSW Council certificate before filing.",
+  logistics_warehouse:
+    "[Logistics Warehouse Key Rules] Launched Oct 1, 2026 — SSW(i) only, direct hire only. Requires MLIT Logistics Warehouse SSW Council certificate before filing, commercial warehouse proof, and Table 3-10 / Forms 20-1 & 20-2.",
+  agriculture:
+    "[Agriculture Key Rules] SSW(i) & SSW(ii) eligible (crop & livestock). One of ONLY two sectors permitting labor dispatch; MAFF Agriculture SSW Council certificate is mandatory before filing.",
+  fishery:
+    "[Fishery Key Rules] SSW(i) & SSW(ii) eligible (fishing & aquaculture). One of ONLY two sectors permitting labor dispatch; Fisheries Agency SSW Council certificate is mandatory before filing.",
+  food_manufacturing:
+    "[Food & Beverage Manufacturing Key Rules] SSW(i) & SSW(ii) eligible (direct hire only; excludes liquor, includes eligible supermarket delicatessen). Requires MAFF Food Industry SSW Council certificate before filing.",
+  food_service:
+    "[Food Service Key Rules] SSW(i) & SSW(ii) eligible (direct hire only; adult entertainment strictly prohibited). Due to the 50,000 SSW(i) cap, applications accepted on/after Apr 13, 2026 for COE are denied and domestic Change of Status / bridge Designated Activities are also denied in principle (except Food Service SSW(i) job transfers, medical/welfare meal-prep TIT graduates, or existing Food Service bridge holders; Extensions & SSW(ii) continue normally — see moj.go.jp/isa/applications/ssw/03_00001.html).",
+  forestry:
+    "[Forestry Key Rules] SSW(i) only, direct hire only. Requires Forestry Agency SSW Council membership certificate before filing and Form 17-1.",
+  wood_products:
+    "[Wood Industry Key Rules] SSW(i) only, direct hire only. Requires Wood Industry SSW Council membership certificate before filing and Form 18-1.",
+};
+
+const SECTOR_GUIDANCE_ID: Readonly<Record<SswIndustry, string>> = {
+  nursing_care:
+    "[Poin Penting Perawatan Lansia] (1) Hanya SSW(i) — jalur jangka panjang beralih ke status tinggal 'Perawatan Lansia' (介護) melalui ujian nasional Kaigo Fukushishi; (2) Jalur ujian wajib lulus 3 tes: Keterampilan Kaigo + Bahasa Jepang Kaigo + JFT-Basic/JLPT N4+ (lulusan TITP II bidang lain HANYA bebas JFT-Basic/N4 dan tetap wajib tes Keterampilan Kaigo & Bahasa Jepang Kaigo); (3) Sertifikat keanggotaan Dewan SSW Kaigo wajib SEBELUM pengajuan visa; (4) Hanya kontrak langsung (dispatch dilarang); (5) Layanan kunjungan rumah (mulai Apr 2025) wajib pelatihan awal + pengalaman >=1 thn + konfirmasi JICWELS.",
+  building_cleaning:
+    "[Poin Penting Pembersihan Gedung] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib sertifikat Dewan SSW sebelum pengajuan dan registrasi usaha pembersihan gedung.",
+  linen_supply:
+    "[Poin Penting Linen Supply] Mulai 1 Jun 2026 — hanya SSW(i) & kontrak langsung. Wajib sertifikat Dewan SSW sebelum pengajuan dan sertifikasi standar higienis pabrik.",
+  industrial_products_manufacturing:
+    "[Poin Penting Manufaktur Industri] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib registrasi Dewan SSW Manufaktur METI sebelum pengajuan.",
+  construction:
+    "[Poin Penting Konstruksi] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib sertifikasi Rencana Penerimaan MLIT, keanggotaan JAC, registrasi CCUS, dan gaji bulanan sebelum pengajuan imigrasi.",
+  shipbuilding:
+    "[Poin Penting Perkapalan] SSW(i) & SSW(ii) (hanya kontrak langsung, 6 kategori). Wajib sertifikat Dewan SSW Perkapalan sebelum pengajuan.",
+  automobile_maintenance:
+    "[Poin Penting Perawatan Mobil] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib sertifikat Dewan SSW dan sertifikasi bengkel resmi Biro Transportasi Regional.",
+  aviation:
+    "[Poin Penting Penerbangan] SSW(i) & SSW(ii) (hanya kontrak langsung — ground handling & perawatan pesawat). Wajib sertifikat Dewan SSW sebelum pengajuan.",
+  accommodation:
+    "[Poin Penting Akomodasi] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib sertifikat Dewan SSW dan izin usaha hotel/ryokan.",
+  automobile_transportation:
+    "[Poin Penting Transportasi Mobil] Hanya SSW(i) & kontrak langsung. Truk: SIM Kelas 1 + N4+; Bus/Taksi: SIM Kelas 2 + pelatihan pengemudi baru + JLPT N3+.",
+  railway:
+    "[Poin Penting Perkeretaapian] Hanya SSW(i) & kontrak langsung (5 kategori; Staf Transportasi wajib JLPT N3+). Wajib sertifikat Dewan SSW sebelum pengajuan.",
+  logistics_warehouse:
+    "[Poin Penting Gudang Logistik] Mulai 1 Okt 2026 — hanya SSW(i) & kontrak langsung. Wajib sertifikat Dewan SSW Gudang Logistik, bukti gudang komersial, serta Tabel 3-10.",
+  agriculture:
+    "[Poin Penting Pertanian] SSW(i) & SSW(ii). Salah satu dari 2 sektor yang mengizinkan penyaluran (dispatch); wajib sertifikat Dewan SSW Pertanian sebelum pengajuan.",
+  fishery:
+    "[Poin Penting Perikanan] SSW(i) & SSW(ii). Salah satu dari 2 sektor yang mengizinkan penyaluran (dispatch); wajib sertifikat Dewan SSW Perikanan sebelum pengajuan.",
+  food_manufacturing:
+    "[Poin Penting Manufaktur Makanan] SSW(i) & SSW(ii) (hanya kontrak langsung). Wajib sertifikat Dewan SSW Industri Pangan sebelum pengajuan.",
+  food_service:
+    "[Poin Penting Layanan Makanan] SSW(i) & SSW(ii) (hanya kontrak langsung). Akibat batas kuota 50.000 SSW(i), mulai 13 Apr 2026 permohonan COE ditolak dan Perubahan Status domestik juga pada prinsipnya ditolak (kecuali pindah kerja sesama SSW(i) layanan makanan, lulusan pemagangan makanan medis/kesejahteraan, atau pemegang Kegiatan Khusus transisi; Perpanjangan & SSW(ii) tetap normal).",
+  forestry:
+    "[Poin Penting Kehutanan] Hanya SSW(i) & kontrak langsung. Wajib sertifikat Dewan SSW Kehutanan sebelum pengajuan.",
+  wood_products:
+    "[Poin Penting Industri Kayu] Hanya SSW(i) & kontrak langsung. Wajib sertifikat Dewan SSW Industri Kayu sebelum pengajuan.",
 };
 
 export interface SectorClassifyGuidance {
@@ -355,8 +433,14 @@ export function buildSectorClassifyGuidance(
     }
   }
 
-  if (sector !== undefined && lang === "ja") {
-    rationaleNotes.push(SECTOR_GUIDANCE_JA[sector]);
+  if (sector !== undefined) {
+    rationaleNotes.push(
+      lang === "ja"
+        ? SECTOR_GUIDANCE_JA[sector]
+        : lang === "id"
+          ? SECTOR_GUIDANCE_ID[sector]
+          : SECTOR_GUIDANCE_EN[sector],
+    );
   }
 
   if (decision.type !== "not_applicable") {

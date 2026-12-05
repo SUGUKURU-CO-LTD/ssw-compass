@@ -77,4 +77,10 @@ describe("list_law_updates handler — basic", () => {
     expect(result._meta?.["ttlMs"]).toBe(3_600_000);
     expect(result._meta?.["cacheGeneration"]).toBe("law-updates-2026-12-05");
   });
+
+  it("rejects impossible calendar dates in since with isError + disclaimer", async () => {
+    const result = await listLawUpdatesHandler({ since: "2026-99-99" });
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as { text: string }).text).toContain("行政書士");
+  });
 });

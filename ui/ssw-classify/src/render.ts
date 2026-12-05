@@ -37,7 +37,10 @@ const I18N = {
     sources: "出典を確認",
     internCheck: "技能実習の職種・作業と特定技能分野の対応を公式資料で確認してください。",
     internSameField: "同一分野として扱える場合のみ技能試験・日本語試験の両方が免除候補になります。",
-    internDifferentField: "異なる分野の場合、日本語試験のみ免除候補で、分野別技能試験は必要です。",
+    internDifferentField:
+      "異なる分野の場合、JFT-Basic／JLPT N4のみ免除候補となり、希望分野の技能評価試験は必要です。",
+    internDifferentFieldNursing:
+      "【介護分野の重要注意】他分野の技能実習2号修了者はJFT-Basic／JLPT N4のみ免除となり、『介護技能評価試験』と介護固有の『介護日本語評価試験』の両方が受験必須です。",
     asOf: "情報基準日",
     confidence: "判定の信頼度",
     assumptions: "前提条件",
@@ -111,7 +114,9 @@ const I18N = {
     internSameField:
       "Both skills and Japanese tests may be exempt only when the field is officially treated as the same.",
     internDifferentField:
-      "For a different field, only the Japanese test may be exempt; the sector skills test is still required.",
+      "For a different field, only JFT-Basic/JLPT N4 may be exempt; the sector skills test is still required.",
+    internDifferentFieldNursing:
+      "Important for Nursing Care: TITP II graduates from other fields are exempt ONLY from JFT-Basic/JLPT N4 — BOTH the Nursing Care Skills Test and Nursing Care Japanese Test remain mandatory.",
     asOf: "As of",
     confidence: "Classification confidence",
     assumptions: "Assumptions",
@@ -184,7 +189,9 @@ const I18N = {
     internSameField:
       "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
     internDifferentField:
-      "Jika bidang berbeda, hanya ujian bahasa Jepang yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
+      "Jika bidang berbeda, hanya JFT-Basic/JLPT N4 yang mungkin dikecualikan; ujian keterampilan bidang tetap diperlukan.",
+    internDifferentFieldNursing:
+      "Penting untuk Perawatan Lansia: lulusan TITP II bidang lain HANYA bebas JFT-Basic/JLPT N4 — Ujian Keterampilan Kaigo dan Ujian Bahasa Jepang Kaigo keduanya tetap wajib.",
     asOf: "Per tanggal",
     confidence: "Keyakinan klasifikasi",
     assumptions: "Asumsi",
@@ -498,7 +505,9 @@ function internWarningForState(state: ClassifierState, t: (typeof I18N)[UILangua
     return `<p class="profile-warning">${escapeAttr(t.internCheck)} ${escapeAttr(t.internSameField)}</p>`;
   }
   if (state.applicantProfile === "technical_intern_2_different_field") {
-    return `<p class="profile-warning">${escapeAttr(t.internCheck)} ${escapeAttr(t.internDifferentField)}</p>`;
+    const nursingExtra =
+      state.industry === "nursing_care" ? ` ${escapeAttr(t.internDifferentFieldNursing)}` : "";
+    return `<p class="profile-warning">${escapeAttr(t.internCheck)} ${escapeAttr(t.internDifferentField)}${nursingExtra}</p>`;
   }
   return "";
 }

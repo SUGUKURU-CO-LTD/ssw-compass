@@ -831,6 +831,16 @@ const SHARED_STYLES = `
     border-color: var(--accent);
   }
 
+  .thumb-card[aria-current="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
+    background: color-mix(in srgb, var(--accent-soft) 32%, var(--bg-surface));
+  }
+
+  .thumb-card[aria-current="true"] .thumb-title {
+    color: var(--accent);
+  }
+
   .thumb-card img {
     width: 100%;
     height: 96px;
@@ -863,7 +873,13 @@ const SHARED_STYLES = `
     box-shadow: var(--shadow-md);
   }
 
+  dialog.lightbox:modal {
+    overscroll-behavior: contain;
+  }
+
   dialog.lightbox::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background: rgba(2, 6, 23, 0.76);
     backdrop-filter: blur(4px);
   }
@@ -1271,8 +1287,41 @@ const SHARED_STYLES = `
   .footer-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 0.9rem;
+    gap: 0.35rem 0.65rem;
     align-items: center;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 32px;
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+  }
+
+  .discovery-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .discovery-pill-row a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 34px;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    font-size: 0.81rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .discovery-pill-row a:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
   }
 
   .policy-sheet {
@@ -1391,6 +1440,16 @@ const COPY_SCRIPT = `
         panel.setAttribute("hidden", "until-found");
       }
     }
+    if (shell.id === "ui-gallery-tabs") {
+      for (const thumb of Array.from(document.querySelectorAll("button[data-jump-tab]"))) {
+        const isCurrent = thumb.getAttribute("data-jump-tab") === nextTab.id;
+        if (isCurrent) {
+          thumb.setAttribute("aria-current", "true");
+        } else {
+          thumb.removeAttribute("aria-current");
+        }
+      }
+    }
     if (moveFocus) {
       nextTab.focus();
       if (typeof nextTab.scrollIntoView === "function") {
@@ -1479,9 +1538,19 @@ const COPY_SCRIPT = `
     if (lightboxClose) {
       lightboxClose.addEventListener("click", () => lightbox.close());
     }
-    lightbox.addEventListener("click", (event) => {
-      if (event.target === lightbox) lightbox.close();
-    });
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = lightbox.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      lightbox.addEventListener("pointerdown", (e) => {
+        pressedOutside = outside(e);
+      });
+      lightbox.addEventListener("pointerup", (e) => {
+        if (pressedOutside && outside(e)) lightbox.close();
+      });
+    }
   }
 
   // Live sector filter
@@ -1565,7 +1634,7 @@ const UI_SHOWCASE_ITEMS: readonly UiShowcaseItem[] = [
       "技能実習2号から特定技能1号・農業へ変更したい。上場企業の場合どの申請で、どの表が必要？",
     imagePath: "/docs/screenshots/01-classifier.png",
     width: 1200,
-    height: 1040,
+    height: 1090,
   },
   {
     id: "02-documents-checklist",
@@ -1804,7 +1873,7 @@ const SECTOR_ROWS: readonly SectorRow[] = [
     ministry: "農林水産省",
     levels: "1号・2号",
     employment: "直接雇用のみ",
-    note: "1号の受入上限5万人到達見込みに伴い2026年4月13日以降受理の認定証明書交付申請（海外新規）は不交付（国内変更・更新とは取扱いが異なるため一次ソース必読）。令和8年10月26日様式改定。",
+    note: "1号の受入上限（5万人）到達見込みに伴い、2026年4月13日以降受理の認定証明書交付申請（海外新規）は不交付、国内からの変更許可申請・移行準備特定活動も外食業1号転職や医療福祉施設給食製造作業の技能実習修了者等を除き原則不許可（期間更新・2号は通常審査：03_00001.html 必読）。令和8年10月26日様式改定。",
     active: true,
   },
   {
@@ -1853,7 +1922,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "氏名・在留カード番号・パスポート番号・マイナンバーを入力してもよいですか？",
     answer:
-      "いいえ、絶対に入力しないでください。SSW Compass はゼロ PII 設計を採用しており、氏名・在留カード番号・旅券番号・個人番号・完全な生年月日（YYYY-MM-DD）を検知するとツール実行前に自動遮断し一切保存しません。時期の指定は年月（YYYY-MM）のみで行えます。",
+      "いいえ、絶対に入力しないでください。SSW Compass はゼロ PII 設計を採用しており、氏名・在留カード番号・旅券番号・個人番号・生年月日を検知するとツール実行前に自動遮断し一切保存しません。時期の指定は原則として年月（YYYY-MM）のみで行います（在留資格適合性チェック等の在留期限欄は YYYY-MM-DD 形式ですが、月単位試算時は YYYY-MM-01 を使用し、生年月日は絶対に入力しないでください）。",
   },
   {
     question: "介護分野に「特定技能2号」はありますか？訪問介護にも従事できますか？",
@@ -1996,7 +2065,7 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
   const galleryTabsHtml = UI_SHOWCASE_ITEMS.map((item, idx) => {
     const selected = idx === 0 ? "true" : "false";
     const tabIndex = idx === 0 ? "0" : "-1";
-    return `<button type="button" role="tab" class="tab-btn" id="gallery-tab-${item.id}" aria-controls="gallery-panel-${item.id}" data-panel="gallery-panel-${item.id}" aria-selected="${selected}" tabindex="${tabIndex}">${escapeHtml(item.tabLabel)}</button>`;
+    return `<button type="button" role="tab" class="tab-btn" id="gallery-tab-${item.id}" data-panel="gallery-panel-${item.id}" aria-selected="${selected}" tabindex="${tabIndex}">${escapeHtml(item.tabLabel)}</button>`;
   }).join("\n          ");
 
   const galleryPanelsHtml = UI_SHOWCASE_ITEMS.map((item, idx) => {
@@ -2031,8 +2100,9 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
         </div>`;
   }).join("\n        ");
 
-  const galleryThumbsHtml = UI_SHOWCASE_ITEMS.map((item) => {
-    return `<button type="button" class="thumb-card" data-jump-tab="gallery-tab-${item.id}">
+  const galleryThumbsHtml = UI_SHOWCASE_ITEMS.map((item, idx) => {
+    const currentAttr = idx === 0 ? ' aria-current="true"' : "";
+    return `<button type="button" class="thumb-card" data-jump-tab="gallery-tab-${item.id}"${currentAttr}>
           <img src="${item.imagePath}" alt="" width="${item.width}" height="${item.height}" loading="lazy">
           <span class="thumb-title">${escapeHtml(item.tabLabel)}</span>
           <span class="thumb-sub">${escapeHtml(item.toolName)}</span>
@@ -2285,12 +2355,12 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
 
       <div class="tabs-shell" id="client-setup-tabs">
         <div class="tablist" role="tablist" aria-label="クライアント別接続手順">
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-claude" aria-controls="setup-panel-claude" data-panel="setup-panel-claude" aria-selected="true" tabindex="0">Claude (Web / Desktop)</button>
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-chatgpt" aria-controls="setup-panel-chatgpt" data-panel="setup-panel-chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-cursor" aria-controls="setup-panel-cursor" data-panel="setup-panel-cursor" aria-selected="false" tabindex="-1">Cursor</button>
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-claudecode" aria-controls="setup-panel-claudecode" data-panel="setup-panel-claudecode" aria-selected="false" tabindex="-1">Claude Code CLI</button>
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-vscode" aria-controls="setup-panel-vscode" data-panel="setup-panel-vscode" aria-selected="false" tabindex="-1">VS Code (Copilot)</button>
-          <button type="button" role="tab" class="tab-btn" id="setup-tab-agy" aria-controls="setup-panel-agy" data-panel="setup-panel-agy" aria-selected="false" tabindex="-1">Antigravity / JSON-RPC</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-claude" data-panel="setup-panel-claude" aria-selected="true" tabindex="0">Claude (Web / Desktop)</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-chatgpt" data-panel="setup-panel-chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-cursor" data-panel="setup-panel-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-claudecode" data-panel="setup-panel-claudecode" aria-selected="false" tabindex="-1">Claude Code CLI</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-vscode" data-panel="setup-panel-vscode" aria-selected="false" tabindex="-1">VS Code (Copilot)</button>
+          <button type="button" role="tab" class="tab-btn" id="setup-tab-agy" data-panel="setup-panel-agy" aria-selected="false" tabindex="-1">Antigravity / JSON-RPC</button>
         </div>
 
         <div role="tabpanel" id="setup-panel-claude" aria-labelledby="setup-tab-claude">
@@ -2858,14 +2928,14 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
         <article class="card">
           <h3>公開メタデータ・プロトコル・LLM エンドポイント</h3>
           <p>ステートレス Streamable HTTP（<code>POST /mcp</code> および <code>POST /v1/mcp</code>）で提供しており、MCP 安定版 <code>2025-11-25</code> と RC <code>2026-07-28</code>（<code>server/discover</code>・SEP-2243 ルーティングヘッダ）のデュアル構成に対応しています。</p>
-          <p>
-            Server Card: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a> ·
-            AI Catalog: <a href="/.well-known/ai-catalog.json">/.well-known/ai-catalog.json</a> ·
-            OpenAPI: <a href="/.well-known/openapi.json">/.well-known/openapi.json</a> ·
-            LLMs Summary: <a href="/llms.txt">/llms.txt</a> ·
-            LLMs Full: <a href="/llms-full.txt">/llms-full.txt</a> ·
-            Health: <a href="/health">/health</a>
-          </p>
+          <div class="discovery-pill-row">
+            <a href="/.well-known/mcp.json">Server Card (/.well-known/mcp.json)</a>
+            <a href="/.well-known/ai-catalog.json">AI Catalog</a>
+            <a href="/.well-known/openapi.json">OpenAPI 3.1</a>
+            <a href="/llms.txt">/llms.txt</a>
+            <a href="/llms-full.txt">/llms-full.txt</a>
+            <a href="/health">/health</a>
+          </div>
         </article>
       </div>
     </section>
@@ -2874,10 +2944,10 @@ export function renderDocsPageWithCsp(): RenderedHtmlWithCsp {
   <dialog id="ui-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
     <div class="lightbox-head">
       <h3 id="lightbox-title">MCP Apps UI プレビュー</h3>
-      <button type="button" id="lightbox-close" class="lightbox-close">✕ 閉じる / Close</button>
+      <button type="button" id="lightbox-close" class="lightbox-close" autofocus>✕ 閉じる / Close</button>
     </div>
     <div class="lightbox-body">
-      <img id="lightbox-img" src="/docs/screenshots/01-classifier.png" alt="MCP Apps UI プレビュー" width="1200" height="1040">
+      <img id="lightbox-img" src="/docs/screenshots/01-classifier.png" alt="MCP Apps UI プレビュー" width="1200" height="1090">
     </div>
   </dialog>
 

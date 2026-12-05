@@ -132,4 +132,12 @@ describe("getDeadlineTimelineHandler — auth context, computed_cases, A2UI", ()
     const result = await getDeadlineTimelineHandler({ cases: makeCases(4) });
     expect(result.isError).toBe(true);
   });
+
+  it("rejects impossible calendar dates in cases[].expiry_date with disclaimer instead of throwing NaN ZodError", async () => {
+    const result = await getDeadlineTimelineHandler({
+      cases: [{ case_id: "bad-date", expiry_date: "2026-99-99", application_type: "renewal" }],
+    });
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as { text: string }).text).toContain("moj.go.jp/isa");
+  });
 });

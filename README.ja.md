@@ -133,7 +133,7 @@ SSW Compass は、日本の特定技能（SSW）および関連在留手続き�
 
 ## プライバシー・セキュリティ・プロトコル準拠
 
-- **ゼロ PII 設計**: 在留カード番号・パスポート番号・マイナンバー・氏名・完全な生年月日等は入力段階（`scrubInputForPII` + Cloud DLP）と出力サニタイザで遮断。時期指定は年月（`YYYY-MM`）のみ許可。
+- **ゼロ PII 設計**: 在留カード番号・パスポート番号・マイナンバー・氏名・完全な生年月日等は入力段階（`scrubInputForPII` + Cloud DLP）と出力サニタイザで遮断。生年月日は一切受け付けず、タイムライン算出は年月（`YYYY-MM`）、在留期限残日数・改正日フィルタ（`expiry_date` / `since`）は `YYYY-MM-DD` のみ許可。
 - **デュアルプロトコル方針**: 既定申告 `2025-11-25`、Server Card は `["2025-11-25", "2026-07-28"]` を広告し、RC 非対応クライアントへは `2025-11-25` へフォールバック。
 - **7 年 WORM 監査ログ**: Pro 承認イベント等は東京リージョン（`asia-northeast1`）の GCS WORM バケットに 7 年間追記専用で保存（個人情報の越境移転なし）。
 - **ディスカバリ & 公開ルート**: `/.well-known/mcp.json`, `/.well-known/mcp-server-card.json`, `/.well-known/ai-catalog.json`, `/.well-known/ai-plugin.json`, `/.well-known/openapi.json`, `/.well-known/openai-apps-challenge`, `/llms.txt`, `/llms-full.txt`, `/ogp.png`, `/docs`, `/privacy`, `/terms`, `/health`。

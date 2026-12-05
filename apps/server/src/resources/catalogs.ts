@@ -201,19 +201,40 @@ function listTemplateResources(
   };
 }
 
+function normalizeCatalogIndustry(industry: string): string {
+  if (industry === "automobile_repair") return "automobile_maintenance";
+  if (industry === "lodging") return "accommodation";
+  if (industry === "manufacturing" || industry === "electronics") {
+    return "industrial_products_manufacturing";
+  }
+  return industry;
+}
+
 async function formsByIndustry(industry: string): Promise<unknown[]> {
   const forms = await readJsonl("forms-catalog.jsonl");
+  if (industry === "all") return forms;
+  const canonical = normalizeCatalogIndustry(industry);
+  const targetTag = `industry:${canonical}`;
   return forms.filter((row) => {
     const rowIndustry = stringValue(row, "industry");
-    return rowIndustry === undefined || rowIndustry === "all" || rowIndustry === industry;
+    if (rowIndustry !== undefined) {
+      return rowIndustry === "all" || rowIndustry === canonical;
+    }
+    const appliesTo = stringArrayValue(row, "appliesTo");
+    const sectorTags = appliesTo.filter((tag) => tag.startsWith("industry:"));
+    if (sectorTags.length > 0) {
+      return sectorTags.includes(targetTag);
+    }
+    return true;
   });
 }
 
 async function sourcesByIndustry(industry: string): Promise<unknown[]> {
   const sources = await readJsonl("source-index.jsonl");
+  const canonical = normalizeCatalogIndustry(industry);
   return sources.filter((row) => {
     const tags = stringArrayValue(row, "tags");
-    return tags.includes(industry);
+    return tags.includes(industry) || tags.includes(canonical);
   });
 }
 

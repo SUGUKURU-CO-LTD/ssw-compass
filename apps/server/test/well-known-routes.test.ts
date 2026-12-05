@@ -164,6 +164,57 @@ describe("GET /docs (public documentation page)", () => {
     const fullMd = await (await fetch(`${baseUrl}/llms-full.txt`)).text();
     expect(fullMd).toContain("logistics_warehouse");
     expect(fullMd).toContain("在留資格「介護」");
+    expect(fullMd).toContain("原則不許可");
+    expect(fullMd).not.toContain("include_pending?");
+    expect(fullMd).not.toContain("`query?`");
+  });
+
+  it("filters ssw://catalog/forms/{industry} without cross-sector reference-form leakage and resolves legacy aliases", async () => {
+    const prevAuthMode = process.env["SSW_AUTH_MODE"];
+    process.env["SSW_AUTH_MODE"] = "anonymous";
+    try {
+      const rpcRead = async (uri: string) => {
+        const res = await fetch(`${baseUrl}/mcp`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "resources/read",
+            params: { uri },
+          }),
+        });
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as {
+          result: { contents: Array<{ text: string }> };
+        };
+        return JSON.parse(body.result.contents[0]?.text ?? "{}") as {
+          entries: Array<{ id: string }>;
+        };
+      };
+
+      const nursingCatalog = await rpcRead("ssw://catalog/forms/nursing_care");
+      const nursingIds = nursingCatalog.entries.map((e) => e.id);
+      expect(nursingIds).toContain("ssw1-nursing_care-table3");
+      expect(nursingIds).toContain("ref-sector-nursing_care-1-1-docx");
+      expect(nursingIds).not.toContain("ref-sector-construction-6-1-docx");
+      expect(nursingIds).not.toContain("ref-sector-railway-16-1-docx");
+
+      const legacyAuto = await rpcRead("ssw://catalog/forms/automobile_repair");
+      const legacyAutoIds = legacyAuto.entries.map((e) => e.id);
+      expect(legacyAutoIds).toContain("ssw1-automobile_maintenance-table3");
+      expect(legacyAutoIds).toContain("ref-sector-automobile_maintenance-8-1-docx");
+      expect(legacyAutoIds).not.toContain("ref-sector-nursing_care-1-1-docx");
+    } finally {
+      if (prevAuthMode === undefined) {
+        delete process.env["SSW_AUTH_MODE"];
+      } else {
+        process.env["SSW_AUTH_MODE"] = prevAuthMode;
+      }
+    }
   });
 
   it("serves GET /robots.txt allowing /docs, /llms.txt, /.well-known/ and AI crawlers", async () => {

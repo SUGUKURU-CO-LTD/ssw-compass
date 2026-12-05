@@ -53,6 +53,24 @@ function formatDeadlinesMarkdown(
     .join("\n");
 }
 
+function parseStrictIsoDateUtcMs(isoDate: string): number | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(isoDate);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utcMs = Date.UTC(year, month - 1, day);
+  const check = new Date(utcMs);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return utcMs;
+}
+
 function subtractThreeMonthsIsoDate(isoDate: string): string {
   const parts = isoDate.split("-");
   const year = Number(parts[0]);
@@ -108,6 +126,16 @@ export const getDeadlineTimelineHandler = instrumentTool(
     // Pro tier:  cases.length <= PRO_TIER_CASES_LIMIT (30)
     // Business:  unlimited
     if (args.cases !== undefined && args.cases.length > 0) {
+      const invalidCase = args.cases.find((c) => parseStrictIsoDateUtcMs(c.expiry_date) === null);
+      if (invalidCase !== undefined) {
+        return toToolErrorResult(
+          {
+            userMessage: `ケース「${invalidCase.case_id}」の expiry_date（"${invalidCase.expiry_date}"）が実在する暦日（YYYY-MM-DD）ではありません。`,
+          },
+          "get_deadline_timeline",
+          args.language,
+        );
+      }
       // auth from AsyncLocalStorage request context — anonymous = free tier
       const authContext = getRequestAuthContext();
       const tier = authContext.tier;

@@ -323,7 +323,7 @@ describe("lookupDocuments — catalog", () => {
     });
     expect(badDispatchDocs.map((d) => d.id)).toContain("dispatch_prohibited_sector_notice");
 
-    // 5. Food Service COE 50k cap warning, Construction MLIT plan, Auto Transport license, legacy manufacturing alias
+    // 5. Food Service 50k cap warning on BOTH coe and change (not renewal), Construction MLIT plan, Auto Transport license, legacy manufacturing alias
     const foodCoe = await lookupDocuments({
       visaCategory: "tokutei_ginou_1",
       industry: "food_service",
@@ -331,6 +331,57 @@ describe("lookupDocuments — catalog", () => {
       language: "ja",
     });
     expect(foodCoe.map((d) => d.id)).toContain("food_service_coe_quota_restriction_notice");
+
+    const foodChange = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "food_service",
+      procedure: "change",
+      language: "ja",
+    });
+    const foodChangeNotice = foodChange.find(
+      (d) => d.id === "food_service_coe_quota_restriction_notice",
+    );
+    expect(foodChangeNotice).toBeDefined();
+    expect(foodChangeNotice?.description).toContain("原則不許可");
+    expect(foodChangeNotice?.description).toContain("医療・福祉施設給食製造作業");
+
+    // SSW-1 auto maintenance does NOT leak SSW-2 experience form 8-3, and includes council/certified-shop prereq
+    const autoMaintSsw1 = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "automobile_maintenance",
+      procedure: "coe",
+      language: "ja",
+    });
+    expect(autoMaintSsw1.map((d) => d.id)).toContain(
+      "automobile_maintenance_certified_shop_and_council_cert",
+    );
+    expect(autoMaintSsw1.map((d) => d.id)).not.toContain(
+      "catalog:ref-sector-automobile_maintenance-8-3-docx",
+    );
+
+    // Railway surfaces JLPT N3 requirement for Transport Staff + pre-application council cert
+    const railwayDocs = await lookupDocuments({
+      visaCategory: "tokutei_ginou_1",
+      industry: "railway",
+      procedure: "coe",
+      language: "ja",
+    });
+    expect(railwayDocs.map((d) => d.id)).toContain("railway_council_and_jlpt_n3_notice");
+
+    // SSW-2 nursing_care returns only the transition notice without misleading SSW-1 sector pledges
+    expect(ssw2Nursing.map((d) => d.id)).not.toContain("catalog:ref-sector-nursing_care-1-1-docx");
+
+    // SSW-2 construction change includes SSW-2 skill/supervisory experience proof + fee sheet
+    const ssw2ConstructChange = await lookupDocuments({
+      visaCategory: "tokutei_ginou_2",
+      industry: "construction",
+      procedure: "change",
+      language: "ja",
+    });
+    expect(ssw2ConstructChange.map((d) => d.id)).toContain(
+      "ssw2_skill_and_supervisory_experience_cert",
+    );
+    expect(ssw2ConstructChange.map((d) => d.id)).toContain("domestic_fee_payment_sheet");
 
     const constructionChange = await lookupDocuments({
       visaCategory: "tokutei_ginou_1",

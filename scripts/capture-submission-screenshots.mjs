@@ -214,14 +214,23 @@ function renderClassifier(result) {
       <section class="classifier-step"><h4>4. 対象産業分野（全18分野対応）</h4>${chips(
         [
           ["agriculture", "農業"],
+          ["fishery", "漁業"],
           ["nursing_care", "介護"],
           ["construction", "建設"],
           ["industrial_products_manufacturing", "工業製品製造"],
+          ["building_cleaning", "ビルクリーニング"],
+          ["linen_supply", "リネンサプライ"],
+          ["automobile_maintenance", "自動車整備"],
+          ["aviation", "航空"],
+          ["accommodation", "宿泊"],
           ["food_manufacturing", "飲食料品製造"],
           ["food_service", "外食"],
-          ["logistics_warehouse", "物流倉庫"],
+          ["shipbuilding", "造船・舶用工業"],
           ["automobile_transportation", "自動車運送"],
-          ["linen_supply", "リネンサプライ"],
+          ["railway", "鉄道"],
+          ["logistics_warehouse", "物流倉庫"],
+          ["forestry", "林業"],
+          ["wood_products", "木材産業"],
         ],
         industry,
       )}</section>
@@ -815,9 +824,9 @@ const FIXTURES = {
       },
       {
         title_ja:
-          "特定技能「外食業」1号 認定証明書交付申請の上限措置（2026年4月13日〜）＆「介護」訪問系サービス解禁",
+          "特定技能「外食業」1号 5万人上限措置（2026年4月13日〜）＆「介護」訪問系サービス解禁",
         summary_ja:
-          "外食業1号は受入上限5万人到達見込みに伴い4月13日以降の認定申請が不交付。介護は要件充足＋事前適合確認で訪問系サービスに従事可。",
+          "外食業1号は上限5万人見込みに伴い4月13日以降の認定申請が不交付、国内変更申請も一部例外を除き原則不許可（更新・2号は通常審査）。介護は事前適合確認等で訪問系に従事可。",
         effective_date: "2026-04-13",
         impact_severity: "major",
         source_urls: ["https://www.moj.go.jp/isa/applications/ssw/03_00001.html"],
@@ -891,7 +900,7 @@ const timeline = FIXTURES.timeline;
 const zairyu = FIXTURES.zairyu;
 const lawUpdates = FIXTURES.lawUpdates;
 
-capturePng(renderClassifier(classifier), "01-classifier", 1040);
+capturePng(renderClassifier(classifier), "01-classifier", 1090);
 capturePng(renderChecklist(checklist), "02-documents-checklist", 1360);
 capturePng(renderSearch(search), "03-search-summary", 520);
 capturePng(renderTimeline(timeline), "04-deadline-timeline", 800);
