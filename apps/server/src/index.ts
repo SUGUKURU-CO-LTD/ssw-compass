@@ -146,7 +146,11 @@ function cacheableListReadMetadata(
   return null;
 }
 
-function addResultCacheMeta(payload: unknown, metadata: CacheMetadata): unknown {
+function addResultCacheMeta(
+  payload: unknown,
+  metadata: CacheMetadata,
+  isRcProtocol: boolean,
+): unknown {
   if (typeof payload !== "object" || payload === null) return payload;
   const rpc = payload as Record<string, unknown>;
   const result = rpc["result"];
@@ -157,6 +161,13 @@ function addResultCacheMeta(payload: unknown, metadata: CacheMetadata): unknown 
     ...rpc,
     result: {
       ...resultRecord,
+      ...(isRcProtocol
+        ? {
+            resultType: "complete",
+            ttlMs: metadata.ttlMs,
+            cacheScope: metadata.cacheScope,
+          }
+        : {}),
       _meta: {
         ...(typeof existingMeta === "object" && existingMeta !== null
           ? (existingMeta as Record<string, unknown>)
@@ -171,10 +182,14 @@ function addResultCacheMeta(payload: unknown, metadata: CacheMetadata): unknown 
   };
 }
 
-function addCacheMetaToResponseText(text: string, metadata: CacheMetadata): string {
+function addCacheMetaToResponseText(
+  text: string,
+  metadata: CacheMetadata,
+  isRcProtocol: boolean,
+): string {
   const trimmed = text.trim();
   if (trimmed.startsWith("{")) {
-    return JSON.stringify(addResultCacheMeta(JSON.parse(trimmed), metadata));
+    return JSON.stringify(addResultCacheMeta(JSON.parse(trimmed), metadata, isRcProtocol));
   }
   return text
     .split(/\r?\n/)
@@ -182,7 +197,7 @@ function addCacheMetaToResponseText(text: string, metadata: CacheMetadata): stri
       if (!line.startsWith("data:")) return line;
       const payload = line.slice("data:".length).trim();
       if (payload.length === 0 || payload === "[DONE]") return line;
-      return `data: ${JSON.stringify(addResultCacheMeta(JSON.parse(payload), metadata))}`;
+      return `data: ${JSON.stringify(addResultCacheMeta(JSON.parse(payload), metadata, isRcProtocol))}`;
     })
     .join("\n");
 }
@@ -206,7 +221,11 @@ function withoutContentLength(headers: unknown): unknown {
   return next;
 }
 
-function installCacheMetaResponseWrapper(res: Response, metadata: CacheMetadata): void {
+function installCacheMetaResponseWrapper(
+  res: Response,
+  metadata: CacheMetadata,
+  isRcProtocol: boolean,
+): void {
   const chunks: Buffer[] = [];
   const originalSetHeader = res.setHeader.bind(res) as (
     name: string,
@@ -244,7 +263,7 @@ function installCacheMetaResponseWrapper(res: Response, metadata: CacheMetadata)
       return originalEnd();
     }
     const raw = Buffer.concat(chunks).toString("utf8");
-    const transformed = addCacheMetaToResponseText(raw, metadata);
+    const transformed = addCacheMetaToResponseText(raw, metadata, isRcProtocol);
     if (!res.headersSent) {
       res.removeHeader("Content-Length");
     }
@@ -784,6 +803,10 @@ export function createApp(): Express {
         accept: req.header("Accept") ?? null,
         hasMcpMethodHeader: req.header("Mcp-Method") !== undefined,
         hasMcpSessionId: req.header("Mcp-Session-Id") !== undefined,
+        resourceUri:
+          rpcMethod === "resources/read" && typeof rpcParams?.["uri"] === "string"
+            ? rpcParams["uri"].slice(0, 128)
+            : null,
         clientInfoName:
           typeof rpcClientInfo?.["name"] === "string" ? rpcClientInfo["name"].slice(0, 64) : null,
         clientInfoVersion:
@@ -803,11 +826,12 @@ export function createApp(): Express {
     if (!enforceScopes(req, res)) {
       return;
     }
+    const isRcProtocol = req.header("MCP-Protocol-Version")?.trim() === RC_PROTOCOL_VERSION;
     normalizeRcProtocolVersionForSdk(req);
     const authCtx = (req as AuthedRequest).authContext ?? ANONYMOUS_AUTH_CONTEXT;
     const cacheMetadata = cacheableListReadMetadata(bodyMethod(req.body), authCtx);
     if (cacheMetadata !== null) {
-      installCacheMetaResponseWrapper(res, cacheMetadata);
+      installCacheMetaResponseWrapper(res, cacheMetadata, isRcProtocol);
     }
     const server = createMcpServer({ includeProTools: canListProTools(authCtx) });
     // Stateless: the SDK requires sessionIdGenerator to be explicitly undefined.
