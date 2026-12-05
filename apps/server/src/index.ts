@@ -137,7 +137,12 @@ function cacheableListReadMetadata(
       ? { ...CACHE_TIERS.A_PUBLIC_DAY, cacheScope: "private" }
       : CACHE_TIERS.A_PUBLIC_DAY;
   }
-  if (method === "resources/list" || method === "prompts/list" || method === "resources/read") {
+  if (
+    method === "resources/list" ||
+    method === "resources/templates/list" ||
+    method === "prompts/list" ||
+    method === "resources/read"
+  ) {
     return {
       ...CACHE_TIERS.A_PUBLIC_DAY,
       cacheGeneration: lawUpdatesCacheGeneration(LAW_UPDATES_DATASET_REVIEWED_DATE),
@@ -148,7 +153,7 @@ function cacheableListReadMetadata(
 
 function addResultCacheMeta(
   payload: unknown,
-  metadata: CacheMetadata,
+  metadata: CacheMetadata | null,
   isRcProtocol: boolean,
 ): unknown {
   if (typeof payload !== "object" || payload === null) return payload;
@@ -157,39 +162,56 @@ function addResultCacheMeta(
   if (typeof result !== "object" || result === null) return payload;
   const resultRecord = result as Record<string, unknown>;
   const existingMeta = resultRecord["_meta"];
+  const rcFields: Record<string, unknown> = {};
+  if (isRcProtocol) {
+    if (typeof resultRecord["resultType"] !== "string") {
+      rcFields["resultType"] = "complete";
+    }
+    if (metadata !== null) {
+      rcFields["ttlMs"] = metadata.ttlMs;
+      rcFields["cacheScope"] = metadata.cacheScope;
+    }
+  }
+  const nextResult: Record<string, unknown> = {
+    ...resultRecord,
+    ...rcFields,
+  };
+  if (metadata !== null) {
+    nextResult["_meta"] = {
+      ...(typeof existingMeta === "object" && existingMeta !== null
+        ? (existingMeta as Record<string, unknown>)
+        : {}),
+      ttlMs: metadata.ttlMs,
+      cacheScope: metadata.cacheScope,
+      ...(metadata.cacheGeneration === undefined
+        ? {}
+        : { cacheGeneration: metadata.cacheGeneration }),
+    };
+  }
   return {
     ...rpc,
-    result: {
-      ...resultRecord,
-      ...(isRcProtocol
-        ? {
-            resultType: "complete",
-            ttlMs: metadata.ttlMs,
-            cacheScope: metadata.cacheScope,
-          }
-        : {}),
-      _meta: {
-        ...(typeof existingMeta === "object" && existingMeta !== null
-          ? (existingMeta as Record<string, unknown>)
-          : {}),
-        ttlMs: metadata.ttlMs,
-        cacheScope: metadata.cacheScope,
-        ...(metadata.cacheGeneration === undefined
-          ? {}
-          : { cacheGeneration: metadata.cacheGeneration }),
-      },
-    },
+    result: nextResult,
   };
 }
 
 function addCacheMetaToResponseText(
   text: string,
-  metadata: CacheMetadata,
+  metadata: CacheMetadata | null,
   isRcProtocol: boolean,
 ): string {
   const trimmed = text.trim();
-  if (trimmed.startsWith("{")) {
-    return JSON.stringify(addResultCacheMeta(JSON.parse(trimmed), metadata, isRcProtocol));
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return JSON.stringify(
+          parsed.map((item) => addResultCacheMeta(item, metadata, isRcProtocol)),
+        );
+      }
+      return JSON.stringify(addResultCacheMeta(parsed, metadata, isRcProtocol));
+    } catch {
+      return text;
+    }
   }
   return text
     .split(/\r?\n/)
@@ -197,7 +219,11 @@ function addCacheMetaToResponseText(
       if (!line.startsWith("data:")) return line;
       const payload = line.slice("data:".length).trim();
       if (payload.length === 0 || payload === "[DONE]") return line;
-      return `data: ${JSON.stringify(addResultCacheMeta(JSON.parse(payload), metadata, isRcProtocol))}`;
+      try {
+        return `data: ${JSON.stringify(addResultCacheMeta(JSON.parse(payload), metadata, isRcProtocol))}`;
+      } catch {
+        return line;
+      }
     })
     .join("\n");
 }
@@ -210,7 +236,21 @@ function chunkToBuffer(chunk: unknown, encoding: BufferEncoding): Buffer {
 }
 
 function withoutContentLength(headers: unknown): unknown {
-  if (typeof headers !== "object" || headers === null || Array.isArray(headers)) {
+  if (Array.isArray(headers)) {
+    const filtered: unknown[] = [];
+    for (let i = 0; i < headers.length; i += 2) {
+      const key = headers[i];
+      if (typeof key === "string" && key.toLowerCase() === "content-length") {
+        continue;
+      }
+      filtered.push(key);
+      if (i + 1 < headers.length) {
+        filtered.push(headers[i + 1]);
+      }
+    }
+    return filtered;
+  }
+  if (typeof headers !== "object" || headers === null) {
     return headers;
   }
   const next: Record<string, unknown> = {};
@@ -223,7 +263,7 @@ function withoutContentLength(headers: unknown): unknown {
 
 function installCacheMetaResponseWrapper(
   res: Response,
-  metadata: CacheMetadata,
+  metadata: CacheMetadata | null,
   isRcProtocol: boolean,
 ): void {
   const chunks: Buffer[] = [];
@@ -248,27 +288,40 @@ function installCacheMetaResponseWrapper(
     return originalWriteHead(statusCode, withoutContentLength(reasonOrHeaders));
   }) as typeof res.writeHead;
 
-  res.write = ((chunk: unknown, encodingOrCb?: BufferEncoding | ((err?: Error) => void)) => {
+  res.write = ((
+    chunk: unknown,
+    encodingOrCb?: BufferEncoding | ((err?: Error | null) => void),
+    cb?: (err?: Error | null) => void,
+  ) => {
+    const callback = typeof encodingOrCb === "function" ? encodingOrCb : cb;
     const encoding = typeof encodingOrCb === "string" ? encodingOrCb : "utf8";
     chunks.push(chunkToBuffer(chunk, encoding));
+    callback?.(null);
     return true;
   }) as typeof res.write;
 
   res.end = ((chunk?: unknown, encodingOrCb?: BufferEncoding | (() => void), cb?: () => void) => {
+    const callback =
+      typeof chunk === "function"
+        ? (chunk as () => void)
+        : typeof encodingOrCb === "function"
+          ? encodingOrCb
+          : cb;
     const encoding = typeof encodingOrCb === "string" ? encodingOrCb : "utf8";
-    if (chunk !== undefined) {
+    if (chunk !== undefined && typeof chunk !== "function") {
       chunks.push(chunkToBuffer(chunk, encoding));
     }
     if (chunks.length === 0) {
-      return originalEnd();
+      return callback !== undefined ? originalEnd(callback) : originalEnd();
     }
     const raw = Buffer.concat(chunks).toString("utf8");
     const transformed = addCacheMetaToResponseText(raw, metadata, isRcProtocol);
     if (!res.headersSent) {
       res.removeHeader("Content-Length");
     }
-    const callback = typeof encodingOrCb === "function" ? encodingOrCb : cb;
-    return originalEnd(transformed, "utf8", callback);
+    return callback !== undefined
+      ? originalEnd(transformed, "utf8", callback)
+      : originalEnd(transformed, "utf8");
   }) as typeof res.end;
 }
 
@@ -353,7 +406,7 @@ export function validateMcpRoutingHeaders(req: Request, res: Response): boolean 
 }
 
 function normalizeRcProtocolVersionForSdk(req: Request): void {
-  if (req.header("MCP-Protocol-Version") !== RC_PROTOCOL_VERSION) {
+  if (req.header("MCP-Protocol-Version")?.trim() !== RC_PROTOCOL_VERSION) {
     return;
   }
   // @modelcontextprotocol/sdk 1.29.0 validates MCP-Protocol-Version against
@@ -366,7 +419,7 @@ function normalizeRcProtocolVersionForSdk(req: Request): void {
     for (let i = 0; i < req.rawHeaders.length; i += 2) {
       if (
         req.rawHeaders[i]?.toLowerCase() === "mcp-protocol-version" &&
-        req.rawHeaders[i + 1] === RC_PROTOCOL_VERSION
+        req.rawHeaders[i + 1]?.trim() === RC_PROTOCOL_VERSION
       ) {
         req.rawHeaders[i + 1] = "2025-11-25";
       }
@@ -829,9 +882,10 @@ export function createApp(): Express {
     const isRcProtocol = req.header("MCP-Protocol-Version")?.trim() === RC_PROTOCOL_VERSION;
     normalizeRcProtocolVersionForSdk(req);
     const authCtx = (req as AuthedRequest).authContext ?? ANONYMOUS_AUTH_CONTEXT;
-    const cacheMetadata = cacheableListReadMetadata(bodyMethod(req.body), authCtx);
-    if (cacheMetadata !== null) {
-      installCacheMetaResponseWrapper(res, cacheMetadata, isRcProtocol);
+    const cacheMetadata = cacheableListReadMetadata(rpcMethod, authCtx);
+    const shouldWrapRcResult = isRcProtocol && rpcMethod !== "initialize";
+    if (cacheMetadata !== null || shouldWrapRcResult) {
+      installCacheMetaResponseWrapper(res, cacheMetadata, shouldWrapRcResult);
     }
     const server = createMcpServer({ includeProTools: canListProTools(authCtx) });
     // Stateless: the SDK requires sessionIdGenerator to be explicitly undefined.

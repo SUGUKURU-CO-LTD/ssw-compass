@@ -164,6 +164,7 @@ describe("initialize negotiation (SDK-default fallback, current behavior locked)
     });
     expect(status).toBe(200);
     expect(body.result?.["protocolVersion"]).toBe(STABLE_VERSION);
+    expect(body.result?.["resultType"]).toBeUndefined();
   });
 
   it("echoes an older SDK-supported version when requested (2025-06-18)", async () => {
@@ -391,7 +392,7 @@ describe("inspector-style MCP contract", () => {
     });
   });
 
-  it("handles MCP 2026-07-28 RC non-initialize requests (tools/list, tools/call, resources/read with Mcp-Name URI)", async () => {
+  it("handles MCP 2026-07-28 RC non-initialize requests with required resultType and cache hints", async () => {
     const rcList = await postMcp(
       baseUrl,
       { jsonrpc: "2.0", id: "rc-list", method: "tools/list", params: {} },
@@ -402,6 +403,23 @@ describe("inspector-style MCP contract", () => {
     );
     expect(rcList.status).toBe(200);
     expect(toolNames(rcList.body)).toContain("list_visa_documents");
+    expect(rcList.body.result?.["resultType"]).toBe("complete");
+    expect(rcList.body.result?.["ttlMs"]).toBe(CACHE_TIERS.A_PUBLIC_DAY.ttlMs);
+    expect(rcList.body.result?.["cacheScope"]).toBe("public");
+
+    const rcTemplates = await postMcp(
+      baseUrl,
+      { jsonrpc: "2.0", id: "rc-templates", method: "resources/templates/list", params: {} },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "resources/templates/list",
+      },
+    );
+    expect(rcTemplates.status).toBe(200);
+    expect(rcTemplates.body.error).toBeUndefined();
+    expect(rcTemplates.body.result?.["resultType"]).toBe("complete");
+    expect(rcTemplates.body.result?.["ttlMs"]).toBe(CACHE_TIERS.A_PUBLIC_DAY.ttlMs);
+    expect(rcTemplates.body.result?.["cacheScope"]).toBe("public");
 
     const rcCall = await postMcp(
       baseUrl,
@@ -430,6 +448,56 @@ describe("inspector-style MCP contract", () => {
     expect(rcCall.status).toBe(200);
     expect(rcCall.body.error).toBeUndefined();
     expect(rcCall.body.result?.["isError"]).toBeFalsy();
+    expect(rcCall.body.result?.["resultType"]).toBe("complete");
+    expect(rcCall.body.result?.["ttlMs"]).toBeUndefined();
+    expect(rcCall.body.result?.["cacheScope"]).toBeUndefined();
+
+    const rcCallValidationErr = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "rc-call-invalid",
+        method: "tools/call",
+        params: {
+          name: "search_visa",
+          arguments: {},
+        },
+      },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "search_visa",
+      },
+    );
+    expect(rcCallValidationErr.status).toBe(200);
+    expect(rcCallValidationErr.body.result?.["isError"]).toBe(true);
+    expect(rcCallValidationErr.body.result?.["resultType"]).toBe("complete");
+
+    const rcPrompt = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "rc-prompt-get",
+        method: "prompts/get",
+        params: {
+          name: "ssw_route_and_documents",
+          arguments: {
+            current_status: "技能実習2号",
+            target_status: "特定技能1号",
+            industry: "農業",
+          },
+        },
+      },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "prompts/get",
+        "Mcp-Name": "ssw_route_and_documents",
+      },
+    );
+    expect(rcPrompt.status).toBe(200);
+    expect(rcPrompt.body.error).toBeUndefined();
+    expect(rcPrompt.body.result?.["resultType"]).toBe("complete");
+    expect(rcPrompt.body.result?.["ttlMs"]).toBeUndefined();
 
     const rcRead = await postMcp(
       baseUrl,
@@ -447,8 +515,89 @@ describe("inspector-style MCP contract", () => {
     );
     expect(rcRead.status).toBe(200);
     expect(rcRead.body.error).toBeUndefined();
+    expect(rcRead.body.result?.["resultType"]).toBe("complete");
+    expect(rcRead.body.result?.["ttlMs"]).toBe(CACHE_TIERS.A_PUBLIC_DAY.ttlMs);
+    expect(rcRead.body.result?.["cacheScope"]).toBe("public");
     const contents = rcRead.body.result?.["contents"] as Array<{ uri: string }> | undefined;
     expect(contents?.[0]?.uri).toBe("ssw://catalog/manifest");
+  });
+
+  it("does not inject top-level resultType on 2025-11-25 requests", async () => {
+    const legacyCall = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "legacy-call",
+        method: "tools/call",
+        params: {
+          name: "list_law_updates",
+          arguments: { language: "ja", category: "all", affecting_role: "all", limit: 1 },
+        },
+      },
+      { "MCP-Protocol-Version": STABLE_VERSION },
+    );
+    expect(legacyCall.status).toBe(200);
+    expect(legacyCall.body.result?.["resultType"]).toBeUndefined();
+
+    const legacyTemplates = await postMcp(
+      baseUrl,
+      { jsonrpc: "2.0", id: "legacy-templates", method: "resources/templates/list", params: {} },
+      { "MCP-Protocol-Version": STABLE_VERSION },
+    );
+    expect(legacyTemplates.status).toBe(200);
+    expect(legacyTemplates.body.result?.["resultType"]).toBeUndefined();
+    expect(legacyTemplates.body.result?._meta).toMatchObject({
+      ttlMs: CACHE_TIERS.A_PUBLIC_DAY.ttlMs,
+      cacheScope: "public",
+    });
+  });
+
+  it("handles whitespace-padded 2026-07-28 header, ping, and 202 notifications cleanly", async () => {
+    const paddedCall = await postMcp(
+      baseUrl,
+      {
+        jsonrpc: "2.0",
+        id: "rc-padded-call",
+        method: "tools/call",
+        params: {
+          name: "list_law_updates",
+          arguments: { language: "ja", category: "all", affecting_role: "all", limit: 1 },
+        },
+      },
+      {
+        "MCP-Protocol-Version": ` ${RC_VERSION} `,
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "list_law_updates",
+      },
+    );
+    expect(paddedCall.status).toBe(200);
+    expect(paddedCall.body.error).toBeUndefined();
+    expect(paddedCall.body.result?.["resultType"]).toBe("complete");
+
+    const rcPing = await postMcp(
+      baseUrl,
+      { jsonrpc: "2.0", id: "rc-ping", method: "ping", params: {} },
+      {
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "ping",
+      },
+    );
+    expect(rcPing.status).toBe(200);
+    expect(rcPing.body.error).toBeUndefined();
+    expect(rcPing.body.result?.["resultType"]).toBe("complete");
+
+    const notifRes = await fetch(`${baseUrl}/mcp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": RC_VERSION,
+        "Mcp-Method": "notifications/initialized",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+    });
+    expect(notifRes.status).toBe(202);
+    expect(await notifRes.text()).toBe("");
   });
 });
 

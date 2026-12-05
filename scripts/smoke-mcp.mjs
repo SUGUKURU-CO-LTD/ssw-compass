@@ -315,9 +315,10 @@ const docsCallCoe = await rpc(
 );
 expect(
   !docsCallCoe.payload.result?.isError &&
+    docsCallCoe.payload.result?.resultType === "complete" &&
     Array.isArray(docsCallCoe.payload.result?.structuredContent?.documents) &&
     docsCallCoe.payload.result.structuredContent.documents.length > 8,
-  "list_visa_documents (listed_company × nursing_care × coe) succeeds under RC routing headers",
+  "list_visa_documents (listed_company × nursing_care × coe) succeeds with resultType=complete under RC routing headers",
 );
 
 const rcUiRead = await rpc(
@@ -332,8 +333,9 @@ const rcUiRead = await rpc(
   },
 );
 expect(
-  rcUiRead.payload.result?.contents?.[0]?.mimeType === "text/html;profile=mcp-app",
-  "resources/read succeeds with SEP-2243 Mcp-Name URI under MCP-Protocol-Version 2026-07-28",
+  rcUiRead.payload.result?.resultType === "complete" &&
+    rcUiRead.payload.result?.contents?.[0]?.mimeType === "text/html;profile=mcp-app",
+  "resources/read succeeds with resultType=complete and SEP-2243 Mcp-Name URI under MCP-Protocol-Version 2026-07-28",
 );
 
 console.log("\nMCP smoke completed.");
