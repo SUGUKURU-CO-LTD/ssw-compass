@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { EXTENSION_ID, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   ANONYMOUS_AUTH_CONTEXT,
@@ -446,7 +447,16 @@ export function handleServerDiscover(req: Request, res: Response): boolean {
       protocolVersions: versions,
       // T10 ③: serverInfo.version は server.ts SERVER_INFO / Server Card と統一 (2.2.0)。
       serverInfo,
-      capabilities: { tools: {}, resources: {}, prompts: {} },
+      capabilities: {
+        tools: {},
+        resources: {},
+        prompts: {},
+        extensions: {
+          [EXTENSION_ID]: {
+            mimeTypes: [RESOURCE_MIME_TYPE],
+          },
+        },
+      },
       _meta: {
         "io.modelcontextprotocol/serverInfo": serverInfo,
       },

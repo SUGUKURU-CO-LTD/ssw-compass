@@ -16,6 +16,7 @@ import {
   pickUiLanguage,
   renderLocalizedErrorNotice,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
   setInnerHTML,
 } from "@ssw/ui-bridge";
 import { type ExtendedTimelineOutput, render } from "./render.js";
@@ -33,7 +34,7 @@ let referenceYearMonth = "";
 
 setInnerHTML(root, renderSkeleton(currentLang));
 
-const app = new App({ name: "SSW", version: "1.0.0" }, {});
+const app = new App({ name: "SSW", version: "1.0.0" }, SSW_INTERACTIVE_APP_CAPABILITIES);
 
 async function recalculateTimeline(
   nextEventContext: GetDeadlineTimelineInput["eventContext"],

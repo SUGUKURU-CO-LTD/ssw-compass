@@ -15,7 +15,10 @@ export function registerGetDeadlineTimelineUiResource(server: McpServer): void {
       server,
       name,
       uri,
-      { description: "SSW Compass — deadline timeline UI" },
+      {
+        description: "SSW Compass — deadline timeline UI",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-timeline");
         return {

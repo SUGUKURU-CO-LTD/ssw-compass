@@ -15,7 +15,10 @@ export function registerClassifyProcedureUiResource(server: McpServer): void {
       server,
       name,
       uri,
-      { description: "SSW Compass — procedure classification UI" },
+      {
+        description: "SSW Compass — procedure classification UI",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-classify");
         return {

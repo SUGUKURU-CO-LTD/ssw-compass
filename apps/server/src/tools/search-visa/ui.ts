@@ -15,7 +15,10 @@ export function registerSearchVisaUiResource(server: McpServer): void {
       server,
       name,
       uri,
-      { description: "SSW Compass — search results UI" },
+      {
+        description: "SSW Compass — search results UI",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-search");
         return {

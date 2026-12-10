@@ -332,7 +332,7 @@ export function render(
       : "";
 
   const fullHtml = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     <article class="decision classifier" tabindex="0" aria-label="${escapeAttr(label)}">
       <h3>${escapeAttr(t.title)}: ${escapeAttr(label)}</h3>
@@ -436,7 +436,7 @@ export function render(
   });
 
   setInnerHTML(rootEl, sanitized);
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
   wireExternalGovLinks(rootEl, cb.app);
 
   rootEl.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((button) => {

@@ -159,7 +159,8 @@
       .ssw-progress::-webkit-progress-bar { background: var(--ssw-bg-muted); border-radius: 999px; }
       .ssw-progress::-webkit-progress-value { background: var(--ssw-accent); border-radius: 999px; }
       .ssw-progress::-moz-progress-bar { background: var(--ssw-accent); border-radius: 999px; }
-      .ssw-toolbar { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+      [data-display-mode="fullscreen"] #root { max-width: 1280px; }
+      .ssw-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
       .ssw-lang-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--ssw-border); background: var(--ssw-bg-muted); }
       .ssw-lang-btn {
         border: none; background: transparent; color: var(--ssw-fg-muted);

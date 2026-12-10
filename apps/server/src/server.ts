@@ -1,3 +1,4 @@
+import { EXTENSION_ID, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { validateToolAnnotations } from "./hitl/validate-annotations.js";
 import { registerWorkflowPrompts } from "./prompts/workflows.js";
@@ -66,6 +67,11 @@ export function createMcpServer(options: CreateMcpServerOptions = {}): McpServer
       tools: {},
       resources: {},
       prompts: {},
+      extensions: {
+        [EXTENSION_ID]: {
+          mimeTypes: [RESOURCE_MIME_TYPE],
+        },
+      },
     },
   });
   registerSearchVisaTool(server);

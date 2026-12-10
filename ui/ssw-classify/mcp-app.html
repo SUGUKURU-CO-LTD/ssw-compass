@@ -77,7 +77,8 @@
       .assumptions { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--ssw-bg-muted); font-size: 0.875rem; }
       .assumptions summary { cursor: pointer; color: var(--ssw-fg-muted); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
       .assumptions ul { margin: 6px 0 0; padding-left: 18px; }
-      .ssw-toolbar { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+      [data-display-mode="fullscreen"] #root { max-width: 1280px; }
+      .ssw-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
       .ssw-lang-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--ssw-border); background: var(--ssw-bg-muted); }
       .ssw-lang-btn { border: none; background: transparent; color: var(--ssw-fg-muted); font: inherit; font-size: 0.875rem; line-height: 1; padding: 8px 12px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; }
       .ssw-lang-btn--active { background: var(--ssw-bg); color: var(--ssw-fg); font-weight: 700; }

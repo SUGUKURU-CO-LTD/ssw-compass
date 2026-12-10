@@ -15,7 +15,10 @@ export function registerValidateZairyuCompatibilityUiResource(server: McpServer)
       server,
       name,
       uri,
-      { description: "SSW Compass — zairyu compatibility warning UI" },
+      {
+        description: "SSW Compass — zairyu compatibility warning UI",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-validate");
         return {

@@ -15,7 +15,10 @@ export function registerListVisaDocumentsUiResource(server: McpServer): void {
       server,
       name,
       uri,
-      { description: "SSW Compass — document checklist UI with Commit Moment" },
+      {
+        description: "SSW Compass — document checklist UI with Commit Moment",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-checklist");
         return {

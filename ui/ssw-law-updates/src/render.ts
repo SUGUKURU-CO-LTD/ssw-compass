@@ -270,7 +270,7 @@ export function render(
           .join("")}</ul>`;
 
   const html = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     <section class="summary-card" aria-labelledby="ssw-law-updates-heading">
       <div class="summary-header">
@@ -300,7 +300,7 @@ export function render(
       ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
     }),
   );
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
   wireExternalGovLinks(rootEl, cb.app);
 
   for (const btn of Array.from(

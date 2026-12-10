@@ -10,7 +10,10 @@ export function registerPrepareDocumentPackageUiResource(server: McpServer): voi
     server,
     "ssw-package-ui",
     UI_RESOURCE_URI,
-    { description: "SSW Compass — document package UI (Pro)" },
+    {
+      description: "SSW Compass — document package UI (Pro)",
+      _meta: buildWidgetResourceMeta(),
+    },
     async () => {
       const text = await loadUiHtml("ssw-package");
       return {

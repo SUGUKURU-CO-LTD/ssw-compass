@@ -41,13 +41,19 @@ export {
   canCallServerTools,
   canOpenLinks,
   canSendChatPrompt,
+  canToggleFullscreen,
   canUpdateContext,
+  type DisplayModeAppLike,
   type HostCapabilitiesLike,
   type HostContextLike,
+  type HostDisplayMode,
   type HostStyleVariables,
   type HostTheme,
+  isFullscreenDisplayMode,
   isReducedMotionPreferred,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
+  toggleFullscreenDisplayMode,
 } from "./host-context.js";
 export { renderLanguageToggle, wireLanguageToggle } from "./lang-toggle.js";
 export { pickUiLanguage } from "./language.js";

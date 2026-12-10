@@ -18,6 +18,7 @@ import {
   pickUiLanguage,
   renderLocalizedErrorNotice,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
   setInnerHTML,
 } from "@ssw/ui-bridge";
 import { type EmploymentMode, render } from "./render.js";
@@ -36,7 +37,7 @@ let lastValidateArgs: Record<string, unknown> | undefined;
 
 setInnerHTML(root, renderSkeleton(currentLang));
 
-const app = new App({ name: "SSW", version: "1.0.0" }, {});
+const app = new App({ name: "SSW", version: "1.0.0" }, SSW_INTERACTIVE_APP_CAPABILITIES);
 
 async function recheckServer(): Promise<void> {
   if (!canCallServerTools(app) || lastValidateArgs === undefined) return;
@@ -68,6 +69,7 @@ function rerender(): void {
 
   runWithViewTransition(() => {
     render(result, currentLang, root, {
+      app,
       employmentMode,
       renewalApplicationAccepted,
       intendedIndustry,

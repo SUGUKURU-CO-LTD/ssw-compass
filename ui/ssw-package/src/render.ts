@@ -181,7 +181,7 @@ export function render(
       "get_deadline_timeline",
     ];
     const html = `
-      <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+      <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
       ${renderL1Notice(lang)}
       <article class="upgrade-card" aria-label="${escapeAttr(t.upgradeHeading)}">
         <span class="upgrade-badge">${escapeHtml(t.upgradeBadge)}</span>
@@ -208,7 +208,7 @@ export function render(
         ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
       }),
     );
-    wireLanguageToggle(rootEl, cb.onLangChange);
+    wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
     wireExternalGovLinks(rootEl, cb.app);
     return;
   }
@@ -276,7 +276,7 @@ export function render(
       : "";
 
   const html = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     <article class="panel" aria-label="${escapeAttr(t.heading)}">
       <h2>${escapeHtml(t.heading)}</h2>
@@ -300,7 +300,7 @@ export function render(
       ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
     }),
   );
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
 
   const keyInput = rootEl.querySelector<HTMLInputElement>("#ssw-pkg-idempotency");
   rootEl.querySelector("#ssw-pkg-refresh")?.addEventListener("click", () => {

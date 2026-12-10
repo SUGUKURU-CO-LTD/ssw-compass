@@ -1,7 +1,11 @@
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import type { SupportedLanguage, UILanguage } from "@ssw/shared-types";
 import { pickSupportedLanguage, renderLocalizedErrorNotice } from "./error-i18n.js";
-import { applyHostThemeAndStyles, type HostContextLike } from "./host-context.js";
+import {
+  applyHostThemeAndStyles,
+  type HostContextLike,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
+} from "./host-context.js";
 import { pickUiLanguage } from "./language.js";
 import { extractToolResultText } from "./notice.js";
 import { setInnerHTML } from "./trusted-html.js";
@@ -34,7 +38,10 @@ export async function bootstrapWidget<TStructured>(
 
   setInnerHTML(options.rootEl, options.renderSkeleton(currentLang));
 
-  const app = new App({ name: options.appName, version: options.appVersion }, {});
+  const app = new App(
+    { name: options.appName, version: options.appVersion },
+    SSW_INTERACTIVE_APP_CAPABILITIES,
+  );
 
   app.onhostcontextchanged = (params: HostContextLike) => {
     applyHostThemeAndStyles(params);

@@ -17,6 +17,7 @@ import {
   pickUiLanguage,
   renderLocalizedErrorNotice,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
   setInnerHTML,
 } from "@ssw/ui-bridge";
 import { type ClassifierState, isApplicant, isIndustry, isOrganization, render } from "./render.js";
@@ -39,7 +40,7 @@ let currentState: ClassifierState = {
 const root = getElement("root", HTMLDivElement);
 setInnerHTML(root, renderSkeleton(currentLang));
 
-const app = new App({ name: "SSW", version: "1.0.0" }, {});
+const app = new App({ name: "SSW", version: "1.0.0" }, SSW_INTERACTIVE_APP_CAPABILITIES);
 
 app.onhostcontextchanged = (params: HostContextLike) => {
   applyHostThemeAndStyles(params);

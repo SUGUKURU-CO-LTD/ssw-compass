@@ -429,7 +429,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
     : "";
 
   const fullHtml = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     ${controlsHtml}
     <div class="progress-bar" id="ssw-checklist-actions" role="group" aria-label="${escapeAttr(t.progress)}">
@@ -456,7 +456,7 @@ export function render(ctx: RenderContext, rootEl: HTMLElement, cb: RenderCallba
   });
   setInnerHTML(rootEl, sanitized);
 
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
   wireExternalGovLinks(rootEl, cb.app);
 
   rootEl.querySelector("#ssw-omission-toggle")?.addEventListener("click", () => {

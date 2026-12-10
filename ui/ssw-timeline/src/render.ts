@@ -281,7 +281,7 @@ export function render(
       : "";
 
   const fullHtml = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     ${controlsHtml}
     ${casesHtml}
@@ -303,7 +303,7 @@ export function render(
   });
 
   setInnerHTML(rootEl, sanitized);
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
   wireExternalGovLinks(rootEl, cb.app);
 
   const monthInput = rootEl.querySelector<HTMLInputElement>("#ssw-ref-month");

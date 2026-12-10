@@ -15,7 +15,10 @@ export function registerListLawUpdatesUiResource(server: McpServer): void {
       server,
       name,
       uri,
-      { description: "SSW Compass — law updates UI" },
+      {
+        description: "SSW Compass — law updates UI",
+        _meta: buildWidgetResourceMeta(),
+      },
       async () => {
         const text = await loadUiHtml("ssw-law-updates");
         return {

@@ -69,9 +69,17 @@ export type OpenAiWidgetCspMeta = {
  * UI resource の `_meta` 全体 (ui.csp + openai/widgetCSP の併記)。
  * The full UI resource `_meta` (co-declaring ui.csp + openai/widgetCSP).
  * `_meta` resource UI lengkap (mendeklarasikan ui.csp + openai/widgetCSP bersama).
+ *
+ * 注意: `_meta.ui.domain` はホスト固有の専用サンドボックスホスト名
+ * (Claude では `{sha256(mcpUrl).slice(0,32)}.claudemcpcontent.com`、OpenAI では
+ * `*.oaiusercontent.com`) を指定するフィールドであり、`https://mcp.ssw-compass.jp` のような
+ * サーバー URL を入れると Claude が検証エラーでウィジェット描画を拒否する。
+ * 本ウィジェットは外部 fetch を行わず (`connectDomains: []`) 複数ホスト・複数エンドポイント
+ * (`/mcp`, `/`, `/v1/mcp`) で共用するため、`ui.domain` は省略して各ホスト既定の
+ * サンドボックスオリジンを使用させ、OpenAI 用の `openai/widgetDomain` のみ維持する。
  */
 export type WidgetResourceMeta = {
-  ui: { domain: string; prefersBorder: boolean; csp: UiCspMeta };
+  ui: { prefersBorder: boolean; csp: UiCspMeta };
   "openai/widgetDomain": string;
   "openai/widgetCSP": OpenAiWidgetCspMeta;
 };
@@ -121,7 +129,6 @@ export function buildOpenAiWidgetCsp(): OpenAiWidgetCspMeta {
 export function buildWidgetResourceMeta(): WidgetResourceMeta {
   return {
     ui: {
-      domain: WIDGET_DOMAIN,
       prefersBorder: true,
       csp: buildUiCsp(),
     },

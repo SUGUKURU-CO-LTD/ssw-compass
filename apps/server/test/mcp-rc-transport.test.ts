@@ -114,7 +114,7 @@ describe("MCP 2026-07-28 transport adapter", () => {
     expect(holder.status).toBe(400);
   });
 
-  it("returns server/discover capabilities", () => {
+  it("returns server/discover capabilities including MCP Apps extension", () => {
     const req = makeReq({
       body: { jsonrpc: "2.0", id: 1, method: "server/discover", params: {} },
     });
@@ -127,7 +127,16 @@ describe("MCP 2026-07-28 transport adapter", () => {
       id: 1,
       result: {
         serverInfo: { name: "ssw-mcp" },
+        capabilities: {
+          extensions: {
+            "io.modelcontextprotocol/ui": {
+              mimeTypes: ["text/html;profile=mcp-app"],
+            },
+          },
+        },
       },
     });
+    const result = (holder.body as { result: { capabilities: Record<string, unknown> } }).result;
+    expect(result.capabilities["logging"]).toBeUndefined();
   });
 });

@@ -229,7 +229,7 @@ export function render(
     : `<p class="empty-state" role="status">${escapeAttr(t.empty)}</p>`;
 
   const fullHtml = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     <article class="summary-card">
       <div class="summary-header">
@@ -256,7 +256,7 @@ export function render(
   });
 
   setInnerHTML(rootEl, sanitized);
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
   wireExternalGovLinks(rootEl, cb.app);
 
   rootEl.querySelector("#ssw-toggle-sources")?.addEventListener("click", cb.onToggleSources);

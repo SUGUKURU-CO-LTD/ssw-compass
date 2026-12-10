@@ -4,9 +4,15 @@ import {
   canCallServerTools,
   canOpenLinks,
   canSendChatPrompt,
+  canToggleFullscreen,
   canUpdateContext,
+  type HostDisplayMode,
+  isFullscreenDisplayMode,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
+  toggleFullscreenDisplayMode,
 } from "../src/host-context.js";
+import { renderLanguageToggle } from "../src/lang-toggle.js";
 
 describe("host capability checks", () => {
   it("hides chat/context actions in global view when message/updateModelContext are absent", () => {
@@ -41,6 +47,41 @@ describe("host capability checks", () => {
     expect(canOpenLinks(undefined)).toBe(false);
     expect(canCallServerTools({ getHostCapabilities: () => undefined })).toBe(true);
     expect(canCallServerTools({ getHostCapabilities: () => ({}) })).toBe(false);
+  });
+
+  it("advertises inline + fullscreen interactive display modes and toggles cleanly", async () => {
+    expect(SSW_INTERACTIVE_APP_CAPABILITIES).toEqual({
+      availableDisplayModes: ["inline", "fullscreen"],
+    });
+    expect(canToggleFullscreen(undefined)).toBe(false);
+    expect(
+      canToggleFullscreen({
+        getHostContext: () => ({ displayMode: "inline", availableDisplayModes: ["inline"] }),
+        requestDisplayMode: async ({ mode }) => ({ mode }),
+      }),
+    ).toBe(false);
+
+    let mode: HostDisplayMode = "inline";
+    const fullscreenApp = {
+      getHostContext: () => ({
+        displayMode: mode,
+        availableDisplayModes: ["inline", "fullscreen"] as const,
+      }),
+      requestDisplayMode: vi.fn(async ({ mode: next }: { mode: HostDisplayMode }) => {
+        mode = next;
+        return { mode };
+      }),
+    };
+    expect(canToggleFullscreen(fullscreenApp)).toBe(true);
+    expect(isFullscreenDisplayMode(fullscreenApp)).toBe(false);
+    expect(renderLanguageToggle("ja", fullscreenApp)).toContain('data-ssw-display-toggle="true"');
+    expect(renderLanguageToggle("ja")).not.toContain("data-ssw-display-toggle");
+
+    const toggled = await toggleFullscreenDisplayMode(fullscreenApp);
+    expect(toggled).toBe("fullscreen");
+    expect(isFullscreenDisplayMode(fullscreenApp)).toBe(true);
+    const toggledBack = await toggleFullscreenDisplayMode(fullscreenApp);
+    expect(toggledBack).toBe("inline");
   });
 });
 

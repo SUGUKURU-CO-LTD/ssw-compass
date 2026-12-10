@@ -10,6 +10,7 @@ import {
   DOMPURIFY_URI_SAFE_ATTR,
   escapeAttr,
   escapeHtml,
+  type OpenLinkAppLike,
   renderDisclaimerNote,
   renderL1Notice,
   renderLanguageToggle,
@@ -161,6 +162,7 @@ const I18N = {
 } as const;
 
 export interface ValidateCallbacks {
+  app?: OpenLinkAppLike | undefined;
   employmentMode: EmploymentMode;
   renewalApplicationAccepted: boolean;
   intendedIndustry: SswIndustry;
@@ -256,7 +258,7 @@ export function render(
     .join("");
 
   const html = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang)}</div>
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
     ${renderL1Notice(lang)}
     ${illegalBanner}
     <div class="traffic-card traffic-card--${escapeAttr(effectiveCompatibility)}" role="status" aria-live="polite">
@@ -287,7 +289,7 @@ export function render(
       ADD_URI_SAFE_ATTR: [...DOMPURIFY_URI_SAFE_ATTR],
     }),
   );
-  wireLanguageToggle(rootEl, cb.onLangChange);
+  wireLanguageToggle(rootEl, cb.onLangChange, cb.app);
 
   for (const btn of Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-emp-mode]"))) {
     btn.addEventListener("click", () => {

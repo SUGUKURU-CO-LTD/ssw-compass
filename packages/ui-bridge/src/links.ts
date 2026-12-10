@@ -1,4 +1,4 @@
-import type { HostCapabilitiesLike } from "./host-context.js";
+import type { DisplayModeAppLike, HostCapabilitiesLike } from "./host-context.js";
 
 /**
  * 一次情報 (官公庁 *.go.jp) リンクおよび Pro 誘導リンクの許可リスト。
@@ -103,7 +103,7 @@ export function formatNeutralizedUrl(url: string): string {
   }
 }
 
-export interface OpenLinkAppLike {
+export interface OpenLinkAppLike extends DisplayModeAppLike {
   getHostCapabilities?: () => HostCapabilitiesLike;
   openLink?: (params: { url: string }) => Promise<{ isError?: boolean | undefined }>;
 }

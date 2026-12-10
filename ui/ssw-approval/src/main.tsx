@@ -11,6 +11,7 @@ import {
   pickUiLanguage,
   renderLocalizedErrorNotice,
   runWithViewTransition,
+  SSW_INTERACTIVE_APP_CAPABILITIES,
   setInnerHTML,
 } from "@ssw/ui-bridge";
 import {
@@ -42,7 +43,7 @@ let capturedInput: ApprovalCapturedInput = {
 
 setInnerHTML(root, renderSkeleton(currentLang));
 
-const app = new App({ name: "SSW", version: "1.0.0" }, {});
+const app = new App({ name: "SSW", version: "1.0.0" }, SSW_INTERACTIVE_APP_CAPABILITIES);
 
 async function submitDecision(decision: "approve" | "edit" | "reject"): Promise<void> {
   if (!canCallServerTools(app) || currentOutput === null || !("case_id" in currentOutput)) return;

@@ -142,6 +142,12 @@ expect(
   init.payload.result?.capabilities?.resources !== undefined,
   "initialize advertises resources",
 );
+expect(
+  init.payload.result?.capabilities?.extensions?.["io.modelcontextprotocol/ui"]?.mimeTypes?.includes(
+    "text/html;profile=mcp-app",
+  ) === true,
+  "initialize advertises MCP Apps io.modelcontextprotocol/ui extension",
+);
 
 await fetch(mcpUrl, {
   method: "POST",
@@ -204,6 +210,10 @@ for (let i = 0; i < REQUIRED_UI_RESOURCES.length; i += 1) {
   expect(
     typeof content?.text === "string" && content.text.includes("trusted-types"),
     `${uri} includes Trusted Types CSP`,
+  );
+  expect(
+    content?._meta?.ui?.domain === undefined,
+    `${uri} omits invalid _meta.ui.domain for Claude compatibility`,
   );
 }
 

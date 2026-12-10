@@ -33,6 +33,7 @@ interface ResourceContents {
 interface CapturedResource {
   name: string;
   uri: string;
+  configMeta?: Record<string, unknown> | undefined;
   read: () => Promise<ResourceContents>;
 }
 
@@ -49,10 +50,10 @@ vi.mock("@modelcontextprotocol/ext-apps/server", async (importOriginal) => {
       _server: unknown,
       name: string,
       uri: string,
-      _meta: unknown,
+      config: { _meta?: Record<string, unknown> } | undefined,
       read: () => Promise<ResourceContents>,
     ) => {
-      captured.push({ name, uri, read });
+      captured.push({ name, uri, configMeta: config?._meta, read });
     },
   };
 });
@@ -97,9 +98,10 @@ describe("buildOpenAiWidgetCsp / buildWidgetResourceMeta (T12)", () => {
     expect(openai.resource_domains).toEqual([]);
   });
 
-  it("co-declares the legacy MCP/Anthropic ui.csp shape (dual-host)", () => {
+  it("co-declares ui.csp and omits host-specific ui.domain for Claude sandbox", () => {
     const meta = buildWidgetResourceMeta();
-    expect(meta.ui.domain).toBe("https://mcp.ssw-compass.jp");
+    expect("domain" in meta.ui).toBe(false);
+    expect((meta.ui as { domain?: unknown }).domain).toBeUndefined();
     expect(meta["openai/widgetDomain"]).toBe("https://mcp.ssw-compass.jp");
     expect(meta.ui.prefersBorder).toBe(true);
     expect(meta.ui.csp).toEqual({
@@ -136,11 +138,20 @@ describe("UI resource registrations declare openai/widgetCSP (T12)", () => {
       const meta = result.contents[0]?._meta;
       expect(meta, `missing _meta for ${resource.name}`).toBeDefined();
 
-      // MCP/Anthropic 系 ui.csp が温存されていること。
+      // Listing-level _meta (resources/list) と content-level _meta (resources/read) の双方で
+      // MCP/Anthropic 系 ui.csp が宣言され、Claude の描画エラー原因となる不正な ui.domain が無いこと。
+      expect(resource.configMeta, `missing listing _meta for ${resource.name}`).toBeDefined();
+      const listingUi = resource.configMeta?.["ui"] as
+        | { domain?: string; csp?: Record<string, unknown> }
+        | undefined;
+      expect(
+        listingUi?.domain,
+        `unexpected listing ui.domain for ${resource.name}`,
+      ).toBeUndefined();
+      expect(listingUi?.csp, `missing listing ui.csp for ${resource.name}`).toBeDefined();
+
       const ui = meta?.["ui"] as { domain?: string; csp?: Record<string, unknown> } | undefined;
-      expect(ui?.domain, `missing ui.domain for ${resource.name}`).toBe(
-        "https://mcp.ssw-compass.jp",
-      );
+      expect(ui?.domain, `unexpected ui.domain for ${resource.name}`).toBeUndefined();
       expect(ui?.csp, `missing ui.csp for ${resource.name}`).toBeDefined();
       expect(
         meta?.["openai/widgetDomain"],

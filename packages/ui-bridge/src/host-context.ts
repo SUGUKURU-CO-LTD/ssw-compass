@@ -6,15 +6,32 @@ import {
 
 export type HostTheme = Parameters<typeof applyDocumentTheme>[0];
 export type HostStyleVariables = Parameters<typeof applyHostStyleVariables>[0];
+export type HostDisplayMode = Parameters<App["requestDisplayMode"]>[0]["mode"];
+export type InteractiveAppCapabilities = NonNullable<ConstructorParameters<typeof App>[1]>;
 export type HostContextLike = {
   theme?: HostTheme | undefined;
   locale?: string | undefined;
+  displayMode?: HostDisplayMode | undefined;
+  availableDisplayModes?: readonly HostDisplayMode[] | undefined;
   styles?: { variables?: HostStyleVariables | undefined } | undefined;
 };
 export type HostCapabilitiesLike = ReturnType<App["getHostCapabilities"]>;
 
+/**
+ * Claude 等の MCP Apps ホストに対してインライン表示と拡大表示 (サイドパネル/フルスクリーン) の
+ * 双方をサポートすることを `ui/initialize` で宣言する共通 capability。
+ */
+export const SSW_INTERACTIVE_APP_CAPABILITIES: InteractiveAppCapabilities = {
+  availableDisplayModes: ["inline", "fullscreen"],
+};
+
 export interface CapabilityAppLike {
   getHostCapabilities?: () => HostCapabilitiesLike;
+}
+
+export interface DisplayModeAppLike {
+  getHostContext?: () => HostContextLike | undefined;
+  requestDisplayMode?: (params: { mode: HostDisplayMode }) => Promise<{ mode: HostDisplayMode }>;
 }
 
 /**
@@ -31,6 +48,9 @@ export function applyHostThemeAndStyles(
   }
   if (ctx.styles?.variables !== undefined) {
     applyHostStyleVariables(ctx.styles.variables, targetEl);
+  }
+  if (ctx.displayMode !== undefined && typeof document !== "undefined") {
+    document.documentElement.dataset["displayMode"] = ctx.displayMode;
   }
 }
 
@@ -63,6 +83,41 @@ export function canCallServerTools(app: CapabilityAppLike | undefined): boolean 
  */
 export function canOpenLinks(app: CapabilityAppLike | undefined): boolean {
   return app?.getHostCapabilities?.()?.openLinks !== undefined;
+}
+
+/**
+ * ホストがフルスクリーン / サイドパネル拡大表示への切り替えをサポートするか判定する。
+ */
+export function canToggleFullscreen(app: DisplayModeAppLike | undefined): boolean {
+  if (!app || typeof app.requestDisplayMode !== "function") return false;
+  const modes = app.getHostContext?.()?.availableDisplayModes;
+  return Array.isArray(modes) && modes.includes("fullscreen");
+}
+
+/**
+ * 現在のホスト表示モードが `"fullscreen"` かどうかを返す。
+ */
+export function isFullscreenDisplayMode(app: DisplayModeAppLike | undefined): boolean {
+  return app?.getHostContext?.()?.displayMode === "fullscreen";
+}
+
+/**
+ * インライン表示とフルスクリーン表示をトグル要求する。
+ */
+export async function toggleFullscreenDisplayMode(
+  app: DisplayModeAppLike | undefined,
+): Promise<HostDisplayMode | null> {
+  if (!app || typeof app.requestDisplayMode !== "function") return null;
+  const targetMode: HostDisplayMode = isFullscreenDisplayMode(app) ? "inline" : "fullscreen";
+  try {
+    const res = await app.requestDisplayMode({ mode: targetMode });
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset["displayMode"] = res.mode;
+    }
+    return res.mode;
+  } catch {
+    return null;
+  }
 }
 
 /**

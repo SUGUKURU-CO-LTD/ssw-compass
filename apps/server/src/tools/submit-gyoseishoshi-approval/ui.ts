@@ -10,7 +10,10 @@ export function registerSubmitGyoseishoshiApprovalUiResource(server: McpServer):
     server,
     "ssw-approval-ui",
     UI_RESOURCE_URI,
-    { description: "SSW Compass — gyoseishoshi approval UI (Pro)" },
+    {
+      description: "SSW Compass — gyoseishoshi approval UI (Pro)",
+      _meta: buildWidgetResourceMeta(),
+    },
     async () => {
       const text = await loadUiHtml("ssw-approval");
       return {

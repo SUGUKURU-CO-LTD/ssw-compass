@@ -81,7 +81,8 @@
       .upgrade-badge { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--ssw-warning-bg); color: var(--ssw-warning-fg); margin-bottom: 8px; }
       .upgrade-list { margin: 8px 0; padding-left: 18px; font-size: 0.875rem; }
       .disclaimer { margin-top: 16px; padding: 10px 12px; background: var(--ssw-disclaimer-bg); color: var(--ssw-disclaimer-fg); border-radius: 6px; font-size: 0.75rem; line-height: 1.5; }
-      .ssw-toolbar { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+      [data-display-mode="fullscreen"] #root { max-width: 1280px; }
+      .ssw-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
       .ssw-lang-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--ssw-border); background: var(--ssw-bg-muted); }
       .ssw-lang-btn { border: none; background: transparent; color: var(--ssw-fg-muted); font: inherit; font-size: 0.875rem; line-height: 1; padding: 8px 12px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; }
       .ssw-lang-btn--active { background: var(--ssw-bg); color: var(--ssw-fg); font-weight: 700; }
