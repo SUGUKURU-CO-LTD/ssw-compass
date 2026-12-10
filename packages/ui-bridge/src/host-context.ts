@@ -45,6 +45,9 @@ export function applyHostThemeAndStyles(
   if (!ctx) return;
   if (ctx.theme !== undefined) {
     applyDocumentTheme(ctx.theme);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset["theme"] = ctx.theme;
+    }
   }
   if (ctx.styles?.variables !== undefined) {
     applyHostStyleVariables(ctx.styles.variables, targetEl);
@@ -136,8 +139,23 @@ export function isReducedMotionPreferred(): boolean {
 }
 
 /**
+ * クロスオリジン iframe 内で実行されているかを判定する。
+ * Returns true when running inside an embedded iframe (e.g. Claude / ChatGPT MCP Apps host).
+ */
+export function isEmbeddedIframe(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * View Transitions API (`document.startViewTransition`) を利用して DOM 更新を実行する。
- * `prefers-reduced-motion: reduce` または未対応環境では即時更新へフォールバックする。
+ * クロスオリジン iframe 内（Claude 等の仮想化埋め込みでは `InvalidStateError` /
+ * `AbortError` や OOPIF 合成崩れを引き起こすため）、非表示タブ、または
+ * `prefers-reduced-motion: reduce` 環境では即時更新へフォールバックする。
  */
 export function runWithViewTransition(updateDom: () => void, afterFinish?: () => void): void {
   if (typeof document === "undefined") {
@@ -146,17 +164,30 @@ export function runWithViewTransition(updateDom: () => void, afterFinish?: () =>
     return;
   }
   const docWithVt = document as Document & {
-    startViewTransition?: (cb: () => void) => { finished?: Promise<unknown> };
+    startViewTransition?: (cb: () => void) => {
+      ready?: Promise<unknown>;
+      updateCallbackDone?: Promise<unknown>;
+      finished?: Promise<unknown>;
+    };
   };
-  if (typeof docWithVt.startViewTransition === "function" && !isReducedMotionPreferred()) {
+  const canAnimate =
+    typeof docWithVt.startViewTransition === "function" &&
+    !isEmbeddedIframe() &&
+    !isReducedMotionPreferred() &&
+    document.visibilityState !== "hidden";
+  if (canAnimate) {
     try {
-      const transition = docWithVt.startViewTransition(() => {
+      const transition = docWithVt.startViewTransition?.(() => {
         updateDom();
       });
-      if (transition?.finished && typeof transition.finished.finally === "function") {
-        void transition.finished.finally(() => {
-          afterFinish?.();
-        });
+      transition?.ready?.catch(() => {});
+      transition?.updateCallbackDone?.catch(() => {});
+      if (transition?.finished && typeof transition.finished.then === "function") {
+        void transition.finished
+          .catch(() => {})
+          .finally(() => {
+            afterFinish?.();
+          });
       } else {
         afterFinish?.();
       }

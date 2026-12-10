@@ -49,6 +49,7 @@ export {
   type HostDisplayMode,
   type HostStyleVariables,
   type HostTheme,
+  isEmbeddedIframe,
   isFullscreenDisplayMode,
   isReducedMotionPreferred,
   runWithViewTransition,

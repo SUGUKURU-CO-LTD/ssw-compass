@@ -97,4 +97,36 @@ describe("applyHostThemeAndStyles & runWithViewTransition", () => {
     expect(updateDom).toHaveBeenCalledTimes(1);
     expect(afterFinish).toHaveBeenCalledTimes(1);
   });
+
+  it("swallows startViewTransition promise rejections and still invokes afterFinish", async () => {
+    const updateDom = vi.fn();
+    const afterFinish = vi.fn();
+    const origDocument = globalThis.document;
+    const origWindow = globalThis.window;
+    try {
+      const mockWindow = { matchMedia: () => ({ matches: false }) };
+      Object.defineProperty(mockWindow, "self", { value: mockWindow });
+      Object.defineProperty(mockWindow, "top", { value: mockWindow });
+      globalThis.window = mockWindow as unknown as Window & typeof globalThis;
+      globalThis.document = {
+        visibilityState: "visible",
+        startViewTransition: (cb: () => void) => {
+          cb();
+          return {
+            ready: Promise.reject(new Error("InvalidStateError: Transition was aborted")),
+            updateCallbackDone: Promise.resolve(),
+            finished: Promise.reject(new Error("AbortError: Transition was skipped")),
+          };
+        },
+      } as unknown as Document;
+
+      runWithViewTransition(updateDom, afterFinish);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(updateDom).toHaveBeenCalledTimes(1);
+      expect(afterFinish).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.document = origDocument;
+      globalThis.window = origWindow;
+    }
+  });
 });

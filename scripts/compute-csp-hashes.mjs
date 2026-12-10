@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 
 /**
- * SSW Compass — post-build CSP hash migration & 512 KB bundle size enforcement.
+ * SSW Compass — post-build widget CSP hardening & 512 KB bundle size enforcement.
  *
  * Rewrites a built `dist/mcp-app.html` single-file bundle to:
- *   1. Replace 'unsafe-inline' in script-src/style-src with 'sha256-<hash>'
- *      values computed over the actual inlined <script>/<style> content
- *      plus 'strict-dynamic' for script-src.
- *   2. Append Trusted Types directives
- *      (`require-trusted-types-for 'script'; trusted-types ssw-purify dompurify`).
+ *   1. Enforce strict zero-network / zero-eval / zero-frame isolation
+ *      (`default-src 'none'; connect-src 'self'; frame-src 'none'; object-src 'none'`)
+ *      while remaining compatible with MCP Apps host sandboxes (e.g. Claude's
+ *      `*.claudemcpcontent.com/mcp_apps`, which injects its own host inline
+ *      bridge script and theme styles alongside the host HTTP CSP derived from
+ *      `_meta.ui.csp`).
+ *   2. Declare `trusted-types ssw-purify dompurify default 'allow-duplicates'`
+ *      without `require-trusted-types-for 'script'` in the `<meta>` tag so
+ *      host-injected sandbox scripts are never blocked, while `setInnerHTML`
+ *      still routes all widget writes through the `ssw-purify` policy whenever
+ *      a host enforces Trusted Types via HTTP headers.
  *   3. Assert that the resulting single-file HTML bundle is <= 524,288 bytes (512 KB).
  *
  * CLI:
@@ -51,13 +57,16 @@ function extractBlocks(html, regex) {
   return hashes;
 }
 
-function buildCsp(scriptHashes, styleHashes) {
-  const scriptSrc = ["'self'", ...scriptHashes, "'strict-dynamic'"].join(" ");
-  const styleSrc = ["'self'", ...styleHashes].join(" ");
+function buildCsp() {
+  // Note: Do NOT hash-lock script-src / style-src with `'sha256-...'` + `'strict-dynamic'`
+  // or enforce `require-trusted-types-for 'script'` in the HTML `<meta>` CSP.
+  // Claude (`*.claudemcpcontent.com/mcp_apps`) enforces its own HTTP CSP from `_meta.ui.csp`
+  // and injects a host runtime inline script into the iframe document; hash-locking `<meta>`
+  // CSP intersects with the host header and blocks Claude's own bridge script.
   return [
     "default-src 'none'",
-    `script-src ${scriptSrc}`,
-    `style-src ${styleSrc}`,
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
     "connect-src 'self'",
@@ -65,8 +74,7 @@ function buildCsp(scriptHashes, styleHashes) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",
-    "require-trusted-types-for 'script'",
-    "trusted-types ssw-purify dompurify",
+    "trusted-types ssw-purify dompurify default 'allow-duplicates'",
   ].join("; ");
 }
 
@@ -84,7 +92,7 @@ async function hardenHtml(path) {
       `${path}: no inline <script> or <style> blocks found. Expected at least one of each.`,
     );
   }
-  const csp = buildCsp(scriptHashes, styleHashes);
+  const csp = buildCsp();
   const replacement = `<meta http-equiv="Content-Security-Policy" content="${csp}" />`;
   const rewritten = original.replace(META_CSP_REGEX, replacement);
   const byteLength = Buffer.byteLength(rewritten, "utf8");
