@@ -167,23 +167,27 @@ export function render(
 ): void {
   const t = I18N[lang];
 
+  const controlsSummaryLabel = `${cb.referenceYearMonth || "YYYY-MM"} · ${t.eventContexts[cb.eventContext]}`;
   const controlsHtml = cb.canRecalculate
-    ? `<section class="controls-panel" aria-label="${escapeAttr(t.timelineHeading)}">
-        <div class="control-field">
-          <label for="ssw-ref-month">${escapeHtml(t.refMonthLabel)}</label>
-          <input id="ssw-ref-month" class="control-input" type="month" value="${escapeAttr(cb.referenceYearMonth)}" />
-        </div>
-        <div class="control-field">
-          <label for="ssw-event-context">${escapeHtml(t.eventContextLabel)}</label>
-          <select id="ssw-event-context" class="control-select">
-            ${TIMELINE_EVENT_CONTEXT.map((ctx) => {
-              const selected = ctx === cb.eventContext ? " selected" : "";
-              return `<option value="${escapeAttr(ctx)}"${selected}>${escapeHtml(t.eventContexts[ctx])}</option>`;
-            }).join("")}
-          </select>
-        </div>
-        <button type="button" id="ssw-recalc-timeline" class="apply-btn">${escapeHtml(t.recalculate)}</button>
-      </section>`
+    ? `<details class="compact-drawer">
+        <summary>${escapeAttr(t.recalculate)}: ${escapeAttr(controlsSummaryLabel)}</summary>
+        <section class="controls-panel" aria-label="${escapeAttr(t.timelineHeading)}">
+          <div class="control-field">
+            <label for="ssw-ref-month">${escapeHtml(t.refMonthLabel)}</label>
+            <input id="ssw-ref-month" class="control-input" type="month" value="${escapeAttr(cb.referenceYearMonth)}" />
+          </div>
+          <div class="control-field">
+            <label for="ssw-event-context">${escapeHtml(t.eventContextLabel)}</label>
+            <select id="ssw-event-context" class="control-select">
+              ${TIMELINE_EVENT_CONTEXT.map((ctx) => {
+                const selected = ctx === cb.eventContext ? " selected" : "";
+                return `<option value="${escapeAttr(ctx)}"${selected}>${escapeHtml(t.eventContexts[ctx])}</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <button type="button" id="ssw-recalc-timeline" class="apply-btn">${escapeHtml(t.recalculate)}</button>
+        </section>
+      </details>`
     : "";
 
   const caseList = result.computed_cases ?? result.cases ?? [];
@@ -263,8 +267,8 @@ export function render(
 
   const referencesHtml =
     result.references.length > 0
-      ? `<section class="refs" aria-label="${escapeAttr(t.referencesHeading)}">
-          <h4>${escapeAttr(t.referencesHeading)}</h4>
+      ? `<details class="refs refs-drawer" aria-label="${escapeAttr(t.referencesHeading)}">
+          <summary>${escapeAttr(t.referencesHeading)} (${result.references.length})</summary>
           ${result.references
             .map((r) => {
               const safeHref = safePrimaryHref(r.sourceUrl);
@@ -277,7 +281,7 @@ export function render(
             })
             .filter(Boolean)
             .join("")}
-        </section>`
+        </details>`
       : "";
 
   const fullHtml = `

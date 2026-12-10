@@ -63,7 +63,19 @@ function formatDocumentsMarkdown(
   const table2 = active.filter((d) => d.group === "table2");
   const table3 = active.filter((d) => d.group === "table3");
 
+  const requiredCount = active.filter((d) => (d.status ?? "required") === "required").length;
+  const conditionalCount = active.length - requiredCount;
+  const quickSummaryLine =
+    labelLang === "ja"
+      ? `**全体像サマリー**: 対象 ${documents.length} 件（必須 ${requiredCount} 件・条件付/申請人等 ${conditionalCount} 件・省略候補 ${omitted.length} 件）`
+      : labelLang === "id"
+        ? `**Ringkasan Cepat**: Total ${documents.length} dokumen (Wajib ${requiredCount}, Bersyarat ${conditionalCount}, Dapat dihilangkan ${omitted.length})`
+        : `**Quick Summary**: ${documents.length} total (${requiredCount} required, ${conditionalCount} conditional/applicant-specific, ${omitted.length} omission candidates)`;
+
   const sections: string[] = [];
+  if (documents.length > 0) {
+    sections.push(quickSummaryLine);
+  }
   if (labelLang === "ja" && active.length > 0) {
     sections.push(
       "> **申請人側と受入企業側の役割分担**: 各項目の補足欄に `【申請人側】` `【受入企業側】` `【受入企業作成・申請人母国語確認＆署名】` を明記しています。契約・支援関連書類（参考様式第1-3号別紙・第1-5号・第1-6号・第1-17号）は申請人本人が理解できる言語で確認・署名が必要です。",

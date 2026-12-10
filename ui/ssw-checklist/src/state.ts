@@ -1,4 +1,5 @@
 import type { ListVisaDocumentsOutput, UILanguage } from "@ssw/shared-types";
+import type { ActorFilter, ChecklistViewLens } from "@ssw/ui-bridge";
 
 /**
  * Checklist state, treated as immutable in the UI. Pages are not persisted
@@ -14,6 +15,9 @@ export interface PersistedChecklistState {
   readonly notes: string;
   readonly committedOnce: boolean;
   readonly lang: UILanguage;
+  readonly lens?: ChecklistViewLens | undefined;
+  readonly actorFilter?: ActorFilter | undefined;
+  readonly onlyUnchecked?: boolean | undefined;
 }
 
 export const EMPTY_STATE: ChecklistState = {
@@ -60,13 +64,40 @@ export function toPersistedChecklistState(
   state: ChecklistState,
   committedOnce: boolean,
   lang: UILanguage,
+  viewPrefs?: {
+    lens: ChecklistViewLens;
+    actorFilter: ActorFilter;
+    onlyUnchecked: boolean;
+  },
 ): PersistedChecklistState {
   return {
     checkedDocIds: [...state.checkedDocIds],
     notes: containsPii(state.notes) ? "" : state.notes,
     committedOnce,
     lang,
+    ...(viewPrefs !== undefined
+      ? {
+          lens: viewPrefs.lens,
+          actorFilter: viewPrefs.actorFilter,
+          onlyUnchecked: viewPrefs.onlyUnchecked,
+        }
+      : {}),
   };
+}
+
+function isValidLens(v: unknown): v is ChecklistViewLens {
+  return v === "stage" || v === "actor" || v === "table";
+}
+
+function isValidActorFilter(v: unknown): v is ActorFilter {
+  return (
+    v === "all" ||
+    v === "applicant" ||
+    v === "joint_native" ||
+    v === "employer" ||
+    v === "external_gov" ||
+    v === "omittable"
+  );
 }
 
 export function fromPersistedChecklistState(raw: unknown): PersistedChecklistState | null {
@@ -82,7 +113,17 @@ export function fromPersistedChecklistState(raw: unknown): PersistedChecklistSta
   if (typeof notes !== "string" || containsPii(notes)) return null;
   if (typeof committedOnce !== "boolean") return null;
   if (lang !== "ja" && lang !== "en" && lang !== "id") return null;
-  return { checkedDocIds, notes, committedOnce, lang };
+  return {
+    checkedDocIds,
+    notes,
+    committedOnce,
+    lang,
+    ...(isValidLens(record["lens"]) ? { lens: record["lens"] } : {}),
+    ...(isValidActorFilter(record["actorFilter"]) ? { actorFilter: record["actorFilter"] } : {}),
+    ...(typeof record["onlyUnchecked"] === "boolean"
+      ? { onlyUnchecked: record["onlyUnchecked"] }
+      : {}),
+  };
 }
 
 /**
@@ -96,11 +137,19 @@ export function buildCommitSummary(
   lang: UILanguage,
 ): string {
   const checked = docs.documents.filter((d) => state.checkedDocIds.has(d.id));
+  const unchecked = docs.documents.filter(
+    (d) => !state.checkedDocIds.has(d.id) && d.status !== "omitted_due_to_category",
+  );
   const labels = checked.map((d) => d.label[lang]);
   const heads = {
     ja: "user は次の書類を確認済みとマークしました",
     en: "The user marked the following documents as reviewed",
     id: "Pengguna menandai dokumen berikut sebagai ditinjau",
+  } as const;
+  const remainingHeads = {
+    ja: "未確認の残書類",
+    en: "Remaining unchecked documents",
+    id: "Dokumen tersisa yang belum dicentang",
   } as const;
   const notesHeads = {
     ja: "備考",
@@ -114,7 +163,14 @@ export function buildCommitSummary(
   } as const;
 
   const listPart = labels.length === 0 ? noneHeads[lang] : `${heads[lang]}: ${labels.join(", ")}`;
+  const remainingPart =
+    unchecked.length > 0
+      ? `\n${remainingHeads[lang]} (${unchecked.length}): ${unchecked
+          .slice(0, 6)
+          .map((d) => d.label[lang])
+          .join(", ")}`
+      : "";
   const notesPart =
     state.notes.trim().length > 0 ? `\n${notesHeads[lang]}: ${state.notes.trim()}` : "";
-  return `${listPart}${notesPart}`;
+  return `${listPart}${remainingPart}${notesPart}`;
 }

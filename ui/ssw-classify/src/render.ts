@@ -35,6 +35,8 @@ const I18N = {
     inlineDocsHeading: "取得した必要書類プレビュー",
     openSource: "原典",
     sources: "出典を確認",
+    ikuseiShuroSummary: "2027年「育成就労」からの移行ルート対応",
+    simulatorSummary: "条件を変えて再判定",
     internCheck: "技能実習の職種・作業と特定技能分野の対応を公式資料で確認してください。",
     internSameField: "同一分野として扱える場合のみ技能試験・日本語試験の両方が免除候補になります。",
     internDifferentField:
@@ -44,6 +46,10 @@ const I18N = {
     asOf: "情報基準日",
     confidence: "判定の信頼度",
     assumptions: "前提条件",
+    nextSteps: "推奨される次のステップ",
+    ikuseiShuroRoute:
+      "2027年4月施行「育成就労」からの移行ルート（3年就労＋技能検定基礎級/3級＋日本語A2以上で特定技能1号試験免除）にも対応しています。",
+    committed: "✓ 必要書類チェックリストの条件をAIへ送信しました",
     procedures: { coe: "認定 (COE)", change: "変更", renewal: "更新" },
     sections: {
       table1: "第1表 (申請人)",
@@ -109,6 +115,8 @@ const I18N = {
     inlineDocsHeading: "Fetched document checklist preview",
     openSource: "Source",
     sources: "Show sources",
+    ikuseiShuroSummary: "Supports Apr 2027 Ikusei Shuro transition",
+    simulatorSummary: "Change conditions & re-classify",
     internCheck:
       "Confirm the official mapping between the technical-intern occupation/work type and the SSW industry.",
     internSameField:
@@ -120,6 +128,10 @@ const I18N = {
     asOf: "As of",
     confidence: "Classification confidence",
     assumptions: "Assumptions",
+    nextSteps: "Recommended next steps",
+    ikuseiShuroRoute:
+      "Supports the April 2027 Ikusei Shuro transition route (exam exemption with 3 years service + Basic/Grade 3 skill test + Japanese A2+).",
+    committed: "✓ Sent document checklist parameters to the assistant",
     procedures: { coe: "COE (Entry)", change: "Change", renewal: "Renewal" },
     sections: {
       table1: "Table 1 (Applicant)",
@@ -185,6 +197,8 @@ const I18N = {
     inlineDocsHeading: "Pratinjau daftar dokumen",
     openSource: "Sumber",
     sources: "Tampilkan sumber",
+    ikuseiShuroSummary: "Mendukung transisi Ikusei Shuro Apr 2027",
+    simulatorSummary: "Ubah kondisi & klasifikasi ulang",
     internCheck: "Pastikan pemetaan resmi antara jenis pekerjaan pemagangan teknis dan bidang SSW.",
     internSameField:
       "Ujian keterampilan dan bahasa Jepang hanya dapat dikecualikan jika bidangnya resmi dianggap sama.",
@@ -195,6 +209,10 @@ const I18N = {
     asOf: "Per tanggal",
     confidence: "Keyakinan klasifikasi",
     assumptions: "Asumsi",
+    nextSteps: "Langkah selanjutnya yang disarankan",
+    ikuseiShuroRoute:
+      "Mendukung rute transisi Ikusei Shuro April 2027 (bebas ujian dengan masa kerja 3 tahun + ujian keterampilan + bahasa Jepang A2+).",
+    committed: "✓ Parameter daftar dokumen telah dikirim ke asisten",
     procedures: { coe: "COE (Masuk)", change: "Perubahan", renewal: "Perpanjangan" },
     sections: {
       table1: "Tabel 1 (Pemohon)",
@@ -257,6 +275,8 @@ export interface ClassifierState {
   applicantProfile: ApplicantProfile;
   industry: FormBundle["industry"];
   showSources: boolean;
+  simulatorOpen?: boolean;
+  committed?: boolean;
 }
 
 export interface RenderCallbacks {
@@ -269,6 +289,7 @@ export interface RenderCallbacks {
   onApplicantChange: (value: ApplicantProfile) => void;
   onIndustryChange: (value: FormBundle["industry"]) => void;
   onToggleSources: () => void;
+  onSimulatorToggle?: (open: boolean) => void;
   onFetchDocuments: () => void;
   onCommit: () => void;
   onLangChange: (lang: UILanguage) => void;
@@ -330,15 +351,27 @@ export function render(
           <ul>${result.assumptions.map((a) => `<li>${escapeAttr(a)}</li>`).join("")}</ul>
         </details>`
       : "";
+  const nextStepsHtml =
+    result.nextSteps.length > 0
+      ? `<details class="assumptions">
+          <summary>${escapeAttr(t.nextSteps)} (${result.nextSteps.length})</summary>
+          <ol class="next-steps">${result.nextSteps.map((s) => `<li>${escapeAttr(s)}</li>`).join("")}</ol>
+        </details>`
+      : "";
+  const ikuseiNoteHtml =
+    state.procedure === "change"
+      ? `<details class="assumptions">
+          <summary>${escapeAttr(t.ikuseiShuroSummary)}</summary>
+          <p class="profile-warning">${escapeAttr(t.ikuseiShuroRoute)}</p>
+        </details>`
+      : "";
+  const committedHtml =
+    state.committed === true
+      ? `<p class="commit-status" role="status">${escapeAttr(t.committed)}</p>`
+      : "";
 
-  const fullHtml = `
-    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
-    ${renderL1Notice(lang)}
-    <article class="decision classifier" tabindex="0" aria-label="${escapeAttr(label)}">
-      <h3>${escapeAttr(t.title)}: ${escapeAttr(label)}</h3>
-      <span class="conf-badge conf-badge--${confTier}">${escapeAttr(t.confidence)}: ${confPct}%</span>
-      <p class="rationale">${escapeAttr(result.rationale)}</p>
-      ${assumptionsHtml}
+  const simulatorSummaryLabel = `${t.simulatorSummary}: ${t.procedures[state.procedure]} · ${t.industryLabels[state.industry] ?? state.industry}`;
+  const simulatorStepsHtml = `
       ${stepHtml(
         t.procedure,
         "procedure",
@@ -406,7 +439,15 @@ export function render(
           ["other", t.industryLabels.other],
         ],
         state.industry,
-      )}
+      )}`;
+
+  const fullHtml = `
+    <div class="ssw-toolbar">${renderLanguageToggle(lang, cb.app)}</div>
+    ${renderL1Notice(lang)}
+    <article class="decision classifier" tabindex="0" aria-label="${escapeAttr(label)}">
+      <h3>${escapeAttr(t.title)}: ${escapeAttr(label)}</h3>
+      <span class="conf-badge conf-badge--${confTier}">${escapeAttr(t.confidence)}: ${confPct}%</span>
+      <p class="rationale">${escapeAttr(result.rationale)}</p>
       <section class="result-panel" aria-label="${escapeAttr(t.result)}">
         <h4>${escapeAttr(t.result)}</h4>
         <ul>
@@ -418,6 +459,13 @@ export function render(
             : ""
         }
       </section>
+      ${ikuseiNoteHtml}
+      ${nextStepsHtml}
+      ${assumptionsHtml}
+      <details class="simulator-drawer" id="ssw-classify-simulator"${state.simulatorOpen === true ? " open" : ""}>
+        <summary>${escapeAttr(simulatorSummaryLabel)}</summary>
+        ${simulatorStepsHtml}
+      </details>
       <div class="action-row">
         ${cb.canFetchDocs ? `<button type="button" id="ssw-classify-fetch-docs" class="primary-action">${escapeAttr(t.fetchDocs)}</button>` : ""}
         ${cb.canSendOrUpdate ? `<button type="button" id="ssw-classify-commit" class="${cb.canFetchDocs ? "secondary-action" : "primary-action"}">${escapeAttr(t.followUp)}</button>` : ""}
@@ -450,6 +498,10 @@ export function render(
     });
   });
   rootEl.querySelector("#ssw-toggle-sources")?.addEventListener("click", cb.onToggleSources);
+  const simDrawer = rootEl.querySelector<HTMLDetailsElement>("#ssw-classify-simulator");
+  simDrawer?.addEventListener("toggle", () => {
+    cb.onSimulatorToggle?.(simDrawer.open);
+  });
   rootEl.querySelector("#ssw-classify-fetch-docs")?.addEventListener("click", cb.onFetchDocuments);
   rootEl.querySelector("#ssw-classify-commit")?.addEventListener("click", cb.onCommit);
 }

@@ -4,6 +4,20 @@ export {
   type WidgetBootstrapOptions,
 } from "./bootstrap.js";
 export {
+  type ActorFilter,
+  buildQuickFollowupPrompts,
+  type ChecklistDocumentItem,
+  type ChecklistViewLens,
+  classifyDocumentMeta,
+  type DocumentActor,
+  type DocumentGroupSection,
+  type DocumentStage,
+  type EnrichedDocument,
+  extractTopPriorities,
+  groupEnrichedDocuments,
+  type QuickFollowupPrompt,
+} from "./checklist-grouping.js";
+export {
   type AttachCopyOptions,
   attachCopyButton,
   attemptClipboardCopy,

@@ -142,6 +142,9 @@ function rerender(): void {
         currentState = { ...currentState, showSources: !currentState.showSources };
         rerender();
       },
+      onSimulatorToggle: (open) => {
+        currentState = { ...currentState, simulatorOpen: open };
+      },
       onLangChange: (lang) => {
         langOverridden = true;
         currentLang = lang;
@@ -197,6 +200,7 @@ app.ontoolresult = (params) => {
       applicantProfile: formBundle.applicantProfile,
       industry: formBundle.industry,
       showSources: false,
+      simulatorOpen: false,
     };
   } else {
     const inferredProcedure: ClassifierState["procedure"] =

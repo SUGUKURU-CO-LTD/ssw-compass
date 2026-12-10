@@ -87,6 +87,23 @@
       .trust-badge--community { background: #e5e7eb; color: #374151; }
       .trust-badge--community::before { content: "\25CB"; }
       .refs h4 { margin: 18px 0 6px; font-size: 0.875rem; color: var(--ssw-fg-muted); }
+      .compact-drawer, .refs-drawer {
+        margin: 8px 0 12px; padding: 6px 12px; border: 1px solid var(--ssw-border);
+        border-radius: 8px; background: var(--ssw-bg);
+      }
+      .compact-drawer > summary, .refs-drawer > summary {
+        list-style: none; cursor: pointer; font-size: 0.8125rem; font-weight: 600;
+        color: var(--ssw-fg-muted); min-height: 40px; display: flex; align-items: center; gap: 6px;
+      }
+      .compact-drawer > summary::-webkit-details-marker,
+      .refs-drawer > summary::-webkit-details-marker { display: none; }
+      .compact-drawer > summary::before, .refs-drawer > summary::before {
+        content: "▸"; font-size: 0.75rem; flex-shrink: 0; display: inline-block; transition: transform 150ms ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .compact-drawer > summary::before, .refs-drawer > summary::before { transition: none; }
+      }
+      details[open] > summary::before { transform: rotate(90deg); }
       .card { background: var(--ssw-bg); border: 1px solid var(--ssw-border); border-radius: 6px; padding: 12px; margin: 6px 0; }
       .card h5 { margin: 0 0 4px; font-size: 0.875rem; font-weight: 600; color: var(--ssw-accent); }
       .card a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ssw-accent); font-size: 0.875rem; text-decoration: underline; overflow-wrap: anywhere; }

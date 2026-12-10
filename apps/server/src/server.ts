@@ -57,6 +57,29 @@ const SERVER_INFO = {
   version: "2.2.0",
 } as const;
 
+/**
+ * 接続先 LLM クライアントへ提供する非操作的・事実ベースのサーバー利用案内。
+ * Concise, policy-compliant server instructions helping host models choose the right
+ * read-only SSW tool instead of relying on pre-2026 training cutoffs.
+ */
+export const SSW_SERVER_INSTRUCTIONS =
+  "SSW Compass provides official-source-grounded (*.go.jp: ISA/MOJ, MHLW, MLIT, MAFF, METI) " +
+  "procedural information for Japanese Specified Skilled Worker (特定技能 1号・2号) and related " +
+  "statuses across all 18 active sectors (including 2026 additions linen_supply / リネンサプライ " +
+  "and logistics_warehouse / 物流倉庫), the Oct 1, 2026 residence permission fee schedule " +
+  "(e.g. 1-year change/renewal: ¥33,000 counter / ¥27,000 + ¥330 online; COE: ¥0), Oct 9, 2026 " +
+  "form revisions, Apr 2026 food_service SSW(i) quota restrictions, and Apr 2027 ikusei_shuro " +
+  "(育成就労) transition rules.\n" +
+  "Tool selection guide:\n" +
+  "- classify_procedure: Determine COE (認定) vs Change (変更) vs Renewal (更新) vs 6-month bridge (特定活動), Table 1-3 scope, and TITP/exam exemptions (supports ryugaku / 留学, ginou_jisshu_1..3, ikusei_shuro, etc.).\n" +
+  "- list_visa_documents: Get grouped Table 1/2/3 checklists, Listed Company (listed_company) omissions, and 10-language official form URLs.\n" +
+  "- validate_zairyu_compatibility: Check work compatibility, Student/Dependent (留学・家族滞在) 28h/week vs full-time limits, 2-sector dispatch limit (agriculture & fishery only), and §20-6 grace period (expiry_date is optional if unknown).\n" +
+  "- get_deadline_timeline: Compute 14-day ad-hoc notifications (随時届出), annual Form 3-6 periodic reports (Apr 1–May 31), 3-month renewal windows, and 5-year SSW(i) cap using YYYY-MM.\n" +
+  "- list_law_updates: Query newest-first immigration law, fee, sector, and form revisions.\n" +
+  "- search_visa: Search primary *.go.jp guidance.\n" +
+  "Response style (Progressive Disclosure): When explaining documents or multiple steps, do not dump every fine-grained form rule at once. Lead with the concise conclusion, top 3 gatekeeper/long-lead bottlenecks (exams, sector council, local coexistence cooperation), and owner counts (applicant vs. employer), point users to the interactive checklist/classifier UI for item-level details, and offer clear follow-up options.\n" +
+  "Guardrails: Information only (Administrative Scrivener Act §19 — not legal advice). Never pass personal identifiers (names, residence card / passport / My Number, or dates of birth). Preserve *.go.jp source URLs and the tool disclaimer in responses.";
+
 export interface CreateMcpServerOptions {
   includeProTools?: boolean;
 }
@@ -73,6 +96,7 @@ export function createMcpServer(options: CreateMcpServerOptions = {}): McpServer
         },
       },
     },
+    instructions: SSW_SERVER_INSTRUCTIONS,
   });
   registerSearchVisaTool(server);
   registerSearchVisaUiResource(server);

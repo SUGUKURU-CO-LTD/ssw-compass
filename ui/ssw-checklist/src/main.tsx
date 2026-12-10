@@ -6,12 +6,16 @@ import type {
   UILanguage,
 } from "@ssw/shared-types";
 import {
+  type ActorFilter,
   applyHostThemeAndStyles,
+  type ChecklistViewLens,
   canCallServerTools,
   canSendChatPrompt,
   canUpdateContext,
+  classifyDocumentMeta,
   extractToolResultText,
   getElement,
+  groupEnrichedDocuments,
   type HostContextLike,
   pickSupportedLanguage,
   pickUiLanguage,
@@ -44,6 +48,15 @@ let receivingOrgProfile: ReceivingOrganizationProfileType | "" = "";
 let employmentMode: EmploymentMode = "direct";
 let lastToolArgs: Record<string, unknown> = { visaCategory: "tokutei_ginou_1" };
 
+// Progressive disclosure view state
+let currentLens: ChecklistViewLens = "stage";
+let currentActorFilter: ActorFilter = "all";
+let onlyUnchecked = false;
+let openGroupKeys = new Set<string>();
+const openDocIds = new Set<string>();
+let controlsOpen = false;
+let notesOpen = false;
+
 const root = getElement("root", HTMLDivElement);
 setInnerHTML(root, renderSkeleton(currentLang));
 
@@ -59,7 +72,13 @@ function widgetStateApi(): WidgetStateApi {
 }
 
 function persistWidgetState(): void {
-  widgetStateApi().setWidgetState?.(toPersistedChecklistState(current, committedOnce, currentLang));
+  widgetStateApi().setWidgetState?.(
+    toPersistedChecklistState(current, committedOnce, currentLang, {
+      lens: currentLens,
+      actorFilter: currentActorFilter,
+      onlyUnchecked,
+    }),
+  );
 }
 
 function restoreWidgetState(): boolean {
@@ -72,7 +91,35 @@ function restoreWidgetState(): boolean {
   currentLang = persisted.lang;
   langOverridden = true;
   committedOnce = persisted.committedOnce;
+  if (persisted.lens !== undefined) currentLens = persisted.lens;
+  if (persisted.actorFilter !== undefined) currentActorFilter = persisted.actorFilter;
+  if (persisted.onlyUnchecked !== undefined) onlyUnchecked = persisted.onlyUnchecked;
   return true;
+}
+
+function resetDefaultOpenGroups(): void {
+  if (currentDocs === null) {
+    openGroupKeys = new Set<string>();
+    return;
+  }
+  const enriched = currentDocs.documents.map(classifyDocumentMeta);
+  const sections = groupEnrichedDocuments(
+    enriched,
+    currentLens,
+    currentActorFilter,
+    current.checkedDocIds,
+    onlyUnchecked,
+  );
+  const firstKey = sections[0]?.key;
+  openGroupKeys = firstKey !== undefined ? new Set<string>([firstKey]) : new Set<string>();
+}
+
+function sendPromptToHost(text: string): void {
+  if (canSendChatPrompt(app)) {
+    void app.sendMessage({ role: "user", content: [{ type: "text", text }] });
+  } else if (canUpdateContext(app)) {
+    void app.updateModelContext({ content: [{ type: "text", text }] });
+  }
 }
 
 async function refreshDocumentsFromServer(): Promise<void> {
@@ -86,14 +133,16 @@ async function refreshDocumentsFromServer(): Promise<void> {
     include_omission_conditions: includeOmissionConditions,
     language: currentLang,
   };
-  if (typeof lastToolArgs["industry"] === "string") {
-    args["industry"] = lastToolArgs["industry"];
+  for (const key of [
+    "industry",
+    "procedure",
+    "applicant_profile",
+    "support_type",
+  ] as const) {
+    if (typeof lastToolArgs[key] === "string") args[key] = lastToolArgs[key];
   }
-  if (typeof lastToolArgs["procedure"] === "string") {
-    args["procedure"] = lastToolArgs["procedure"];
-  }
-  if (typeof lastToolArgs["applicant_profile"] === "string") {
-    args["applicant_profile"] = lastToolArgs["applicant_profile"];
+  for (const key of ["is_same_subcategory", "documents_confirmed"] as const) {
+    if (typeof lastToolArgs[key] === "boolean") args[key] = lastToolArgs[key];
   }
   if (receivingOrgProfile !== "") {
     args["receiving_organization_profile"] = receivingOrgProfile;
@@ -105,6 +154,7 @@ async function refreshDocumentsFromServer(): Promise<void> {
     });
     if (!res.isError && res.structuredContent !== undefined) {
       currentDocs = res.structuredContent as ListVisaDocumentsOutput;
+      resetDefaultOpenGroups();
       rerender();
     }
   } catch {
@@ -132,6 +182,13 @@ function rerender(): void {
         receivingOrgProfile,
         employmentMode,
         industry,
+        lens: currentLens,
+        actorFilter: currentActorFilter,
+        onlyUnchecked,
+        openGroupKeys,
+        openDocIds,
+        controlsOpen,
+        notesOpen,
         canRefreshFromServer: canCallServerTools(app),
         canCommit: canSendChat || canCtx,
       },
@@ -162,6 +219,45 @@ function rerender(): void {
           employmentMode = mode;
           rerender();
           void refreshDocumentsFromServer();
+        },
+        onLensChange: (lens) => {
+          currentLens = lens;
+          resetDefaultOpenGroups();
+          persistWidgetState();
+          rerender();
+        },
+        onActorFilterChange: (filter) => {
+          currentActorFilter = filter;
+          resetDefaultOpenGroups();
+          persistWidgetState();
+          rerender();
+        },
+        onOnlyUncheckedToggle: () => {
+          onlyUnchecked = !onlyUnchecked;
+          resetDefaultOpenGroups();
+          persistWidgetState();
+          rerender();
+        },
+        onToggleGroup: (groupKey, open) => {
+          if (open) openGroupKeys.add(groupKey);
+          else openGroupKeys.delete(groupKey);
+        },
+        onToggleDoc: (docId, open) => {
+          if (open) openDocIds.add(docId);
+          else openDocIds.delete(docId);
+        },
+        onExpandAllToggle: (expandAll, allGroupKeys) => {
+          openGroupKeys = expandAll ? new Set<string>(allGroupKeys) : new Set<string>();
+          rerender();
+        },
+        onControlsToggle: (open) => {
+          controlsOpen = open;
+        },
+        onNotesToggle: (open) => {
+          notesOpen = open;
+        },
+        onQuickFollowup: (prompt) => {
+          sendPromptToHost(prompt);
         },
         onLangChange: (lang) => {
           langOverridden = true;
@@ -246,6 +342,7 @@ app.ontoolresult = (params) => {
     committedOnce = false;
   }
   lastCommitted = committedOnce ? current : null;
+  resetDefaultOpenGroups();
   rerender();
 };
 
