@@ -27,9 +27,9 @@ import {
 import { submitGyoseishoshiApprovalHandler } from "../../src/tools/submit-gyoseishoshi-approval/handler.js";
 
 vi.mock("@google-cloud/tasks", () => ({
-  CloudTasksClient: vi.fn(() => ({
-    createTask: vi.fn(async () => [{ name: "tasks/document-package" }]),
-  })),
+  CloudTasksClient: vi.fn(function () {
+    return { createTask: vi.fn(async () => [{ name: "tasks/document-package" }]) };
+  }),
 }));
 
 // 非機能的な内部識別子 (応答に現れてはならない)。

@@ -1,4 +1,4 @@
-# SSW Compass (`jp.co.sugu-kuru/ssw-compass`)
+# Japan Visa & SSW Compass (`jp.co.sugu-kuru/ssw-compass`)
 
 > **Official-source-grounded Model Context Protocol (MCP) server for Japanese Specified Skilled Worker (特定技能 / SSW) and related visa procedures — featuring 8 interactive MCP Apps UIs and A2UI v1.0 declarative payloads.**
 

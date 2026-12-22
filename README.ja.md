@@ -1,4 +1,4 @@
-# SSW Compass (`jp.co.sugu-kuru/ssw-compass`)
+# Japan Visa & SSW Compass (`jp.co.sugu-kuru/ssw-compass`)
 
 > **出入国在留管理庁等の一次情報に基づき、日本の特定技能（SSW）および関連在留手続きを案内する MCP (Model Context Protocol) サーバー — 8 種の対話型 MCP Apps UI と A2UI v1.0 宣言的 UI ペイロードに対応。**
 

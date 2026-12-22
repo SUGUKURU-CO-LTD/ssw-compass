@@ -1,6 +1,6 @@
 {
   "name": "ssw-public",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "mcpName": "jp.co.sugu-kuru/ssw-compass",
   "private": true,
   "type": "module",
@@ -63,8 +63,36 @@
     "@biomejs/biome": "^2.4.0",
     "@types/yauzl": "^2.10.3",
     "tsx": "^4.21.0",
-    "turbo": "^2.9.0",
+    "turbo": "^2.9.14",
     "typescript": "^5.7.0",
     "yauzl": "^3.3.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "hono": ">=4.13.16",
+      "@hono/node-server": ">=1.19.18",
+      "brace-expansion": ">=5.0.12",
+      "protobufjs": ">=7.6.6",
+      "@protobufjs/utf8": ">=1.1.1",
+      "fast-uri": ">=3.1.9",
+      "ip-address": ">=10.7.4",
+      "nanoid@>=3.0.0 <4.0.0": ">=3.3.18",
+      "nanoid@>=5.0.0 <6.0.0": ">=5.1.16",
+      "qs": ">=6.16.1",
+      "body-parser": ">=2.4.0",
+      "@grpc/grpc-js": ">=1.14.5",
+      "cross-spawn": ">=7.1.1",
+      "ws": ">=8.23.0",
+      "fast-xml-parser": ">=5.12.1",
+      "postcss": ">=8.5.23",
+      "semver": ">=7.8.6",
+      "shell-quote": ">=1.9.0",
+      "source-map-js": ">=1.2.2",
+      "proxy-addr": ">=2.0.8",
+      "form-data": ">=2.5.6",
+      "@tootallnate/once": ">=2.0.1",
+      "tinypool": ">=2.1.2",
+      "dompurify": ">=3.5.0"
+    }
   }
 }

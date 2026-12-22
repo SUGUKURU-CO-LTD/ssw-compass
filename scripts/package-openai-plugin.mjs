@@ -5,7 +5,7 @@ import { deflateRawSync } from "node:zlib";
 
 const ROOT = process.cwd();
 const BASE_PLUGIN = JSON.parse(readFileSync(resolve(ROOT, "plugin.json"), "utf8"));
-const VERSION = BASE_PLUGIN.version ?? "2.2.0";
+const VERSION = BASE_PLUGIN.version ?? "2.2.1";
 const OUT_ZIP = resolve(ROOT, "tmp", `ssw-compass-openai-plugin-v${VERSION}.zip`);
 const DEMO_RECORDING_URL = (process.env["OPENAI_DEMO_RECORDING_URL"] ?? "").trim();
 
@@ -242,7 +242,7 @@ const REVIEW_CONFIG = {
 const PUBLICATION_CONFIG = {
   countries: [],
   release_notes:
-    "v2.2.0: 6 anonymous read-only SSW visa tools covering all 18 active sectors, Oct 2026 ISA fee updates, interactive MCP Apps UIs with fullscreen toggle, and trilingual (ja/en/id) guidance.",
+    `v${VERSION}: 6 anonymous read-only SSW visa tools covering all 18 active sectors (19 designated incl. resource_circulation pending guidelines), Oct 2026 ISA fee updates, interactive MCP Apps UIs with fullscreen toggle, and trilingual (ja/en/id) guidance.`,
   translations: {
     "ja-JP": {
       subtitle: "特定技能ビザ手続の公式羅針盤",

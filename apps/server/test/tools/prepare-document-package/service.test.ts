@@ -35,9 +35,9 @@ const createTaskMock = vi.hoisted(() =>
 );
 
 vi.mock("@google-cloud/tasks", () => ({
-  CloudTasksClient: vi.fn(() => ({
-    createTask: createTaskMock,
-  })),
+  CloudTasksClient: vi.fn(function () {
+    return { createTask: createTaskMock };
+  }),
 }));
 
 const ASYNC_ENV_KEYS = [

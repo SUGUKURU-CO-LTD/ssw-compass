@@ -911,9 +911,6 @@ export function createApp(): Express {
       void server.close();
     });
     try {
-      // @ts-expect-error: SDK Transport interface declares onclose?: () => void,
-      // but StreamableHTTPServerTransport implements onclose as (() => void) | undefined.
-      // Under exactOptionalPropertyTypes:true these are incompatible. SDK type bug.
       await server.connect(transport);
       await runWithAuthContext(authCtx, () => transport.handleRequest(req, res, req.body));
     } catch (err: unknown) {

@@ -1,6 +1,6 @@
 {
   "name": "@ssw/shared-types",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "type": "module",
   "description": "Shared zod schemas and constants for SSW",
@@ -19,8 +19,8 @@
     "lint": "biome check ."
   },
   "dependencies": {
-    "nanoid": "^5.1.9",
-    "zod": "^3.23.0"
+    "nanoid": "^5.1.16",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@ssw/tsconfig": "workspace:*",
