@@ -1,8 +1,8 @@
 {
   "name": "ssw-compass",
-  "displayName": "SSW Compass Japan — 特定技能ビザ手続コンパス (SUGUKURU)",
+  "displayName": "Japan Visa & SSW Compass (特定技能・在留資格コンパス)",
   "version": "2.2.0",
-  "description": "Official-source-grounded MCP App for Japanese Specified Skilled Worker (特定技能 / SSW) visa procedures: procedure classification, omission-aware document checklists, statutory deadlines, zairyu compatibility (H06), and law updates with A2UI v1.0 & interactive MCP Apps UIs.",
+  "description": "Official-source-grounded MCP App for Japan Visa & Specified Skilled Worker (特定技能 / SSW) procedures: procedure classification, omission-aware document checklists, statutory deadlines, zairyu compatibility (H06), and law updates with interactive MCP Apps UIs.",
   "publisher": "sugukuru",
   "author": {
     "name": "SUGUKURU CO., LTD.",

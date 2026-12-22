@@ -17,6 +17,7 @@ const ALL_INDUSTRIES = [
   "food_service",
   "automobile_transportation",
   "railway",
+  "logistics_warehouse",
   "forestry",
   "wood_products",
 ];
@@ -25,7 +26,7 @@ const TITLE_TERMS = {
   nursing_care: ["介護"],
   building_cleaning: ["ビルクリーニング"],
   linen_supply: ["リネンサプライ"],
-  industrial_products_manufacturing: ["工業製品製造業", "製造業"],
+  industrial_products_manufacturing: ["工業製品製造業", "製造業", "製造分野"],
   construction: ["建設"],
   shipbuilding: ["造船", "舶用工業"],
   automobile_maintenance: ["自動車整備"],
@@ -37,6 +38,7 @@ const TITLE_TERMS = {
   food_service: ["外食業"],
   automobile_transportation: ["自動車運送業"],
   railway: ["鉄道"],
+  logistics_warehouse: ["物流倉庫"],
   forestry: ["林業"],
   wood_products: ["木材産業"],
 };

@@ -7,7 +7,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-jp.co.sugu--kuru-1F4E79)](https://registry.modelcontextprotocol.io/v0/servers?search=jp.co.sugu-kuru/ssw-compass)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/SUGUKURU-CO-LTD/ssw-compass/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/ssw-compass/actions/workflows/ci.yml)
-[![MCP Spec 2025-11-25 / 2026-07-28 RC](https://img.shields.io/badge/MCP-2025--11--25%20%7C%202026--07--28_RC-blue)](https://modelcontextprotocol.io/specification/2025-11-25)
+[![MCP Spec 2025-11-25 / 2026-07-28](https://img.shields.io/badge/MCP-2025--11--25%20%7C%202026--07--28-blue)](https://modelcontextprotocol.io/specification/2025-11-25)
 
 🇯🇵 日本語版 README: [README.ja.md](README.ja.md)  
 🔗 Service Pages: [Documentation](https://mcp.ssw-compass.jp/docs) | [Privacy Policy](https://mcp.ssw-compass.jp/privacy) | [Terms of Service](https://mcp.ssw-compass.jp/terms)
@@ -18,7 +18,7 @@
 
 ## Quick Connect (Zero API Key — Hosted Public Edition)
 
-Connect immediately to **`https://mcp.ssw-compass.jp/mcp`** (6 anonymous read-only tools + 3 workflow prompts + 7 catalog resources + 6 public MCP Apps UIs + A2UI v1.0; listed as `jp.co.sugu-kuru/ssw-compass`):
+Connect immediately to **`https://mcp.ssw-compass.jp/mcp`** (6 anonymous read-only tools + 4 workflow prompts + 7 catalog resources + 6 public MCP Apps UIs + A2UI v1.0; listed as `jp.co.sugu-kuru/ssw-compass`):
 
 - **Claude (Claude.ai / Claude Desktop)**:
   1. Open **Settings** → **Connectors** → **Add Custom Connector**.
@@ -85,12 +85,12 @@ Anonymous `tools/list` exposes **only** these 6 read-only tools:
 
 | Tool | Purpose | Annotations (`readOnly` / `destructive` / `idempotent` / `openWorld`) | UI Resource (`ui://`) & Antigravity Entrypoints |
 |---|---|---|---|
-| `search_visa` | Primary-source SSW & visa search | `true` / `false` / `true` / `true` | `ui://compass/search/1.0.0.html` |
+| `search_visa` | Primary-source SSW & visa search | `true` / `false` / `true` / `false` | `ui://compass/search/1.0.0.html` |
 | `classify_procedure` | Application type & exemption classifier | `true` / `false` / `true` / `false` | `ui://compass/classify/1.0.0.html` |
 | `get_deadline_timeline` | Statutory deadline & 5-year cap timeline | `true` / `false` / `true` / `false` | `ui://compass/timeline/1.0.0.html` (`aux_pane`) |
 | `list_visa_documents` | Grouped & omission-aware document checklist | `true` / `false` / `true` / `false` | `ui://compass/checklist/1.0.0.html` (`aux_pane`, `global`) |
 | `validate_zairyu_compatibility` | Employment compatibility & H06 alert | `true` / `false` / `true` / `false` | `ui://compass/validate/1.0.0.html` |
-| `list_law_updates` | Immigration law, fee & field updates feed | `true` / `false` / `true` / `true` | `ui://compass/law-updates/1.0.0.html` (`aux_pane`) |
+| `list_law_updates` | Immigration law, fee & field updates feed | `true` / `false` / `true` / `false` | `ui://compass/law-updates/1.0.0.html` (`aux_pane`) |
 
 ### Pro Tier Tools (OAuth Scope + `gyoseishoshi_verified` + HITL Gate — L2, ADR-024)
 
@@ -104,12 +104,13 @@ Pro tools are hidden from anonymous `tools/list` and require authenticated Pro c
 
 ---
 
-## Prompts (3), Catalog Resources (7), 8 MCP Apps UIs & A2UI v1.0
+## Prompts (4), Catalog Resources (7), 8 MCP Apps UIs & A2UI v1.0
 
-- **Workflow Prompts (3)**:
+- **Workflow Prompts (4)**:
   - `ssw_new_staff_intake_check`: Zero-PII 5-step intake workflow for HR, dispatch, and support staff.
   - `ssw_route_and_documents`: End-to-end procedure classification, Table 2 omission check, multilingual forms, and deadlines.
   - `ssw_notification_deadlines`: 14-day ad-hoc vs. periodic notification deadline & official form check.
+  - `ssw_work_compatibility_check`: H06 work eligibility, Student/Dependent 28h/week vs. full-time caps, and 2-sector dispatch compatibility check.
 - **Catalog Resources (`ssw://catalog/*`)**:
   - `ssw://catalog/source-index`, `ssw://catalog/forms-catalog`, `ssw://catalog/industry-resource-candidates`, `ssw://catalog/manifest`, `ssw://catalog/forms/{industry}`, `ssw://catalog/sources/{industry}`, `ssw://catalog/notifications/{eventContext}`.
 - **MCP Apps Interactive UIs (8 Total: 6 Public + 2 Pro)**:

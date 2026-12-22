@@ -66,6 +66,11 @@
       "preferredMinistries": ["maff", "moj"],
       "preferredTags": ["food_service", "ssw_1", "forms"]
     },
+    "resource_circulation": {
+      "dataStoreGroup": "visa_legal_core",
+      "preferredMinistries": ["env", "meti", "moj"],
+      "preferredTags": ["resource_circulation", "ssw_1"]
+    },
     "default": {
       "dataStoreGroup": "visa_legal_core",
       "preferredMinistries": ["moj"],

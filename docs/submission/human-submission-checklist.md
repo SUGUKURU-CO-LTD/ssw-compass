@@ -4,7 +4,7 @@ This repository contains the submission artifacts and verification steps. Final 
 
 ## Shared Values (`v2.2.0`)
 
-- App name: `SSW Compass Japan` (`jp.co.sugu-kuru/ssw-compass`)
+- App name: `Japan Visa & SSW Compass` (`jp.co.sugu-kuru/ssw-compass`)
 - Production MCP endpoint: `https://mcp.ssw-compass.jp/mcp`
 - Server Card: `https://mcp.ssw-compass.jp/.well-known/mcp.json` (and `/.well-known/mcp-server-card.json`)
 - AI Catalog (SEP-2127): `https://mcp.ssw-compass.jp/.well-known/ai-catalog.json`
@@ -65,5 +65,5 @@ Before clicking submit:
 
 - [ ] Deploy `v2.2.0` to production and verify all URLs in "Shared Values" return `200` (with Cloudflare Bot Fight Mode **OFF**).
 - [ ] Verify anonymous `tools/list` (6 tools) and representative calls in Claude Web/Desktop, ChatGPT, and Google Antigravity.
-- [ ] Confirm the 18 active fields model (including `リネンサプライ` / linen supply and `物流倉庫` / logistics warehouse, 11 SSW-2 fields vs 7 SSW-1-only fields) matches the latest ISA notices.
-- [ ] Review repository visibility (`https://github.com/SUGUKURU-CO-LTD/ssw-compass`, currently private during pre-release review) before publishing Antigravity / public GitHub install badges.
+- [ ] Confirm the 19 designated sectors model (18 active including `リネンサプライ` / linen supply and `物流倉庫` / logistics warehouse [11 SSW-2 fields vs 7 SSW-1-only fields], plus `資源循環` / resource circulation pending appendix/table 3) matches the latest ISA notices.
+- [x] Repository `https://github.com/SUGUKURU-CO-LTD/ssw-compass` is `PUBLIC` (keep synced with latest `main` before publishing Antigravity / public GitHub install badges).

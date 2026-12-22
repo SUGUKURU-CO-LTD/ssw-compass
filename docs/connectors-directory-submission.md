@@ -29,7 +29,7 @@
 
 | フィールド | 値 |
 |---|---|
-| **Connector name** | SSW Compass Japan |
+| **Connector name** | Japan Visa & SSW Compass |
 | **Tagline (≤ 80 chars)** | The compass for Japanese visa procedures. Official sources, 10 languages. |
 | **Description (≤ 400 chars)** | SSW Compass grounds Japanese Specified Skilled Worker (特定技能) visa questions in 出入国在留管理庁 official documents. 6 read-only tools cover search, procedure classification, deadlines, document checklists, law updates, and zairyu compatibility. Information only — no legal advice. |
 | **Categories** | Legal & Compliance, Language & Communication, Productivity |
@@ -70,7 +70,7 @@
 | `get_deadline_timeline` | `ui://compass/timeline/1.0.0.html` | `a2ui://ssw-compass/timeline/*` | 法定期限タイムライン（14日・定期・更新・5年上限） |
 | `list_visa_documents` | `ui://compass/checklist/1.0.0.html` | `a2ui://ssw-compass/checklist/*` | 必要書類チェックリスト（省略候補・直接/派遣対応） |
 | `validate_zairyu_compatibility` | `ui://compass/validate/1.0.0.html` | `a2ui://ssw-compass/validate/*` | 在留資格×業務適合性（H06・派遣2分野・特例期間） |
-| `list_law_updates` | `ui://compass/law-updates/1.0.0.html` | `a2ui://ssw-compass/law-updates/*` | 制度変動フィード（令和8年10月手数料改定・物流倉庫/リネンサプライ含む全18分野） |
+| `list_law_updates` | `ui://compass/law-updates/1.0.0.html` | `a2ui://ssw-compass/law-updates/*` | 制度変動フィード（令和8年10月手数料改定・19指定分野［受入開始18＋資源循環］） |
 
 > Pro tier 3 ツール（`prepare_document_package`, `submit_gyoseishoshi_approval`, `get_package_status` + `ui://compass/package/1.0.0.html`, `ui://compass/approval/1.0.0.html`）は認証済み Pro コンテキストのみ露出し、匿名 `tools/list` には含まれません。デフォルトで `/pro*`, `/billing*`, `/oauth*`, `/.well-known/oauth-*` ルートも無効（`SSW_PRO_ROUTES_ENABLED !== "true"` で 404）。
 

@@ -7,7 +7,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-jp.co.sugu--kuru-1F4E79)](https://registry.modelcontextprotocol.io/v0/servers?search=jp.co.sugu-kuru/ssw-compass)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/SUGUKURU-CO-LTD/ssw-compass/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/ssw-compass/actions/workflows/ci.yml)
-[![MCP Spec 2025-11-25 / 2026-07-28 RC](https://img.shields.io/badge/MCP-2025--11--25%20%7C%202026--07--28_RC-blue)](https://modelcontextprotocol.io/specification/2025-11-25)
+[![MCP Spec 2025-11-25 / 2026-07-28](https://img.shields.io/badge/MCP-2025--11--25%20%7C%202026--07--28-blue)](https://modelcontextprotocol.io/specification/2025-11-25)
 
 🌐 English README: [README.md](README.md)  
 🔗 ドキュメント・規約: [公開ドキュメント](https://mcp.ssw-compass.jp/docs) | [プライバシーポリシー](https://mcp.ssw-compass.jp/privacy) | [利用規約](https://mcp.ssw-compass.jp/terms)
@@ -18,7 +18,7 @@
 
 ## 30秒で接続（APIキー不要・公開ホスト版）
 
-エンドポイント **`https://mcp.ssw-compass.jp/mcp`** を追加するだけで、匿名・無料の公開読み取りツール 6 種、実務プロンプト 3 種、カタログリソース 7 種、公開 MCP Apps UI 6 画面、および A2UI v1.0 を即座に利用できます（レジストリ識別子: `jp.co.sugu-kuru/ssw-compass`）。
+エンドポイント **`https://mcp.ssw-compass.jp/mcp`** を追加するだけで、匿名・無料の公開読み取りツール 6 種、実務プロンプト 4 種、カタログリソース 7 種、公開 MCP Apps UI 6 画面、および A2UI v1.0 を即座に利用できます（レジストリ識別子: `jp.co.sugu-kuru/ssw-compass`）。
 
 - **Claude（Claude.ai / Claude Desktop）**:
   1. **設定（Settings）** → **コネクタ（Connectors）** → **カスタムコネクタを追加** を開く。
@@ -72,7 +72,7 @@ SSW Compass は、日本の特定技能（SSW）および関連在留手続き�
 2. **省略条件対応チェックリスト (`list_visa_documents`)**: 第1表・第2表・第3表・分野別書類・参考様式をグループ化し、省略候補や直接雇用／派遣（`agriculture`・`fishery` の 2 分野限定）、多言語参考様式リンクを提示します。
 3. **法定期限タイムライン (`get_deadline_timeline`)**: 14 日以内の随時届出、定期届出（4/1〜5/31）、在留期間更新目安（満了 3 か月前）、特定技能 1 号通算 5 年上限を `YYYY-MM` のみで算出します（複数案件一括サマリ対応）。
 4. **在留資格適合性・不法就労アラート (`validate_zairyu_compatibility`)**: 予定業務・雇用形態（`direct` / `dispatch`）・更新申請受理状態（`特例期間` 入管法第20条第6項 `renewal_application_accepted`）に基づき、`OK` / `WARNING` / `ILLEGAL`（H06）を判定します。
-5. **最新法改正・制度変動フィード (`list_law_updates`)**: 入管法・令和8年10月1日在留許可手数料改定・改正行政書士法・対象分野追加（`リネンサプライ`・`物流倉庫` を含む全18分野対応）を施行日・データ最終確認日・一次ソース付きで提供します。
+5. **最新法改正・制度変動フィード (`list_law_updates`)**: 入管法・令和8年10月1日在留許可手数料改定・改正行政書士法・対象分野追加（`リネンサプライ`・`物流倉庫` の受入開始18分野＋`資源循環` の計19指定分野）を施行日・データ最終確認日・一次ソース付きで提供します。
 6. **一次情報検索 (`search_visa`)**: 信頼度 `>= 0.7` の公式資料のみを対象に `ja` / `en` / `id` 中心（10 言語入力正規化＋標準免責付与）で検索します。
 
 ---
@@ -85,12 +85,12 @@ SSW Compass は、日本の特定技能（SSW）および関連在留手続き�
 
 | ツール名 | 用途 | アノテーション (`readOnly` / `destructive` / `idempotent` / `openWorld`) | UI リソース (`ui://`) / Antigravity Entrypoints |
 |---|---|---|---|
-| `search_visa` | 一次情報源からの特定技能・ビザ手続検索 | `true` / `false` / `true` / `true` | `ui://compass/search/1.0.0.html` |
+| `search_visa` | 一次情報源からの特定技能・ビザ手続検索 | `true` / `false` / `true` / `false` | `ui://compass/search/1.0.0.html` |
 | `classify_procedure` | 申請種別（認定/変更/更新）と試験免除判定 | `true` / `false` / `true` / `false` | `ui://compass/classify/1.0.0.html` |
 | `get_deadline_timeline` | 随時・定期届出、更新時期、通算5年上限の可視化 | `true` / `false` / `true` / `false` | `ui://compass/timeline/1.0.0.html` (`aux_pane`) |
 | `list_visa_documents` | 第1〜3表・省略候補・多言語様式チェックリスト | `true` / `false` / `true` / `false` | `ui://compass/checklist/1.0.0.html` (`aux_pane`, `global`) |
 | `validate_zairyu_compatibility` | 在留資格×業務適合性判定（H06・派遣2分野・特例期間） | `true` / `false` / `true` / `false` | `ui://compass/validate/1.0.0.html` |
-| `list_law_updates` | 入管法・手数料・対象分野改正の制度変動フィード | `true` / `false` / `true` / `true` | `ui://compass/law-updates/1.0.0.html` (`aux_pane`) |
+| `list_law_updates` | 入管法・手数料・対象分野改正の制度変動フィード | `true` / `false` / `true` / `false` | `ui://compass/law-updates/1.0.0.html` (`aux_pane`) |
 
 ### Pro tier ツール（OAuth スコープ + `gyoseishoshi_verified` + HITL ゲート / L2, ADR-024）
 
@@ -104,12 +104,13 @@ SSW Compass は、日本の特定技能（SSW）および関連在留手続き�
 
 ---
 
-## プロンプト（3種）・カタログ（7種）・8 種の MCP Apps UI・A2UI v1.0
+## プロンプト（4種）・カタログ（7種）・8 種の MCP Apps UI・A2UI v1.0
 
-- **実務プロンプト（3種）**:
+- **実務プロンプト（4種）**:
   - `ssw_new_staff_intake_check`: 新人・派遣担当向けのゼロ PII 5 ステップ初回確認フロー。
   - `ssw_route_and_documents`: 申請種別判定・第2表省略条件・多言語様式・期限確認の一貫フロー。
   - `ssw_notification_deadlines`: 14 日以内随時届出／定期届出（4/1〜5/31）と公式様式リンク確認。
+  - `ssw_work_compatibility_check`: 在留資格×予定業務・勤務時間（週28時間上限等）・派遣2分野制限（H06）適合性チェック。
 - **カタログリソース（`ssw://catalog/*`）**:
   - `ssw://catalog/source-index`, `ssw://catalog/forms-catalog`, `ssw://catalog/industry-resource-candidates`, `ssw://catalog/manifest`, `ssw://catalog/forms/{industry}`, `ssw://catalog/sources/{industry}`, `ssw://catalog/notifications/{eventContext}`。
 - **MCP Apps インタラクティブ UI（全 8 画面：公開 6 + Pro 2）**:

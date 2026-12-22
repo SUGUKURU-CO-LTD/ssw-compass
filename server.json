@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "jp.co.sugu-kuru/ssw-compass",
-  "title": "SSW Compass — Japan Visa Procedure Guide",
-  "description": "Japan SSW visa procedure guide, document checklists, deadlines & compatibility (official sources).",
+  "title": "Japan Visa & SSW Compass",
+  "description": "Official-source Japan SSW & visa guide: checklists, deadlines & compatibility (19 sectors).",
   "version": "2.2.0",
   "websiteUrl": "https://mcp.ssw-compass.jp/docs",
   "repository": {

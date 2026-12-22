@@ -122,7 +122,7 @@ const LONG_DESCRIPTION_EN =
 
 const LONG_DESCRIPTION_JA =
   "出入国在留管理庁および所管省庁の公的一次情報（*.go.jp）のみを根拠に、日本の特定技能（1号・2号）" +
-  "ビザ手続きを案内する匿名・読み取り専用のプラグインです。全18分野に対応した6つの公開ツールで、" +
+  "ビザ手続きを案内する匿名・読み取り専用のプラグインです。19指定分野（受入開始18＋準備中1）に対応した6つの公開ツールで、" +
   "申請種別判定（認定・変更・更新および技能実習からの試験免除確認）、第1表〜第3表・省略候補付きの" +
   "必要書類チェックリスト、14日以内随時届出・年次定期届出・更新・通算5年上限の法定期限タイムライン、" +
   "在留資格×就労適合性チェック（不法就労リスク警告・派遣2分野制限・特例期間確認）、法改正・手数料改定" +
@@ -143,7 +143,7 @@ const LONG_DESCRIPTION_ID =
   "resmi; tidak menerima data identitas pribadi (nama, nomor kartu tinggal/paspor, atau tanggal lahir lengkap).";
 
 const INTERFACE_CONFIG = {
-  displayName: "SSW Compass Japan",
+  displayName: "Japan Visa & SSW Compass",
   shortDescription: "Japan SSW visa official guide",
   longDescription: LONG_DESCRIPTION_EN,
   developerName: "SUGUKURU CO., LTD.",
@@ -212,7 +212,7 @@ const REVIEW_CONFIG = {
           "Show the latest Japanese immigration fee revisions and SSW sector updates, and search official ISA guidance on SSW (i) logistics warehouse or nursing care requirements.",
         tools_triggered: "list_law_updates, search_visa",
         expected_behavior:
-          "Returns verified law updates (including Oct 2026 fee revision and 18-sector expansion) plus official *.go.jp search excerpts grounded in primary sources with disclaimer.",
+          "Returns verified law updates (including Oct 2026 fee revision and 19 designated sectors) plus official *.go.jp search excerpts grounded in primary sources with disclaimer.",
       },
     ],
     negative: [
