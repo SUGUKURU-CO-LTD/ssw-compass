@@ -1,6 +1,6 @@
-# SSW Compass — 公開ドキュメント / Public Documentation / Dokumentasi Publik
+# Japan Visa & SSW Compass — 公開ドキュメント / Public Documentation / Dokumentasi Publik
 
-> **バージョン**: `2.2.0` (`2026-12-04`)
+> **バージョン**: `2.2.1` (`2026-12-22`)
 > **本番エンドポイント / Production endpoint**: `https://mcp.ssw-compass.jp/mcp`
 > **ドキュメントページ / Documentation page**: `https://mcp.ssw-compass.jp/docs`
 
@@ -8,7 +8,7 @@
 
 ## 1. サービス概要 / Overview / Ikhtisar
 
-SSW Compass は、日本の**特定技能（SSW）ビザ手続き**に関する情報を、出入国在留管理庁などの**公式一次情報（`*.go.jp`）に基づいて**提供する、公開・匿名・読み取り中心の **MCP アプリ**です。Claude / ChatGPT / Google Antigravity / Cursor / VS Code などの AI アシスタントから接続して利用します。
+Japan Visa & SSW Compass は、日本の**特定技能（SSW）ビザ手続き**に関する情報を、出入国在留管理庁などの**公的一次情報（`*.go.jp`）に基づいて**提供する、独立した民間の公開・匿名・読み取り中心 **MCP アプリ**です。Claude / ChatGPT / Google Antigravity / Cursor / VS Code などの AI アシスタントから接続して利用します。
 
 - 提供主体 / Operator: スグクル株式会社（SUGUKURU CO., LTD.）, 〒899-4332 鹿児島県霧島市国分中央１丁目２−３２ ポーラビル３階
 - 認証 / Auth: 公開読み取りツール 6 種は匿名・無料（Server Card `auth.type: "none"`）

@@ -4,7 +4,7 @@
 > 数値・メタデータは Server Card ([`apps/server/src/server-card.ts`](../apps/server/src/server-card.ts)) と同期する。
 >
 > **提出連絡先**: `info@sugu-kuru.co.jp`（スグクル株式会社 / `SUGUKURU CO., LTD.`）
-> **現行バージョン**: `2.2.0`
+> **現行バージョン**: `2.2.1`
 
 ---
 
@@ -13,7 +13,7 @@
 | 用途 | URL | 備考 |
 |---|---|---|
 | **MCP Endpoint (Streamable HTTP)** | `https://mcp.ssw-compass.jp/mcp` | Stateless, `OPTIONS` + `POST` CORS 対応 |
-| **Server Card (Legacy / SEP)** | `https://mcp.ssw-compass.jp/.well-known/mcp.json` | `auth.type: "none"`, `version: "2.2.0"`, `protocolVersions: ["2025-11-25", "2026-07-28"]` |
+| **Server Card (Legacy / SEP)** | `https://mcp.ssw-compass.jp/.well-known/mcp.json` | `auth.type: "none"`, `version: "2.2.1"`, `protocolVersions: ["2025-11-25", "2026-07-28"]` |
 | **Server Card (Canonical)** | `https://mcp.ssw-compass.jp/.well-known/mcp-server-card.json` | 同等ペイロード |
 | **AI Catalog (SEP-2127)** | `https://mcp.ssw-compass.jp/.well-known/ai-catalog.json` | `mcp.json` を参照 |
 | **OpenAI Plugin Manifest** | `https://mcp.ssw-compass.jp/.well-known/ai-plugin.json` | `auth.type: "none"`, `contact_email: "info@sugu-kuru.co.jp"` |
@@ -51,12 +51,12 @@
 
 ## 4. Google Antigravity Plugin / Marketplace & Cursor Marketplace
 
-- **Antigravity Plugin**: `plugin.json` (`name: "ssw-compass"`, `version: "2.2.0"`, `logo: "assets/logo.svg"`, JA/EN/ID `suggestedPrompts` × 3)、`mcp_config.json`（公開 6 ツール `"eager": true`）、`agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass`。
+- **Antigravity Plugin**: `plugin.json` (`name: "ssw-compass"`, `version: "2.2.1"`, `logo: "assets/logo.svg"`, JA/EN/ID `suggestedPrompts` × 3)、`mcp_config.json`（公開 6 ツール `"eager": true`）、`agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass`。
 - **Antigravity UI Entrypoints**:
   - `list_visa_documents`: `_meta["com.google.antigravity/ui"] = { entrypoints: ["aux_pane", "global"] }`
   - `get_deadline_timeline`: `_meta["com.google.antigravity/ui"] = { entrypoints: ["aux_pane"] }`
   - `list_law_updates`: `_meta["com.google.antigravity/ui"] = { entrypoints: ["aux_pane"] }`
-- **MCP Registry (`server.json`)**: `jp.co.sugu-kuru/ssw-compass` (`version: "2.2.0"`).
+- **MCP Registry (`server.json`)**: `jp.co.sugu-kuru/ssw-compass` (`version: "2.2.1"`, `isLatest: true`, HTTP auth `https://sugu-kuru.co.jp/.well-known/mcp-registry-auth`, published `2026-12-22`).
 - **Cursor Plugin (`.cursor-plugin/plugin.json`)**: `publisher: "sugukuru"`, `mcpServers: "./mcp.json"`, `skills/ssw-visa-compass`, `rules/AGENTS.md`.
 
 ---

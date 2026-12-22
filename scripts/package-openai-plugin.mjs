@@ -106,45 +106,50 @@ function assertSpec(condition, message) {
 }
 
 const LONG_DESCRIPTION_EN =
-  "SSW Compass grounds Japanese Specified Skilled Worker (Tokutei Ginou / 特定技能) visa " +
-  "procedure guidance strictly in official primary sources (*.go.jp, Immigration Services Agency " +
-  "of Japan and relevant ministries). Six anonymous, read-only tools cover procedure classification " +
-  "(COE, Change of Status, Renewal, and Technical Intern exam exemptions), grouped Table 1/2/3 " +
-  "document checklists with omission conditions across all 18 active sectors, statutory 14-day " +
-  "ad-hoc and annual notification timelines, zairyu work compatibility checks (including illegal-work " +
-  "risk alerts, 2-sector dispatch restrictions, and Article 20(6) grace periods), law and fee updates, " +
-  "and primary-source search.\n\n" +
+  "Japan Visa & SSW Compass is an independent, non-government reference plugin operated by " +
+  "SUGUKURU CO., LTD. It is not affiliated with, sponsored by, or endorsed by the Immigration " +
+  "Services Agency of Japan or any government ministry; guidance is grounded solely in publicly " +
+  "available Japanese government primary sources (*.go.jp). Six anonymous, read-only tools cover " +
+  "procedure classification (COE, Change of Status, Renewal, and Technical Intern exam exemptions), " +
+  "grouped Table 1/2/3 document checklists with omission conditions across 19 designated sectors " +
+  "(18 active sectors plus Resource Circulation pending ministry guidelines and Table 3 documents), " +
+  "statutory 14-day ad-hoc and annual notification timelines, zairyu work compatibility checks " +
+  "(including illegal-work risk alerts, 2-sector dispatch restrictions, and Article 20(6) grace " +
+  "periods), law and fee updates, and primary-source search.\n\n" +
   "Intended for HR teams, receiving organizations, Registered Support Organizations, and prospective " +
-  "applicants preparing official visa workflows. Limitations: general information only (not legal " +
+  "applicants organizing visa procedure workflows. Limitations: general information only (not legal " +
   "advice or administrative scrivener representation under Japan's Administrative Scrivener Act " +
   "Article 19); does not accept personal identifiers (names, residence card/passport/My Number, or " +
   "full dates of birth).";
 
 const LONG_DESCRIPTION_JA =
-  "出入国在留管理庁および所管省庁の公的一次情報（*.go.jp）のみを根拠に、日本の特定技能（1号・2号）" +
-  "ビザ手続きを案内する匿名・読み取り専用のプラグインです。19指定分野（受入開始18＋準備中1）に対応した6つの公開ツールで、" +
-  "申請種別判定（認定・変更・更新および技能実習からの試験免除確認）、第1表〜第3表・省略候補付きの" +
-  "必要書類チェックリスト、14日以内随時届出・年次定期届出・更新・通算5年上限の法定期限タイムライン、" +
-  "在留資格×就労適合性チェック（不法就労リスク警告・派遣2分野制限・特例期間確認）、法改正・手数料改定" +
-  "フィード、および一次情報検索を提供します。\n\n" +
+  "Japan Visa & SSW Compass は、スグクル株式会社が運営する独立した民間の情報提供プラグインです" +
+  "（出入国在留管理庁および関係省庁との提携・公認はありません）。公開されている政府一次情報（*.go.jp）のみを根拠に、" +
+  "日本の特定技能（1号・2号）ビザ手続きを匿名・読み取り専用で案内します。19指定分野（受入開始済み18分野＋資源循環" +
+  "［要領別冊・第3表公開待ち］）に対応した6つの公開ツールで、申請種別判定（認定・変更・更新および技能実習からの試験免除確認）、" +
+  "第1表〜第3表・省略候補付きの必要書類チェックリスト、14日以内随時届出・年次定期届出・更新・通算5年上限の法定期限タイムライン、" +
+  "在留資格×就労適合性チェック（不法就労リスク警告・派遣2分野制限・特例期間確認）、法改正・手数料改定フィード、" +
+  "および一次情報検索を提供します。\n\n" +
   "受入企業の人事労務担当者、登録支援機関、および特定技能への移行を検討する方向けです。制限事項：" +
   "本プラグインは一般情報の提供のみを行い、改正行政書士法第19条の法律相談・申請書類作成代理は行いません。" +
   "氏名・在留カード番号・パスポート番号・マイナンバー・生年月日等の個人識別情報は入力できません。";
 
 const LONG_DESCRIPTION_ID =
-  "SSW Compass menyajikan panduan prosedur visa Pekerja Berketerampilan Khusus (Tokutei Ginou / " +
-  "特定技能) Jepang yang sepenuhnya bersumber dari dokumen resmi pemerintah (*.go.jp, Badan Imigrasi " +
-  "Jepang dan kementerian terkait). Enam alat baca-saja anonim mencakup klasifikasi prosedur " +
-  "(COE, Perubahan Status, Perpanjangan, dan pengecualian ujian), daftar dokumen Tabel 1/2/3 dengan " +
-  "kondisi pengecualian di seluruh 18 sektor aktif, lini masa tenggat pelaporan 14 hari & tahunan, " +
-  "validasi kecocokan izin tinggal dan pekerjaan (termasuk batas penyaluran 2 sektor dan masa tenggang), " +
-  "pembaruan regulasi, serta pencarian sumber resmi.\n\n" +
+  "Japan Visa & SSW Compass adalah plugin referensi independen non-pemerintah yang dikelola oleh " +
+  "SUGUKURU CO., LTD. Plugin ini tidak berafiliasi dengan atau disahkan oleh Badan Imigrasi Jepang " +
+  "maupun kementerian pemerintah; seluruh panduan bersumber semata dari dokumen publik pemerintah " +
+  "(*.go.jp). Enam alat baca-saja anonim mencakup klasifikasi prosedur (COE, Perubahan Status, " +
+  "Perpanjangan, dan pengecualian ujian), daftar dokumen Tabel 1/2/3 dengan kondisi pengecualian " +
+  "di 19 sektor yang ditetapkan (18 sektor aktif ditambah Sirkulasi Sumber Daya yang menunggu " +
+  "pedoman kementerian dan Tabel 3), lini masa tenggat pelaporan 14 hari & tahunan, validasi " +
+  "kecocokan izin tinggal dan pekerjaan (termasuk batas penyaluran 2 sektor dan masa tenggang), " +
+  "pembaruan regulasi, serta pencarian sumber primer.\n\n" +
   "Batasan: hanya menyediakan informasi umum, bukan nasihat hukum atau perwakilan pengurusan dokumen " +
   "resmi; tidak menerima data identitas pribadi (nama, nomor kartu tinggal/paspor, atau tanggal lahir lengkap).";
 
 const INTERFACE_CONFIG = {
   displayName: "Japan Visa & SSW Compass",
-  shortDescription: "Japan SSW visa official guide",
+  shortDescription: "Primary-source SSW visa guide",
   longDescription: LONG_DESCRIPTION_EN,
   developerName: "SUGUKURU CO., LTD.",
   category: "Productivity",
@@ -154,7 +159,7 @@ const INTERFACE_CONFIG = {
     "Calculate statutory immigration deadlines",
     "Validate residence status work compatibility",
     "Track Japanese immigration law & fee updates",
-    "Search official *.go.jp SSW primary sources",
+    "Search public *.go.jp SSW primary sources",
   ],
   websiteURL: "https://mcp.ssw-compass.jp/docs",
   supportURL: "https://mcp.ssw-compass.jp/docs",
@@ -236,20 +241,20 @@ const REVIEW_CONFIG = {
   ...(DEMO_RECORDING_URL !== "" ? { demo_recording_url: DEMO_RECORDING_URL } : {}),
   commerce: false,
   commerce_description:
-    "This plugin provides free, anonymous official-source visa information only. It does not sell products, accept subscriptions, or process payments.",
+    "This plugin provides free, anonymous, independent visa procedure information grounded in public *.go.jp documents. It does not sell products, accept subscriptions, or process payments.",
 };
 
 const PUBLICATION_CONFIG = {
   countries: [],
   release_notes:
-    `v${VERSION}: 6 anonymous read-only SSW visa tools covering all 18 active sectors (19 designated incl. resource_circulation pending guidelines), Oct 2026 ISA fee updates, interactive MCP Apps UIs with fullscreen toggle, and trilingual (ja/en/id) guidance.`,
+    `v${VERSION}: Unified Japan Visa & SSW Compass metadata across 19 designated sectors (18 active + resource_circulation pending guidelines), updated dependencies (vite 6, dompurify 3.5, vitest 4), Oct 2026 ISA fee updates, interactive MCP Apps UIs with fullscreen toggle, and trilingual (ja/en/id) guidance.`,
   translations: {
     "ja-JP": {
-      subtitle: "特定技能ビザ手続の公式羅針盤",
+      subtitle: "特定技能ビザ一次情報ガイド",
       description: LONG_DESCRIPTION_JA,
     },
     "id-ID": {
-      subtitle: "Panduan resmi visa SSW Jepang",
+      subtitle: "Panduan info visa SSW Jepang",
       description: LONG_DESCRIPTION_ID,
     },
   },
@@ -259,7 +264,7 @@ const COMMON_META = {
   name: "ssw-compass",
   version: VERSION,
   description:
-    "Official-source guide for Japanese Specified Skilled Worker (SSW / 特定技能) visa procedures, document checklists, statutory deadlines, zairyu compatibility, and law updates across all 18 sectors.",
+    "Independent primary-source (*.go.jp) guide for Japanese Specified Skilled Worker (SSW / 特定技能) visa procedures, checklists, deadlines, zairyu compatibility, and law updates across 19 designated sectors (18 active + 1 pending guidelines).",
   author: {
     name: "SUGUKURU CO., LTD.",
     email: "info@sugu-kuru.co.jp",
@@ -371,16 +376,79 @@ for (const [locale, t] of Object.entries(PUBLICATION_CONFIG.translations)) {
   assertSpec(t.description.length <= 4000, `${locale} description > 4000`);
 }
 
-// Strip unrelated cross-server section from packaged SKILL.md so OpenAI skill scanner sees only ssw-compass
+// Sanitize packaged SKILL.md so OpenAI reviewers/scanners see only the 6 public anonymous tools
 const rawSkillMd = readFileSync(resolve(ROOT, "skills/ssw-visa-compass/SKILL.md"), "utf8").replace(
   /\r\n/g,
   "\n",
 );
+let packagedSkillMd = rawSkillMd;
 const crossServerHeading = "\n---\n\n## 他 MCP サーバーとの連携パターン";
-const packagedSkillMd = rawSkillMd.includes(crossServerHeading)
-  ? `${rawSkillMd.slice(0, rawSkillMd.indexOf(crossServerHeading)).trimEnd()}\n`
-  : rawSkillMd;
-assertSpec(!packagedSkillMd.includes(".run.app"), "Packaged SKILL.md must not contain external .run.app URLs");
+if (packagedSkillMd.includes(crossServerHeading)) {
+  packagedSkillMd = `${packagedSkillMd.slice(0, packagedSkillMd.indexOf(crossServerHeading)).trimEnd()}\n`;
+}
+packagedSkillMd = packagedSkillMd
+  .replace(
+    "# 特定技能ビザ手続コンパス スキル (`ssw-compass`)",
+    "# Japan Visa & SSW Compass スキル (`ssw-compass`)",
+  )
+  .replace(
+    "## 提供ツール（公開 6 ツール + Pro 3 ツール）",
+    "## 提供ツール（公開読み取り専用 6 ツール）",
+  )
+  .replace(
+    /### Pro tier ツール[\s\S]*?(?=\n---\n\n## 推奨ワークフロー)/,
+    "",
+  )
+  .replace(
+    "### 3. 18 分野の 1 号／2 号区分・介護分野および分野別上乗せルール",
+    "### 3. 19指定分野（受入開始済み18分野＋資源循環）の 1 号／2 号区分・介護分野および分野別上乗せルール",
+  )
+  .replace(/\n{3,}/g, "\n\n");
+for (const forbidden of [".run.app", "prepare_document_package", "submit_gyoseishoshi_approval", "get_package_status"]) {
+  assertSpec(!packagedSkillMd.includes(forbidden), `Packaged SKILL.md must not contain "${forbidden}"`);
+}
+
+// Sanitize packaged README.md / README.ja.md so OpenAI ZIP reflects only public anonymous scope (6 tools / 6 UIs)
+function sanitizePublicReadmeEn(src) {
+  let out = src
+    .replace(/\r\n/g, "\n")
+    .replace("8 interactive MCP Apps UIs", "6 interactive public MCP Apps UIs")
+    .replace("Tools (9 Total: 6 Public Read-Only + 3 Pro Gated)", "Tools (6 Public Read-Only)")
+    .replace(/### Pro Tier Tools[\s\S]*?(?=\n---\n\n## Prompts)/, "")
+    .replace("8 MCP Apps UIs", "6 Public MCP Apps UIs")
+    .replace("MCP Apps Interactive UIs (8 Total: 6 Public + 2 Pro)", "MCP Apps Interactive UIs (6 Public)")
+    .replace(/  - 2 Pro UIs:[^\n]*\n/, "")
+    .replace(/## Interoperability with SUGUKURU MCP Suite[\s\S]*?(?=## Privacy, Security & Protocol Compliance)/, "")
+    .replace(/- \*\*7-Year WORM Audit Trail\*\*:[^\n]*\n/, "")
+    .replace(/\(shared-types -> ui-bridge -> 8 UIs ->/, "(shared-types -> ui-bridge -> UIs ->")
+    .replace(/\n{3,}/g, "\n\n");
+  for (const forbidden of [".run.app", "prepare_document_package", "submit_gyoseishoshi_approval", "get_package_status", "mcp-houjin-bangou", "jp-bids-mcp"]) {
+    assertSpec(!out.includes(forbidden), `Packaged README.md must not contain "${forbidden}"`);
+  }
+  return out;
+}
+
+function sanitizePublicReadmeJa(src) {
+  let out = src
+    .replace(/\r\n/g, "\n")
+    .replace("8 種の対話型 MCP Apps UI", "6 種の公開対話型 MCP Apps UI")
+    .replace("ツール一覧（全 9 ツール：公開 6 + Pro 3）", "ツール一覧（公開 6 ツール）")
+    .replace(/### Pro tier ツール[\s\S]*?(?=\n---\n\n## プロンプト)/, "")
+    .replace("8 種の MCP Apps UI", "6 種の公開 MCP Apps UI")
+    .replace("MCP Apps インタラクティブ UI（全 8 画面：公開 6 + Pro 2）", "MCP Apps インタラクティブ UI（公開 6 画面）")
+    .replace(/  - Pro UI（2 画面）:[^\n]*\n/, "")
+    .replace(/## スグクル公開 MCP スイートとの連携[\s\S]*?(?=## プライバシー・セキュリティ・プロトコル準拠)/, "")
+    .replace(/- \*\*7 年 WORM 監査ログ\*\*:[^\n]*\n/, "")
+    .replace(/\(shared-types -> ui-bridge -> 8 UI ->/, "(shared-types -> ui-bridge -> UI ->")
+    .replace(/\n{3,}/g, "\n\n");
+  for (const forbidden of [".run.app", "prepare_document_package", "submit_gyoseishoshi_approval", "get_package_status", "mcp-houjin-bangou", "jp-bids-mcp"]) {
+    assertSpec(!out.includes(forbidden), `Packaged README.ja.md must not contain "${forbidden}"`);
+  }
+  return out;
+}
+
+const packagedReadmeEn = sanitizePublicReadmeEn(readFileSync(resolve(ROOT, "README.md"), "utf8"));
+const packagedReadmeJa = sanitizePublicReadmeJa(readFileSync(resolve(ROOT, "README.ja.md"), "utf8"));
 
 const icon512 = readFileSync(resolve(ROOT, "assets/logo/ssw-compass-icon-512.png"));
 assertSpec(icon512.length <= 5 * 1024 * 1024, "Icon exceeds 5 MiB limit");
@@ -393,8 +461,8 @@ const entries = [
   { name: "skills/ssw-visa-compass/SKILL.md", data: packagedSkillMd },
   { name: "assets/icon.png", data: icon512 },
   { name: "assets/logo.png", data: icon512 },
-  { name: "README.md", data: readFileSync(resolve(ROOT, "README.md")) },
-  { name: "README.ja.md", data: readFileSync(resolve(ROOT, "README.ja.md")) },
+  { name: "README.md", data: packagedReadmeEn },
+  { name: "README.ja.md", data: packagedReadmeJa },
   { name: "LICENSE", data: readFileSync(resolve(ROOT, "LICENSE")) },
   { name: "NOTICE", data: readFileSync(resolve(ROOT, "NOTICE")) },
 ];

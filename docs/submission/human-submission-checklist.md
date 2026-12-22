@@ -2,7 +2,7 @@
 
 This repository contains the submission artifacts and verification steps. Final portal submission must be completed by an authenticated human account in each vendor portal.
 
-## Shared Values (`v2.2.0`)
+## Shared Values (`v2.2.1`)
 
 - App name: `Japan Visa & SSW Compass` (`jp.co.sugu-kuru/ssw-compass`)
 - Production MCP endpoint: `https://mcp.ssw-compass.jp/mcp`
@@ -51,7 +51,7 @@ Use this short description where the form asks for an app summary:
 
 1. **Google Antigravity**: Verify `agy plugin install https://github.com/SUGUKURU-CO-LTD/ssw-compass` installs `plugin.json`, `mcp_config.json`, `assets/logo.svg`, `skills/ssw-visa-compass/SKILL.md`, and `rules/AGENTS.md`. Verify `aux_pane` / `global` entrypoints open cleanly.
 2. **Cursor Marketplace**: Verify `.cursor-plugin/plugin.json` (`publisher: "sugukuru"`, `./mcp.json`).
-3. **Official MCP Registry**: Publish `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.0"`).
+3. **Official MCP Registry**: Published `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.1"`, `isLatest: true`) via HTTP domain verification (`https://sugu-kuru.co.jp/.well-known/mcp-registry-auth`).
 
 ## Pro / OAuth Reviewer Notes (Gated Off by Default)
 
@@ -63,7 +63,9 @@ Use this short description where the form asks for an app summary:
 
 Before clicking submit:
 
-- [ ] Deploy `v2.2.0` to production and verify all URLs in "Shared Values" return `200` (with Cloudflare Bot Fight Mode **OFF**).
-- [ ] Verify anonymous `tools/list` (6 tools) and representative calls in Claude Web/Desktop, ChatGPT, and Google Antigravity.
+- [x] Deploy `v2.2.1` to production (`ssw-mcp-prod-00080-hfc`, `537c1bb`) and verify all URLs in "Shared Values" return `200` (with Cloudflare Bot Fight Mode **OFF**).
+- [x] Official MCP Registry updated to `v2.2.1` (`isLatest: true`, `2026-12-22`).
+- [x] OpenAI plugin ZIP `v2.2.1` (`scripts/package-openai-plugin.mjs`) sanitized and uploaded by owner (`2026-12-22`).
+- [ ] Verify anonymous `tools/list` (6 tools) and representative calls in Claude Web/Desktop, ChatGPT, and Google Antigravity, and complete Anthropic directory portal submission.
 - [ ] Confirm the 19 designated sectors model (18 active including `リネンサプライ` / linen supply and `物流倉庫` / logistics warehouse [11 SSW-2 fields vs 7 SSW-1-only fields], plus `資源循環` / resource circulation pending appendix/table 3) matches the latest ISA notices.
-- [x] Repository `https://github.com/SUGUKURU-CO-LTD/ssw-compass` is `PUBLIC` (keep synced with latest `main` before publishing Antigravity / public GitHub install badges).
+- [x] Repository `https://github.com/SUGUKURU-CO-LTD/ssw-compass` is `PUBLIC` (synced at `717ae24` with Dependabot alerts reduced 241 → 10, 0 critical).

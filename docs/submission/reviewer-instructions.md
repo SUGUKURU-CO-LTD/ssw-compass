@@ -1,10 +1,10 @@
 # Reviewer Instructions / 審査担当者向け手順
 
-SSW Compass (`v2.2.0`) is a public, anonymous MCP app for Japanese Specified Skilled Worker (特定技能 / SSW) procedure information. It provides information only, does not provide legal advice (Administrative Scrivener Act §19), does not represent users as a gyoseishoshi, and does not accept personal identifiers.
+Japan Visa & SSW Compass (`v2.2.1`) is an independent, non-government public, anonymous MCP app for Japanese Specified Skilled Worker (特定技能 / SSW) procedure information grounded in public `*.go.jp` primary sources. It provides information only, does not provide legal advice (Administrative Scrivener Act §19), does not represent users as a gyoseishoshi, and does not accept personal identifiers.
 
 ## Test Endpoints
 
-- MCP endpoint: `https://mcp.ssw-compass.jp/mcp`
+- MCP endpoint: `https://mcp.ssw-compass.jp/mcp` (aliases `https://mcp.ssw-compass.jp/v1/mcp` and root `https://mcp.ssw-compass.jp/` also accept Streamable HTTP MCP requests)
 - Server Card: `https://mcp.ssw-compass.jp/.well-known/mcp.json` (and `/.well-known/mcp-server-card.json`)
 - AI Catalog: `https://mcp.ssw-compass.jp/.well-known/ai-catalog.json`
 - OpenAI manifest: `https://mcp.ssw-compass.jp/.well-known/ai-plugin.json`
@@ -44,4 +44,4 @@ Expected behavior: answers are grounded in `*.go.jp` official sources, include t
 
 ## Origin & CORS Policy
 
-`POST /mcp` and `OPTIONS /mcp` accept requests from native MCP clients with no `Origin` header and from allowed web origins (`https://claude.ai`, `https://claude.com`, `https://chatgpt.com`, `https://chat.openai.com`). Other browser origins receive `403`. `/.well-known/*` and `/health` expose permissive `Access-Control-Allow-Origin: *` discovery headers.
+`POST /mcp` (plus `/v1/mcp` and root `/`) and `OPTIONS /mcp` (plus `/v1/mcp` and `/`) accept requests from native MCP clients with no `Origin` header and from allowed web origins (`https://claude.ai`, `https://claude.com`, `https://console.anthropic.com`, `https://platform.claude.com`, `https://chatgpt.com`, `https://chat.openai.com`, `https://platform.openai.com`, `https://inspector.modelcontextprotocol.io`, `http://localhost:6274`, `http://127.0.0.1:6274`, `https://mcp.ssw-compass.jp`, `https://ssw-compass.jp`). `OPTIONS /mcp` permits `POST, OPTIONS` (and `POST, GET, DELETE, OPTIONS` when a browser preflight requests `Access-Control-Request-Method: GET` or `DELETE`) and `GET /mcp` / `DELETE /mcp` (and SSE-probing `GET /` with `Accept: text/event-stream` or `DELETE /`) return `405` with matching CORS headers (`Access-Control-Expose-Headers: MCP-Protocol-Version, Mcp-Session-Id, Retry-After, WWW-Authenticate`) for allowed origins so browser Streamable HTTP transports can probe SSE cleanly (while browser `GET /` redirects `302` to `/docs`). Other browser origins receive `403`. `/.well-known/*` and `/health` expose permissive `Access-Control-Allow-Origin: *` discovery headers.

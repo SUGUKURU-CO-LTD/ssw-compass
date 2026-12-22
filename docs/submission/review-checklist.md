@@ -1,6 +1,6 @@
 # 審査フォーム要件チェックリスト / Review Submission Checklist / Daftar Periksa Pengajuan
 
-> Anthropic Connectors Directory、OpenAI Apps、Google Antigravity Marketplace、Cursor Marketplace 提出確認項目（`v2.2.0`）。
+> Anthropic Connectors Directory、OpenAI Apps、Google Antigravity Marketplace、Cursor Marketplace 提出確認項目（`v2.2.1`）。
 > 本番エンドポイント / Production endpoint: `https://mcp.ssw-compass.jp/mcp`
 > サポート / Support: `info@sugu-kuru.co.jp`
 
@@ -20,7 +20,7 @@
 
 | 要件 | 状況 | 備考 |
 |---|---|---|
-| `/.well-known/mcp.json` / `mcp-server-card.json` / `ai-catalog.json` | Ready | Server Card 公開済み。`auth.type: "none"`, `version: "2.2.0"`, `protocolVersions: ["2025-11-25", "2026-07-28"]`。 |
+| `/.well-known/mcp.json` / `mcp-server-card.json` / `ai-catalog.json` | Ready | Server Card 公開済み。`auth.type: "none"`, `version: "2.2.1"`, `protocolVersions: ["2025-11-25", "2026-07-28"]`。 |
 | CORS & Origin | Ready | `ALLOWED_MCP_ORIGINS` に `https://claude.ai`, `https://claude.com`, `https://chatgpt.com`, `https://chat.openai.com`。`/.well-known/*` は `Origin: *`。 |
 | 匿名アクセス可能 | Ready | `tools/list` は匿名で 6 個の読み取り専用ツールのみ返す（Pro 3 ツールは非表示）。 |
 | health check が 200 | Ready | `/health`。 |
@@ -52,12 +52,13 @@
 | Google Antigravity Plugin | Ready | `plugin.json`, `mcp_config.json`（公開 6 ツール `"eager": true`）, `assets/logo.svg`, `skills/ssw-visa-compass`, `rules/AGENTS.md`。 |
 | Antigravity UI Entrypoints | Ready | `list_visa_documents` (`aux_pane`, `global`), `get_deadline_timeline` (`aux_pane`), `list_law_updates` (`aux_pane`)。 |
 | Cursor Marketplace | Ready | `.cursor-plugin/plugin.json` (`publisher: "sugukuru"`, `./mcp.json`)。 |
-| Official MCP Registry | Ready | `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.0"`)。 |
+| Official MCP Registry | Published | `server.json` (`jp.co.sugu-kuru/ssw-compass`, `version: "2.2.1"`, `isLatest: true`, HTTP auth `sugu-kuru.co.jp/.well-known/mcp-registry-auth`, `2026-12-22`)。 |
 
 ---
 
 ## 4. 人間が行う提出前作業 / Human Submission Actions
 
-- `v2.2.0` を本番環境へデプロイし、Cloudflare Bot Fight Mode が **OFF** であることを確認する。
-- Claude Web / Desktop、ChatGPT、Google Antigravity で本番 URL の接続・UI 表示を確認する。
-- Anthropic / OpenAI / Antigravity / Cursor のポータルから最終送信を行う。
+- [x] `v2.2.1` を本番環境へデプロイ済み（`ssw-mcp-prod-00080-hfc`, `537c1bb`）。
+- [x] OpenAI プラグイン ZIP `v2.2.1` をサニタイズ・アップロード済み（`2026-12-22`）。
+- [ ] Claude Web / Desktop、ChatGPT、Google Antigravity で本番 URL の接続・UI 表示を確認する。
+- [ ] Anthropic / Antigravity / Cursor のポータルから最終送信を行う（Glama 所有権クレームは任意で `GLAMA_CLAIM_TOKEN` を設定）。
