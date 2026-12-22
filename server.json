@@ -3,7 +3,7 @@
   "name": "jp.co.sugu-kuru/ssw-compass",
   "title": "Japan Visa & SSW Compass",
   "description": "Official-source Japan SSW & visa guide: checklists, deadlines & compatibility (19 sectors).",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "websiteUrl": "https://mcp.ssw-compass.jp/docs",
   "repository": {
     "url": "https://github.com/SUGUKURU-CO-LTD/ssw-compass",

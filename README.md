@@ -21,9 +21,8 @@
 Connect immediately to **`https://mcp.ssw-compass.jp/mcp`** (6 anonymous read-only tools + 4 workflow prompts + 7 catalog resources + 6 public MCP Apps UIs + A2UI v1.0; listed as `jp.co.sugu-kuru/ssw-compass`):
 
 - **Claude (Claude.ai / Claude Desktop)**:
-  1. Open **Settings** → **Connectors** → **Add Custom Connector**.
-  2. Enter Server URL: `https://mcp.ssw-compass.jp/mcp` (no authentication required for the 6 public tools).
-  3. Enable SSW Compass in a chat and ask about SSW procedures, required documents, deadlines, or status compatibility!
+  - One-click directory listing: [Open in Claude Connectors Directory ↗](https://claude.ai/directory/c10c05fe-6953-4da6-9ccb-b767af164677)
+  - Or manually: Open **Settings** → **Connectors** → **Add Custom Connector**, enter `https://mcp.ssw-compass.jp/mcp` (no authentication required for the 6 public tools).
 - **ChatGPT (Web & Desktop Apps / Connectors)**:
   1. Open **Settings** → **Apps & Connectors** → **Create** / **Add Custom Connector**.
   2. Enter Server URL: `https://mcp.ssw-compass.jp/mcp` (`auth: none` for public tools).

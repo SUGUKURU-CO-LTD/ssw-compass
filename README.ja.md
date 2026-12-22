@@ -21,9 +21,8 @@
 エンドポイント **`https://mcp.ssw-compass.jp/mcp`** を追加するだけで、匿名・無料の公開読み取りツール 6 種、実務プロンプト 4 種、カタログリソース 7 種、公開 MCP Apps UI 6 画面、および A2UI v1.0 を即座に利用できます（レジストリ識別子: `jp.co.sugu-kuru/ssw-compass`）。
 
 - **Claude（Claude.ai / Claude Desktop）**:
-  1. **設定（Settings）** → **コネクタ（Connectors）** → **カスタムコネクタを追加** を開く。
-  2. サーバー URL に `https://mcp.ssw-compass.jp/mcp` を入力して保存（公開 6 ツールは認証不要）。
-  3. チャットで SSW Compass を有効化し、特定技能の手続・必要書類・届出期限・在留資格適合性を質問！
+  - 公式ディレクトリから追加: [Claude ディレクトリで開く ↗](https://claude.ai/directory/c10c05fe-6953-4da6-9ccb-b767af164677)
+  - 手動追加: **設定（Settings）** → **コネクタ（Connectors）** → **カスタムコネクタを追加** で `https://mcp.ssw-compass.jp/mcp` を入力（公開 6 ツールは認証不要）。
 - **ChatGPT（Web・デスクトップ / Apps & Connectors）**:
   1. **設定（Settings）** → **Apps & Connectors** → **カスタムコネクタを作成** を開く。
   2. サーバー URL に `https://mcp.ssw-compass.jp/mcp` を入力して接続（公開ツールは認証不要）。

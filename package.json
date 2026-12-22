@@ -1,6 +1,6 @@
 {
   "name": "ssw-public",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "mcpName": "jp.co.sugu-kuru/ssw-compass",
   "private": true,
   "type": "module",

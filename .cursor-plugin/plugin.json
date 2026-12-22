@@ -1,7 +1,7 @@
 {
   "name": "ssw-compass",
   "displayName": "Japan Visa & SSW Compass (特定技能・在留資格コンパス)",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Official-source-grounded MCP App for Japan Visa & Specified Skilled Worker (特定技能 / SSW) procedures: procedure classification, omission-aware document checklists, statutory deadlines, zairyu compatibility (H06), and law updates with interactive MCP Apps UIs.",
   "publisher": "sugukuru",
   "author": {
