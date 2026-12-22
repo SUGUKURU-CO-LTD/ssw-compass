@@ -5,7 +5,7 @@ import { deflateRawSync } from "node:zlib";
 
 const ROOT = process.cwd();
 const BASE_PLUGIN = JSON.parse(readFileSync(resolve(ROOT, "plugin.json"), "utf8"));
-const VERSION = BASE_PLUGIN.version ?? "2.3.0";
+const VERSION = BASE_PLUGIN.version ?? "2.3.1";
 const OUT_ZIP = resolve(ROOT, "tmp", `ssw-compass-openai-plugin-v${VERSION}.zip`);
 const DEMO_RECORDING_URL = (process.env["OPENAI_DEMO_RECORDING_URL"] ?? "").trim();
 

@@ -1,7 +1,7 @@
 {
   "name": "ssw-compass",
   "displayName": "Japan Visa & SSW Compass (特定技能・在留資格コンパス)",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Official-source guide for Japanese Specified Skilled Worker (特定技能 / SSW) & visa procedures, document checklists, statutory deadlines, zairyu compatibility, and law updates. 出入国在留管理庁等の一次情報に基づき日本の特定技能・在留資格手続きを案内する情報提供MCPアプリ（非法律相談）。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
